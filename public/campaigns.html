@@ -2,501 +2,2318 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Campaigns &middot; Sharvin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Campaigns &mdash; Sharvin</title>
+  <meta name="description" content="Multi-format campaign gallery across billboard, reel, carousel, and transit lightbox placements.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23131416'/%3E%3Cpath d='M9 7v18M9 17l13-10M14 14l9 11' fill='none' stroke='%23f4f1eb' stroke-width='3.2'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f7f7f5;
-      --surface: #ffffff;
-      --ink: #111318;
-      --muted: #525866;
-      --rule: rgba(17, 19, 24, 0.12);
-      --accent: #d9480f;
-      --display: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+      --wall: #131416;
+      --wall-deep: #0c0d0f;
+      --ink: #f4f1eb;
+      --ink-soft: #a6a29a;
+      --ink-quiet: #74716a;
+      --glass: rgba(20, 21, 25, 0.78);
+      --glass-line: rgba(255, 250, 240, 0.11);
+      --warm: 255, 226, 186;
+      --camp-r: 196;
+      --camp-g: 138;
+      --camp-b: 72;
+      --spot-x: 50%;
+      --spot-y: 44%;
+      --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
       --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+      --topbar-h: 58px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     html, body {
-      min-height: 100%;
-      background: var(--bg);
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overflow-x: clip;
+      background: var(--wall);
       color: var(--ink);
       font-family: var(--sans);
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-    a { color: inherit; text-decoration: none; }
-    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    .topbar {
-      position: sticky;
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid rgba(var(--warm), 0.9);
+      outline-offset: 2px;
+    }
+
+    /* ============================================================
+       DUSK ARCHITECTURAL CONCRETE WALL & OVERHEAD SPOTLIGHT
+       ============================================================ */
+    .wall-layers {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: var(--wall);
+    }
+
+    /* Board-form concrete panel seams & faint tie-rod recesses */
+    .wall-concrete {
+      position: absolute;
+      inset: 0;
+      background-color: #131416;
+      background-image:
+        radial-gradient(circle at 20% 28%, rgba(255, 255, 255, 0.018) 0 1px, transparent 2px),
+        radial-gradient(circle at 80% 28%, rgba(0, 0, 0, 0.35) 0 2px, transparent 3px),
+        linear-gradient(90deg,
+          transparent 0,
+          transparent calc(100% - 2px),
+          rgba(0, 0, 0, 0.32) calc(100% - 2px),
+          rgba(255, 255, 255, 0.022) calc(100% - 1px),
+          transparent 100%),
+        linear-gradient(180deg,
+          transparent 0,
+          transparent calc(100% - 2px),
+          rgba(0, 0, 0, 0.24) calc(100% - 2px),
+          rgba(255, 255, 255, 0.015) calc(100% - 1px),
+          transparent 100%),
+        linear-gradient(180deg, #17181b 0%, #131416 42%, #0e0f11 100%);
+      background-size:
+        360px 460px,
+        360px 460px,
+        360px 100%,
+        100% 460px,
+        100% 100%;
+    }
+
+    .wall-grain {
+      position: absolute;
+      inset: -10%;
+      opacity: 0.07;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 260px 260px;
+    }
+
+    /* Ambient bounced hue wash from the active campaign image */
+    .wall-ambient {
+      position: absolute;
+      inset: -15%;
+      background:
+        radial-gradient(ellipse 50% 44% at var(--spot-x) var(--spot-y),
+          rgba(var(--camp-r), var(--camp-g), var(--camp-b), 0.28) 0%,
+          rgba(var(--camp-r), var(--camp-g), var(--camp-b), 0.10) 40%,
+          transparent 72%),
+        radial-gradient(ellipse 40% 34% at 50% 46%,
+          rgba(var(--camp-r), var(--camp-g), var(--camp-b), 0.16) 0%,
+          transparent 70%);
+      filter: blur(32px);
+      will-change: opacity, transform;
+    }
+
+    /* Warm cursor-tracked overhead gallery spotlight cone (blur on outer wrapper prevents clipped edges!) */
+    .spot-beam-wrap {
+      position: absolute;
+      inset: -6% -20% 0;
+      filter: blur(44px);
+      will-change: transform;
+    }
+
+    .spot-cone {
+      position: absolute;
       top: 0;
-      z-index: 30;
+      left: 50%;
+      width: min(110vw, 1340px);
+      height: 108%;
+      transform: translateX(-50%);
+      background:
+        radial-gradient(ellipse 30% 18% at 50% 6%, rgba(var(--warm), 0.34) 0%, rgba(var(--warm), 0.10) 52%, transparent 100%),
+        linear-gradient(180deg,
+          rgba(var(--warm), 0.24) 0%,
+          rgba(var(--warm), 0.12) 26%,
+          rgba(var(--camp-r), var(--camp-g), var(--camp-b), 0.11) 56%,
+          rgba(var(--warm), 0.02) 82%,
+          transparent 100%);
+      clip-path: polygon(45% 0%, 55% 0%, 88% 100%, 12% 100%);
+      opacity: 0.92;
+    }
+
+    .spot-pool {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: min(88vw, 1020px);
+      height: min(64vh, 580px);
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse 50% 46% at 50% 46%,
+        rgba(var(--warm), 0.14) 0%,
+        rgba(var(--camp-r), var(--camp-g), var(--camp-b), 0.11) 42%,
+        transparent 76%);
+    }
+
+    .wall-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 84% 78% at 50% 44%, transparent 38%, rgba(6, 7, 9, 0.72) 100%),
+        linear-gradient(180deg, rgba(10, 11, 13, 0.56) 0%, transparent 16%, transparent 74%, rgba(7, 8, 10, 0.88) 100%);
+    }
+
+    /* Subtle gallery rail fixture along the very top edge */
+    .track-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 25;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.02) 100%);
+    }
+    .track-lamp {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 68px;
+      height: 3px;
+      transform: translateX(-50%);
+      border-radius: 0 0 999px 999px;
+      background: rgba(var(--warm), 0.92);
+      box-shadow: 0 0 18px 4px rgba(var(--warm), 0.42), 0 0 42px 12px rgba(var(--camp-r), var(--camp-g), var(--camp-b), 0.25);
+    }
+
+    /* ============================================================
+       MINIMAL FIXED TOP BAR
+       ============================================================ */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--topbar-h);
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 1rem clamp(1.25rem, 3.5vw, 3rem);
-      background: rgba(247, 247, 245, 0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--rule);
+      padding: 0 clamp(1.1rem, 3vw, 2.5rem);
+      pointer-events: none;
     }
-    .brand-mark { font-family: var(--display); font-weight: 800; font-size: 0.98rem; letter-spacing: -0.02em; }
-    .brand-mark:hover { color: var(--accent); }
-    .top-actions { display: flex; gap: 1.25rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); }
-    .top-actions button, .top-actions a {
-      background: none; border: 0; font: inherit; color: inherit; cursor: pointer;
-      min-height: 36px; display: inline-flex; align-items: center;
-    }
-    .top-actions button:hover, .top-actions a:hover { color: var(--ink); }
 
-    .board {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 3.5vw, 3rem) 5rem;
-    }
-    .hero-row {
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 2rem;
-      align-items: end;
-      padding-bottom: 2rem;
-      border-bottom: 1px solid var(--rule);
-    }
-    .hero-row h1 {
+    .topbar > * { pointer-events: auto; }
+
+    .brand {
       font-family: var(--display);
-      font-size: clamp(2.8rem, 6.5vw, 5.2rem);
       font-weight: 800;
-      line-height: 0.92;
-      letter-spacing: -0.04em;
+      font-size: 1rem;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding-right: 0.5rem;
+      transition: opacity 0.2s ease;
     }
-    .hero-row p { font-size: 1rem; color: var(--muted); max-width: 40ch; justify-self: end; }
+    .brand:hover { opacity: 0.76; }
 
-    /* Live multi-channel rollout previewer */
-    .war-room {
-      display: grid;
-      grid-template-columns: minmax(280px, 360px) 1fr;
-      gap: clamp(1.5rem, 3vw, 2.75rem);
-      margin-top: 2.25rem;
-      align-items: start;
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
     }
-    .brief-panel {
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-radius: 10px;
-      padding: 1.5rem;
+
+    .nav-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 36px;
+      padding: 0 0.75rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      color: rgba(244, 241, 235, 0.76);
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+    .nav-action:hover {
+      color: var(--ink);
+      background: rgba(255, 250, 240, 0.08);
+    }
+    .nav-action svg {
+      width: 14px;
+      height: 14px;
+      flex: none;
+    }
+
+    /* ============================================================
+       MAIN GALLERY WALL STAGE
+       ============================================================ */
+    .gallery-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
-      gap: 1.2rem;
-    }
-    .brief-panel h2 {
-      font-family: var(--display);
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.08;
-    }
-    .brief-panel p { font-size: 0.92rem; line-height: 1.55; color: var(--muted); }
-    .brief-source {
-      font-size: 0.8rem;
-      color: var(--ink);
-      font-weight: 600;
-      padding-top: 0.85rem;
-      border-top: 1px solid var(--rule);
-    }
-
-    .format-group {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
-    .fmt-btn {
-      min-height: 44px;
-      padding: 0.45rem 0.65rem;
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--ink);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      transition: background .16s ease, color .16s ease, border-color .16s ease;
-    }
-    .fmt-btn:hover { border-color: var(--ink); }
-    .fmt-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .safe-toggle {
-      min-height: 44px;
-      width: 100%;
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      background: transparent;
-      color: var(--ink);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 0.9rem;
-    }
-    .safe-toggle.active { border-color: var(--accent); color: var(--accent); }
-
-    /* Placement stage */
-    .stage-box {
-      background: #e9e9e5;
-      border: 1px solid var(--rule);
-      border-radius: 10px;
-      min-height: 480px;
-      padding: 2rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      padding-top: var(--topbar-h);
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
       overflow: hidden;
     }
-    .mock-frame {
+
+    .stage-zone {
       position: relative;
-      background: #111318;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px clamp(12px, 3vw, 40px) 8px;
       overflow: hidden;
-      box-shadow: 0 22px 50px rgba(17, 19, 24, 0.22);
-      border-radius: 12px;
-      transition: width .35s cubic-bezier(.16,1,.3,1), aspect-ratio .35s cubic-bezier(.16,1,.3,1);
-      width: min(100%, 300px);
-      aspect-ratio: 9 / 16;
+      touch-action: pan-y;
     }
-    .stage-box[data-fmt="post"] .mock-frame {
-      width: min(100%, 380px);
-      aspect-ratio: 4 / 5;
-      border-radius: 8px;
+
+    /* Oversized monumental ghost title behind the mounted display */
+    .ghost-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 clamp(12px, 4vw, 64px);
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      overflow: hidden;
+      transition: opacity 0.35s ease;
     }
-    .stage-box[data-fmt="wide"] .mock-frame {
-      width: min(100%, 680px);
-      aspect-ratio: 16 / 9;
-      border-radius: 8px;
+    .stage-zone[data-fmt="carousel"] .ghost-wrap { opacity: 0.38; }
+
+    .ghost-title {
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(3.4rem, 11.2vw, 10.6rem);
+      line-height: 0.88;
+      letter-spacing: -0.048em;
+      text-align: center;
+      color: rgba(244, 241, 235, 0.062);
+      text-shadow: 0 0 80px rgba(var(--warm), 0.06);
+      max-width: 14ch;
+      font-kerning: none;
+      text-rendering: optimizeSpeed;
+      will-change: transform, opacity;
     }
-    .mock-frame img {
+
+    /* Display arena holds both the morphing fixture & carousel neighbors */
+    .display-arena {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 190px;
+      max-height: 510px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+    }
+
+    .display-arena.is-carousel {
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .display-arena.is-carousel.is-dragging {
+      cursor: grabbing;
+    }
+
+    /* Flanking carousel stack cards (offsets -2, -1, +1, +2) */
+    .carousel-deck {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .stack-card {
+      position: absolute;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #141518;
+      box-shadow:
+        0 26px 56px -14px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 250, 240, 0.09);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      padding: 0;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+    .stack-card img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
     }
-    .safe-zone {
+    .stack-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 246, 230, 0.07) 0%, rgba(10, 11, 13, 0.28) 100%);
+      pointer-events: none;
+    }
+    .display-arena.is-carousel .stack-card {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .stack-card:focus-visible {
+      outline: 2px solid rgba(var(--warm), 0.9);
+      outline-offset: 4px;
+    }
+
+    /* Persistent physical campaign fixture (morphs across all 4 formats) */
+    .fixture-wrap {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* Wall backlight spill + deep architectural cast shadow */
+    .fixture-glow {
+      position: absolute;
+      inset: -14px;
+      border-radius: 22px;
+      pointer-events: none;
+      background: radial-gradient(ellipse 70% 66% at 50% 50%,
+        rgba(var(--camp-r), var(--camp-g), var(--camp-b), 0.34) 0%,
+        rgba(var(--warm), 0.14) 44%,
+        transparent 76%);
+      filter: blur(28px);
+      opacity: 0.9;
+      z-index: -2;
+      transition: opacity 0.35s ease;
+    }
+
+    .fixture-shadow {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: -24px;
+      height: 44px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.34) 55%, transparent 80%);
+      filter: blur(16px);
+      z-index: -1;
+    }
+
+    /* Hardware frame housing */
+    .fixture {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      background: linear-gradient(160deg, #27292e 0%, #16171a 52%, #0e0f12 100%);
+      padding: 10px;
+      border-radius: 6px;
+      box-shadow:
+        0 34px 72px -16px rgba(0, 0, 0, 0.82),
+        0 12px 26px -8px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 248, 232, 0.24),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.72),
+        inset 1px 0 0 rgba(255, 255, 255, 0.08),
+        inset -1px 0 0 rgba(255, 255, 255, 0.05);
+      transform-style: preserve-3d;
+      will-change: width, height, border-radius, padding;
+    }
+
+    /* Brushed aluminum mounting brackets behind Billboard */
+    .hw-brackets {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      opacity: 0;
-      transition: opacity .2s ease;
+      z-index: -1;
+      transition: opacity 0.28s ease;
     }
-    .stage-box.show-safe .safe-zone { opacity: 1; }
-    .safe-zone::before {
+    .hw-brackets span {
+      position: absolute;
+      width: 44px;
+      height: 5px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #2e3136, #141518);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
+    }
+    .hw-brackets .b-tl { top: -4px; left: 16%; }
+    .hw-brackets .b-tr { top: -4px; right: 16%; }
+    .hw-brackets .b-bl { bottom: -4px; left: 16%; }
+    .hw-brackets .b-br { bottom: -4px; right: 16%; }
+
+    .fixture:not([data-fmt="billboard"]) .hw-brackets { opacity: 0; }
+
+    /* Titanium phone side buttons for Reel mode */
+    .hw-side-btn {
+      position: absolute;
+      width: 2.5px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #4b4e57, #23252a);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+    .hw-side-btn.pwr { right: -2.5px; top: 27%; height: 42px; }
+    .hw-side-btn.vol-u { left: -2.5px; top: 22%; height: 28px; }
+    .hw-side-btn.vol-d { left: -2.5px; top: 30%; height: 28px; }
+    .fixture[data-fmt="reel"] .hw-side-btn { opacity: 1; }
+
+    /* Format-specific frame materiality */
+    .fixture[data-fmt="billboard"] {
+      background: linear-gradient(170deg, #2a2c31 0%, #17181b 55%, #111215 100%);
+      box-shadow:
+        0 38px 80px -18px rgba(0, 0, 0, 0.84),
+        0 14px 30px -10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 244, 224, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.82),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .fixture[data-fmt="reel"] {
+      background: linear-gradient(145deg, #3a3d45 0%, #1d1f24 22%, #131418 76%, #2f3239 100%);
+      box-shadow:
+        0 36px 76px -14px rgba(0, 0, 0, 0.86),
+        0 10px 24px -6px rgba(0, 0, 0, 0.68),
+        inset 0 1px 1px rgba(255, 252, 245, 0.34),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.72);
+    }
+
+    .fixture[data-fmt="carousel"] {
+      background: #141518;
+      box-shadow:
+        0 34px 70px -16px rgba(0, 0, 0, 0.82),
+        0 0 0 1px rgba(255, 250, 240, 0.15),
+        inset 0 1px 0 rgba(255, 250, 240, 0.22);
+    }
+
+    .fixture[data-fmt="transit"] {
+      background: linear-gradient(165deg, #25272b 0%, #111215 48%, #0a0b0d 100%);
+      box-shadow:
+        0 40px 84px -16px rgba(0, 0, 0, 0.88),
+        0 16px 32px -10px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 248, 232, 0.24),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 0 36px rgba(var(--camp-r), var(--camp-g), var(--camp-b), 0.18);
+    }
+
+    /* Screen interior */
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b0c0e;
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .fixture[data-fmt="reel"] .screen { border-radius: 28px; }
+    .fixture[data-fmt="carousel"] .screen { border-radius: 9px; }
+    .fixture[data-fmt="transit"] .screen {
+      border-radius: 2px;
+      box-shadow: inset 0 0 28px rgba(255, 246, 224, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .media-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .media-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      will-change: transform, opacity;
+    }
+    .media-layer.incoming {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle backlit diffuser & physical glass reflection */
+    .glass-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      background: linear-gradient(122deg,
+        rgba(255, 252, 244, 0.10) 0%,
+        rgba(255, 252, 244, 0.03) 26%,
+        transparent 46%,
+        transparent 100%);
+      opacity: 0.48;
+      transition: opacity 0.3s ease;
+    }
+    .fixture[data-fmt="transit"] .glass-sheen {
+      opacity: 0.92;
+      background: linear-gradient(118deg,
+        rgba(255, 252, 246, 0.16) 0%,
+        rgba(255, 252, 246, 0.05) 22%,
+        transparent 40%,
+        rgba(255, 255, 255, 0.03) 68%,
+        transparent 80%);
+    }
+    .fixture[data-fmt="carousel"] .glass-sheen { opacity: 0.25; }
+
+    /* Dynamic specular rim tracked gently from overhead light */
+    .screen-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Minimal Reel UI overlay (shown only in Reel mode — zero fake metrics) */
+    .reel-ui {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.26s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .fixture[data-fmt="reel"] .reel-ui { opacity: 1; }
+
+    .reel-island {
+      width: 68px;
+      height: 18px;
+      border-radius: 999px;
+      background: #07080a;
+      margin: 8px auto 0;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .reel-bottom {
+      padding: 44px 12px 12px;
+      background: linear-gradient(to top, rgba(8, 9, 11, 0.84) 0%, rgba(8, 9, 11, 0.36) 56%, transparent 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reel-copy {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .reel-handle {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 0.005em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reel-cap {
+      font-size: 0.66rem;
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .reel-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      align-items: center;
+      flex: none;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .reel-rail svg {
+      width: 17px;
+      height: 17px;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.5));
+    }
+
+    .reel-progress {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 4px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+    }
+    .reel-progress span {
+      display: block;
+      width: 42%;
+      height: 100%;
+      background: #fff;
+      border-radius: 2px;
+    }
+
+    /* ============================================================
+       FORMAT-AWARE SAFE ZONES OVERLAY
+       ============================================================ */
+    .safe-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .stage-zone.show-safe .safe-overlay { opacity: 1; }
+
+    .safe-box {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      top: 5%;
+      bottom: 5%;
+      border: 1.5px dashed rgba(255, 248, 232, 0.9);
+      box-shadow: 0 0 0 999px rgba(214, 92, 48, 0.22);
+      transition: inset 0.28s var(--ease-out);
+    }
+    .fixture[data-fmt="billboard"] .safe-box {
+      left: 5%; right: 5%; top: 8%; bottom: 8%;
+    }
+    .fixture[data-fmt="reel"] .safe-box {
+      left: 7%; right: 17%; top: 14%; bottom: 21%;
+    }
+    .fixture[data-fmt="carousel"] .safe-box {
+      left: 6%; right: 6%; top: 6%; bottom: 6%;
+    }
+    .fixture[data-fmt="transit"] .safe-box {
+      left: 7%; right: 7%; top: 7%; bottom: 10%;
+    }
+
+    /* Inner title-safe corner ticks */
+    .safe-cross {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      opacity: 0.72;
+    }
+    .safe-cross::before, .safe-cross::after {
       content: "";
       position: absolute;
-      left: 8%; right: 8%; top: 14%; bottom: 20%;
-      border: 2px dashed rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 0 999px rgba(217, 72, 15, 0.26);
+      background: rgba(255, 248, 232, 0.85);
     }
+    .safe-cross::before { left: 0; right: 0; top: 50%; height: 1px; }
+    .safe-cross::after { top: 0; bottom: 0; left: 50%; width: 1px; }
+
     .safe-tag {
       position: absolute;
-      top: 16%;
+      top: 8px;
       left: 50%;
       transform: translateX(-50%);
-      background: #111318;
-      color: #fff;
-      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(14, 15, 18, 0.86);
+      border: 1px solid rgba(255, 248, 232, 0.22);
+      color: var(--ink);
+      font-size: 0.66rem;
       font-weight: 600;
-      padding: 0.25rem 0.6rem;
-      border-radius: 4px;
+      letter-spacing: 0.01em;
       white-space: nowrap;
     }
-    .mock-caption {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      padding: 2rem 1rem 0.9rem;
-      background: linear-gradient(to top, rgba(17,19,24,0.88), transparent);
-      color: #fff;
-    }
-    .mock-caption strong { display: block; font-family: var(--display); font-size: 0.95rem; }
-    .mock-caption span { font-size: 0.78rem; color: rgba(255,255,255,0.82); }
 
-    /* Contact sheet mode */
-    .contact-grid {
-      display: none;
-      width: 100%;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.75rem;
-    }
-    .stage-box[data-fmt="sheet"] .mock-frame { display: none; }
-    .stage-box[data-fmt="sheet"] .contact-grid { display: grid; }
-    .contact-grid button {
-      border: 1px solid var(--rule);
-      border-radius: 6px;
-      overflow: hidden;
-      background: #fff;
-      padding: 0;
-      cursor: pointer;
-    }
-    .contact-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
-
-    /* Campaign rollout matrix */
-    .matrix-section { margin-top: 3.5rem; }
-    .matrix-head {
+    /* Carousel pagination hairline ticks beneath stack */
+    .carousel-dots {
+      position: relative;
+      z-index: 6;
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding-bottom: 0.75rem;
-      border-bottom: 2px solid var(--ink);
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 14px;
+      margin-top: 2px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
     }
-    .matrix-head h2 { font-family: var(--display); font-size: 1.35rem; font-weight: 700; }
-    .matrix-head span { font-size: 0.84rem; color: var(--muted); }
-    .matrix-table {
-      width: 100%;
-      border-collapse: collapse;
+    .stage-zone[data-fmt="carousel"] .carousel-dots {
+      opacity: 1;
+      pointer-events: auto;
     }
-    .matrix-table th, .matrix-table td {
-      text-align: left;
-      padding: 0.9rem 0.65rem;
-      border-bottom: 1px solid var(--rule);
-      font-size: 0.9rem;
+    .c-dot {
+      width: 14px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(244, 241, 235, 0.22);
+      transition: width 0.24s var(--ease-out), background 0.24s ease;
+      padding: 0;
     }
-    .matrix-table th {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
+    .c-dot.active {
+      width: 26px;
+      background: rgba(var(--warm), 0.92);
     }
-    .matrix-table tbody tr { cursor: pointer; transition: background .15s ease; }
-    .matrix-table tbody tr:hover { background: rgba(17, 19, 24, 0.04); }
-    .matrix-table tbody tr.active { background: rgba(217, 72, 15, 0.09); }
-    .row-thumb { width: 64px; height: 42px; object-fit: cover; border-radius: 4px; display: block; }
 
-    /* Info modal */
+    /* ============================================================
+       MUSEUM WALL PLAQUE (CRISP ACTIVE CAMPAIGN CAPTION)
+       ============================================================ */
+    .plaque {
+      position: relative;
+      z-index: 6;
+      text-align: center;
+      max-width: 560px;
+      margin-top: 4px;
+      padding: 0 12px;
+    }
+
+    .plaque-title {
+      font-family: var(--display);
+      font-size: clamp(1.18rem, 2vw, 1.56rem);
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.12;
+      color: var(--ink);
+      font-kerning: none;
+      text-rendering: optimizeSpeed;
+    }
+
+    .plaque-desc {
+      margin-top: 5px;
+      font-size: clamp(0.8rem, 1.1vw, 0.88rem);
+      line-height: 1.42;
+      color: var(--ink-soft);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .plaque-meta {
+      margin-top: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--ink-quiet);
+    }
+    .meta-dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(var(--warm), 0.45);
+      display: inline-block;
+    }
+
+    /* ============================================================
+       BOTTOM DOCK: MAGNETIC FILMSTRIP & FLOATING CONTROL PILL
+       ============================================================ */
+    .dock {
+      position: relative;
+      z-index: 25;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 6px clamp(8px, 2vw, 24px) 2px;
+    }
+
+    .filmstrip-shell {
+      position: relative;
+      width: min(100%, 1160px);
+      display: flex;
+      justify-content: center;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32px, #000 calc(100% - 32px), transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 32px, #000 calc(100% - 32px), transparent 100%);
+    }
+
+    .filmstrip {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 12px 24px 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      max-width: 100%;
+    }
+    .filmstrip::-webkit-scrollbar { display: none; }
+
+    .strip-item {
+      position: relative;
+      flex: 0 0 auto;
+      width: 56px;
+      height: 38px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #1b1d21;
+      opacity: 0.48;
+      transform-origin: center bottom;
+      box-shadow: 0 0 0 1px rgba(255, 250, 240, 0.12);
+      transition: opacity 0.2s ease, box-shadow 0.2s ease;
+      will-change: transform;
+    }
+    .strip-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .strip-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: rgba(var(--warm), 0.95);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      z-index: 2;
+    }
+    .strip-item:hover { opacity: 0.92; }
+    .strip-item.active {
+      opacity: 1;
+      box-shadow: 0 0 0 1px rgba(var(--warm), 0.72), 0 8px 20px rgba(0, 0, 0, 0.55);
+      z-index: 3;
+    }
+    .strip-item.active::before { opacity: 1; }
+
+    /* Sleek floating format & safe-zone pill */
+    .control-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-line);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 18px 40px -10px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 250, 240, 0.12);
+      max-width: calc(100vw - 16px);
+    }
+
+    .fmt-track {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .pill-indicator {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 90px;
+      border-radius: 999px;
+      background: rgba(244, 241, 235, 0.13);
+      border: 1px solid rgba(255, 248, 232, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform, width;
+    }
+
+    .pill-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 500;
+      color: rgba(244, 241, 235, 0.62);
+      white-space: nowrap;
+      transition: color 0.18s ease;
+    }
+    .pill-btn:hover { color: rgba(244, 241, 235, 0.92); }
+    .pill-btn.active { color: var(--ink); }
+    .pill-btn svg {
+      width: 13px;
+      height: 13px;
+      flex: none;
+    }
+
+    .pill-divider {
+      width: 1px;
+      height: 18px;
+      margin: 0 5px;
+      background: rgba(255, 250, 240, 0.12);
+      flex: none;
+    }
+
+    .safe-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 500;
+      color: rgba(244, 241, 235, 0.62);
+      white-space: nowrap;
+      transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .safe-pill-btn:hover { color: var(--ink); background: rgba(255, 250, 240, 0.06); }
+    .safe-pill-btn.active {
+      color: #ffdfc2;
+      background: rgba(214, 92, 48, 0.24);
+      box-shadow: inset 0 0 0 1px rgba(235, 130, 88, 0.42);
+    }
+    .safe-pill-btn svg {
+      width: 13px;
+      height: 13px;
+      flex: none;
+    }
+
+    /* ============================================================
+       SUBTLE INFO MODAL
+       ============================================================ */
     .info-modal {
       position: fixed;
       inset: 0;
-      z-index: 60;
-      display: none;
+      z-index: 80;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
-      background: rgba(17, 19, 24, 0.6);
-      backdrop-filter: blur(6px);
+      padding: 1.25rem;
+      background: rgba(8, 9, 11, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0s linear 0.22s;
     }
-    .info-modal.open { display: flex; }
-    .info-card {
-      max-width: 440px;
-      width: 100%;
-      padding: 2rem;
-      background: var(--surface);
-      border-radius: 10px;
-      border: 1px solid var(--rule);
+    .info-modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.22s ease, visibility 0s linear 0s;
     }
-    .info-card h2 { font-family: var(--display); font-size: 1.35rem; margin-bottom: 0.75rem; }
-    .info-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.55; margin-bottom: 1.25rem; }
 
-    @media (max-width: 960px) {
-      .hero-row { grid-template-columns: 1fr; gap: 0.75rem; }
-      .hero-row p { justify-self: start; }
-      .war-room { grid-template-columns: 1fr; }
-      .stage-box { min-height: 360px; padding: 1.25rem; }
+    .info-card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      padding: 1.75rem;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(28, 30, 35, 0.96), rgba(18, 19, 23, 0.98));
+      border: 1px solid rgba(255, 250, 240, 0.12);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 250, 240, 0.12);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.26s var(--ease-out);
     }
-    @media (max-width: 640px) {
-      .matrix-table th:nth-child(3), .matrix-table td:nth-child(3),
-      .matrix-table th:nth-child(4), .matrix-table td:nth-child(4) { display: none; }
-      .contact-grid { grid-template-columns: repeat(2, 1fr); }
+    .info-modal.open .info-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .info-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .info-head h2 {
+      font-family: var(--display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .info-close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-soft);
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .info-close-x:hover {
+      background: rgba(255, 250, 240, 0.08);
+      color: var(--ink);
+    }
+    .info-close-x svg { width: 15px; height: 15px; }
+
+    .info-card p {
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      margin-bottom: 1.2rem;
+    }
+
+    .info-list {
+      list-style: none;
+      border-top: 1px solid rgba(255, 250, 240, 0.09);
+      margin-bottom: 1.35rem;
+    }
+    .info-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.58rem 0;
+      border-bottom: 1px solid rgba(255, 250, 240, 0.07);
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+    .info-list strong {
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .kbd-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: none;
+    }
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: rgba(255, 250, 240, 0.07);
+      border: 1px solid rgba(255, 250, 240, 0.14);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .kbd svg { width: 11px; height: 11px; }
+
+    .info-done {
+      width: 100%;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #131416;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: opacity 0.16s ease;
+    }
+    .info-done:hover { opacity: 0.88; }
+
+    /* ============================================================
+       RESPONSIVE TUNING (TABLET & 390x844 MOBILE)
+       ============================================================ */
+    @media (max-width: 720px) {
+      :root { --topbar-h: 52px; }
+      .ghost-wrap {
+        align-items: flex-start;
+        padding-top: clamp(22px, 8vh, 68px);
+      }
+      .ghost-title {
+        font-size: clamp(2.6rem, 13.5vw, 4.8rem);
+        max-width: 11ch;
+        color: rgba(244, 241, 235, 0.075);
+      }
+      .pill-btn svg { display: none; }
+      .pill-btn {
+        padding: 0 11px;
+        font-size: 0.75rem;
+        height: 36px;
+      }
+      .safe-label { display: none; }
+      .safe-pill-btn {
+        width: 36px;
+        padding: 0;
+      }
+      .pill-divider { margin: 0 3px; }
+      .strip-item {
+        width: 48px;
+        height: 34px;
+      }
+      .filmstrip {
+        padding: 8px 20px 2px;
+        gap: 5px;
+      }
+      .plaque-desc { -webkit-line-clamp: 2; }
+    }
+
+    @media (max-width: 420px) {
+      .pill-btn { padding: 0 9.5px; font-size: 0.73rem; }
+      .control-pill { padding: 3px; }
+      .stage-zone { padding: 4px 10px 6px; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand-mark" href="index.html#index">Sharvin</a>
-    <div class="top-actions">
-      <a href="index.html#index">&larr; Back</a>
-      <button type="button" id="info-btn">Info</button>
+  <!-- Procedural Dusk Concrete Wall & Cursor-Tracked Gallery Spotlight -->
+  <div class="wall-layers" aria-hidden="true">
+    <div class="wall-concrete"></div>
+    <div class="wall-grain"></div>
+    <div class="wall-ambient" id="wall-ambient"></div>
+    <div class="spot-beam-wrap" id="spot-beam">
+      <div class="spot-cone"></div>
+      <div class="spot-pool"></div>
     </div>
+    <div class="wall-vignette"></div>
+  </div>
+
+  <div class="track-bar" aria-hidden="true">
+    <div class="track-lamp" id="track-lamp"></div>
+  </div>
+
+  <!-- Minimal Fixed Top Bar -->
+  <header class="topbar">
+    <a class="brand" href="index.html#index">Sharvin</a>
+    <nav class="top-actions" aria-label="Gallery navigation">
+      <a class="nav-action" href="index.html#index">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 8H3"/>
+          <path d="M7.5 3.5L3 8l4.5 4.5"/>
+        </svg>
+        <span>Back</span>
+      </a>
+      <button class="nav-action" id="info-btn" type="button" aria-haspopup="dialog" aria-controls="info-modal">Info</button>
+    </nav>
   </header>
 
-  <main class="board">
-    <section class="hero-row">
-      <h1>Campaigns</h1>
-      <p>Concepts turned into rollouts across social, print, and screen. Preview how each campaign asset crops across 9:16 Reels, 4:5 posts, and 16:9 banners.</p>
-    </section>
+  <!-- Main Full-Viewport Gallery Stage -->
+  <main class="gallery-shell">
+    <section class="stage-zone" id="stage-zone" data-fmt="billboard" aria-label="Campaign showcase">
+      <!-- Oversized ghost headline behind the mounted display -->
+      <div class="ghost-wrap" aria-hidden="true">
+        <div class="ghost-title" id="ghost-title">Sharpz Studio x Brown Bull</div>
+      </div>
 
-    <section class="war-room" aria-label="Campaign format previewer">
-      <aside class="brief-panel">
-        <div>
-          <h2 id="camp-title">Loading campaign...</h2>
-          <p id="camp-desc" style="margin-top:0.5rem;"></p>
+      <!-- Live physical format morph arena -->
+      <div class="display-arena" id="display-arena">
+        <div class="carousel-deck" id="carousel-deck" aria-label="Adjacent campaign frames">
+          <button type="button" class="stack-card" data-offset="-2" tabindex="-1"><img alt=""></button>
+          <button type="button" class="stack-card" data-offset="-1" tabindex="-1"><img alt=""></button>
+          <button type="button" class="stack-card" data-offset="1" tabindex="-1"><img alt=""></button>
+          <button type="button" class="stack-card" data-offset="2" tabindex="-1"><img alt=""></button>
         </div>
-        <div class="brief-source" id="camp-meta"></div>
 
-        <div>
-          <div style="font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:0.55rem;">Placement format</div>
-          <div class="format-group" role="group" aria-label="Select placement format">
-            <button type="button" class="fmt-btn active" data-fmt="reel">9:16 Reel</button>
-            <button type="button" class="fmt-btn" data-fmt="post">4:5 Post</button>
-            <button type="button" class="fmt-btn" data-fmt="wide">16:9 Wide</button>
-            <button type="button" class="fmt-btn" data-fmt="sheet">Contact sheet</button>
+        <div class="fixture-wrap" id="fixture-wrap">
+          <div class="fixture-glow" id="fixture-glow" aria-hidden="true"></div>
+          <div class="fixture-shadow" id="fixture-shadow" aria-hidden="true"></div>
+
+          <div class="fixture" id="fixture" data-fmt="billboard">
+            <div class="hw-brackets" aria-hidden="true">
+              <span class="b-tl"></span><span class="b-tr"></span>
+              <span class="b-bl"></span><span class="b-br"></span>
+            </div>
+            <span class="hw-side-btn pwr" aria-hidden="true"></span>
+            <span class="hw-side-btn vol-u" aria-hidden="true"></span>
+            <span class="hw-side-btn vol-d" aria-hidden="true"></span>
+
+            <div class="screen" id="screen">
+              <div class="media-stage" id="media-stage">
+                <img class="media-layer current" id="img-current" src="thumbs/sharpz-brownbull.jpg" alt="Sharpz Studio x Brown Bull">
+                <img class="media-layer incoming" id="img-incoming" src="thumbs/sharpz-brownbull.jpg" alt="" aria-hidden="true">
+              </div>
+
+              <div class="screen-vignette" aria-hidden="true"></div>
+              <div class="glass-sheen" aria-hidden="true"></div>
+
+              <!-- Minimal vertical Reel UI chrome (no fake stats) -->
+              <div class="reel-ui" aria-hidden="true">
+                <div class="reel-island"></div>
+                <div class="reel-bottom">
+                  <div class="reel-copy">
+                    <span class="reel-handle" id="reel-handle">@brownbullproducts</span>
+                    <span class="reel-cap" id="reel-cap">Sharpz Studio x Brown Bull</span>
+                  </div>
+                  <div class="reel-rail">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                  </div>
+                </div>
+                <div class="reel-progress"><span></span></div>
+              </div>
+
+              <!-- Placement-aware safe zone guides -->
+              <div class="safe-overlay" aria-hidden="true">
+                <div class="safe-box">
+                  <span class="safe-tag" id="safe-tag">Title safe · 90%</span>
+                  <span class="safe-cross"></span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
 
-        <button type="button" class="safe-toggle" id="safe-toggle" aria-pressed="false">
-          <span>Social safe-zone guide</span>
-          <span id="safe-state">Off</span>
+      <!-- Minimal carousel position ticks -->
+      <div class="carousel-dots" id="carousel-dots" aria-hidden="true"></div>
+
+      <!-- Quiet museum wall plaque -->
+      <header class="plaque">
+        <h1 class="plaque-title" id="plaque-title">Sharpz Studio x Brown Bull</h1>
+        <p class="plaque-desc" id="plaque-desc"></p>
+        <div class="plaque-meta">
+          <span id="plaque-kind">Collab</span>
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span id="plaque-via">Instagram · @brownbullproducts</span>
+        </div>
+      </header>
+    </section>
+
+    <!-- Bottom Magnetic Filmstrip & Floating Format Morph Pill -->
+    <div class="dock">
+      <div class="filmstrip-shell">
+        <div class="filmstrip" id="filmstrip" role="listbox" aria-label="Campaign filmstrip"></div>
+      </div>
+
+      <div class="control-pill" role="toolbar" aria-label="Placement formats and safe zones">
+        <div class="fmt-track" id="fmt-track" role="radiogroup" aria-label="Display format">
+          <span class="pill-indicator" id="pill-indicator" aria-hidden="true"></span>
+
+          <button type="button" class="pill-btn active" role="radio" aria-checked="true" data-fmt="billboard">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+              <rect x="1.5" y="4" width="13" height="8" rx="1.2"/>
+            </svg>
+            <span>Billboard</span>
+          </button>
+
+          <button type="button" class="pill-btn" role="radio" aria-checked="false" data-fmt="reel">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4.5" y="1.5" width="7" height="13" rx="1.8"/>
+            </svg>
+            <span>Reel</span>
+          </button>
+
+          <button type="button" class="pill-btn" role="radio" aria-checked="false" data-fmt="carousel">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4.5" y="2.5" width="7" height="11" rx="1.2"/>
+              <path d="M1.5 4.5v7M14.5 4.5v7" stroke-linecap="round"/>
+            </svg>
+            <span>Carousel</span>
+          </button>
+
+          <button type="button" class="pill-btn" role="radio" aria-checked="false" data-fmt="transit">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="2" width="10" height="12" rx="1"/>
+            </svg>
+            <span>Transit</span>
+          </button>
+        </div>
+
+        <span class="pill-divider" aria-hidden="true"></span>
+
+        <button type="button" class="safe-pill-btn" id="safe-toggle" aria-pressed="false" aria-label="Toggle safe zones">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 5.5V2.5h3M11 2.5h3v3M14 10.5v3h-3M5 13.5H2v-3"/>
+            <rect x="5" y="5" width="6" height="6" rx="0.8" stroke-dasharray="1.6 1.6"/>
+          </svg>
+          <span class="safe-label">Safe zones</span>
         </button>
-      </aside>
-
-      <div class="stage-box" id="stage-box" data-fmt="reel">
-        <div class="mock-frame" id="mock-frame">
-          <img id="mock-img" src="thumbs/sharpz-prelaunch.jpg" alt="">
-          <div class="mock-caption">
-            <strong id="cap-title"></strong>
-            <span id="cap-sub"></span>
-          </div>
-          <div class="safe-zone" aria-hidden="true">
-            <span class="safe-tag">Keep text inside frame</span>
-          </div>
-        </div>
-        <div class="contact-grid" id="contact-grid"></div>
       </div>
-    </section>
-
-    <section class="matrix-section" aria-label="Campaign index">
-      <div class="matrix-head">
-        <h2>Rollout index</h2>
-        <span id="camp-count">0 campaigns</span>
-      </div>
-      <table class="matrix-table">
-        <thead>
-          <tr>
-            <th>Preview</th>
-            <th>Campaign</th>
-            <th>Format</th>
-            <th>Source</th>
-          </tr>
-        </thead>
-        <tbody id="matrix-body"></tbody>
-      </table>
-    </section>
+    </div>
   </main>
 
-  <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+  <!-- Subtle Dusk Info Modal -->
+  <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title" aria-hidden="true">
     <div class="info-card">
-      <h2 id="info-title">Campaign Rollout Board</h2>
-      <p>Select any row in the Rollout index to load it into the multi-channel previewer. Test 9:16 vertical, 4:5 feed, and 16:9 hero crops, or flip on the social safe-zone overlay to verify where platform UI sits.</p>
-      <button type="button" class="fmt-btn active" id="info-close" style="padding:0 1.2rem;">Close</button>
+      <div class="info-head">
+        <h2 id="info-title">Campaign Wall</h2>
+        <button type="button" class="info-close-x" id="info-close-x" aria-label="Close info">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>
+          </svg>
+        </button>
+      </div>
+      <p>Move your pointer to track the overhead gallery spotlight across each piece. Morph the mounted display live between street billboard, mobile reel, swipeable carousel stack, and subway lightbox placements.</p>
+      <ul class="info-list">
+        <li>
+          <strong>Step campaigns</strong>
+          <span class="kbd-pair">
+            <span class="kbd" aria-label="Left arrow">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3.5L6 8l4.5 4.5"/></svg>
+            </span>
+            <span class="kbd" aria-label="Right arrow">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5L10 8l-4.5 4.5"/></svg>
+            </span>
+            <span class="kbd">Wheel</span>
+          </span>
+        </li>
+        <li>
+          <strong>Switch placement</strong>
+          <span class="kbd-pair">
+            <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span>
+          </span>
+        </li>
+        <li>
+          <strong>Scrub carousel</strong>
+          <span class="kbd-pair"><span class="kbd">Drag</span><span class="kbd">Click</span></span>
+        </li>
+        <li>
+          <strong>Toggle safe zones</strong>
+          <span class="kbd-pair"><span class="kbd">S</span></span>
+        </li>
+        <li>
+          <strong>Close dialog</strong>
+          <span class="kbd-pair"><span class="kbd">Esc</span></span>
+        </li>
+      </ul>
+      <button type="button" class="info-done" id="info-done">Back to gallery</button>
     </div>
   </div>
 
   <script src="data.js"></script>
   <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/Observer.min.js"></script>
+  <script src="vendor/SplitText.min.js"></script>
   <script>
     (() => {
-      const VALID_THUMBS = new Set([
-        'sharpz-prelaunch','sharpz-brownbull','sharpz-barber-moe','sharpz-movember',
-        'fund-our-future','canopy-ig-video','canopy','russell-s-saloon-halloween',
-        'russells-saloon-event','christmas-market-photos','bearmount','hrzn-popup',
-        'tt-7688785373496970518','tt-7689213611679567126','dkit10k'
-      ]);
-      const byId = new Map((typeof S !== 'undefined' ? S : []).map(([id, , items]) => [id, items || []]));
-      const items = ['sharpz', 'video', 'brand', 'photo']
-        .flatMap(id => byId.get(id) || [])
-        .filter(i => i && i[5] && VALID_THUMBS.has(i[5]))
-        .map(i => ({
-          title: i[1],
-          desc: i[2],
-          marker: i[3] || 'Campaign',
-          via: i[6] || '',
-          thumb: `thumbs/${i[5]}.jpg`
-        }));
+      const VALID_ORDER = [
+        'sharpz-brownbull',
+        'canopy-ig-video',
+        'christmas-market-photos',
+        'bearmount',
+        'hrzn-popup',
+        'sharpz-prelaunch',
+        'sharpz-barber-moe',
+        'sharpz-movember',
+        'fund-our-future',
+        'canopy',
+        'russell-s-saloon-halloween',
+        'russells-saloon-event',
+        'tt-7688785373496970518',
+        'tt-7689213611679567126',
+        'dkit10k'
+      ];
+      const VALID_SET = new Set(VALID_ORDER);
 
-      const stageBox = document.getElementById('stage-box');
-      const mockFrame = document.getElementById('mock-frame');
-      const mockImg = document.getElementById('mock-img');
-      const contactGrid = document.getElementById('contact-grid');
-      const matrixBody = document.getElementById('matrix-body');
-
-      let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (window.gsap) {
-        gsap.matchMedia().add('(prefers-reduced-motion: reduce)', () => { reduced = true; return () => { reduced = false; }; });
-      }
-
-      let activeIdx = 0;
-      const selectCampaign = (idx, scroll = false) => {
-        activeIdx = idx;
-        const it = items[idx];
-        if (!it) return;
-        document.getElementById('camp-title').textContent = it.title;
-        document.getElementById('camp-desc').textContent = it.desc;
-        document.getElementById('camp-meta').textContent = `${it.marker} · ${it.via}`;
-        document.getElementById('cap-title').textContent = it.title;
-        document.getElementById('cap-sub').textContent = it.via;
-        mockImg.src = it.thumb;
-        mockImg.alt = it.title;
-        matrixBody.querySelectorAll('tr').forEach((tr, k) => tr.classList.toggle('active', k === idx));
-        if (window.gsap && !reduced) {
-          gsap.fromTo(mockFrame, { scale: 0.96, autoAlpha: 0.75 }, { scale: 1, autoAlpha: 1, duration: 0.34, ease: 'power3.out', overwrite: 'auto' });
-        }
-        if (scroll && window.innerWidth < 960) stageBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      // Art-directed focal points per asset so subjects never clip across 16:9 / 4:5 / 9:16
+      const FOCAL_POS = {
+        'sharpz-brownbull': '50% 50%',
+        'canopy-ig-video': '50% 48%',
+        'christmas-market-photos': '50% 28%',
+        'bearmount': '50% 40%',
+        'hrzn-popup': '50% 42%',
+        'sharpz-prelaunch': '50% 38%',
+        'sharpz-barber-moe': '50% 36%',
+        'sharpz-movember': '50% 32%',
+        'fund-our-future': '50% 34%',
+        'canopy': '50% 45%',
+        'russell-s-saloon-halloween': '50% 40%',
+        'russells-saloon-event': '50% 32%',
+        'tt-7688785373496970518': '50% 48%',
+        'tt-7689213611679567126': '50% 42%',
+        'dkit10k': '50% 35%'
       };
 
-      document.getElementById('camp-count').textContent = `${items.length} campaigns`;
-      matrixBody.innerHTML = items.map((it, idx) => `
-        <tr data-idx="${idx}" tabindex="0" class="${idx === 0 ? 'active' : ''}">
-          <td><img class="row-thumb" src="${it.thumb}" alt="" loading="lazy"></td>
-          <td><strong>${it.title}</strong></td>
-          <td>${it.marker}</td>
-          <td style="color:var(--muted);">${it.via}</td>
-        </tr>`).join('');
-      matrixBody.querySelectorAll('tr').forEach(tr => {
-        const open = () => selectCampaign(Number(tr.dataset.idx), true);
-        tr.addEventListener('click', open);
-        tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-      });
+      // Pre-computed fallback tint colors (used immediately & if canvas sampling is unavailable)
+      const FALLBACK_RGB = {
+        'sharpz-brownbull': [186, 134, 72],
+        'canopy-ig-video': [188, 178, 86],
+        'christmas-market-photos': [214, 132, 82],
+        'bearmount': [216, 118, 72],
+        'hrzn-popup': [210, 148, 92],
+        'sharpz-prelaunch': [162, 168, 184],
+        'sharpz-barber-moe': [156, 162, 168],
+        'sharpz-movember': [182, 126, 98],
+        'fund-our-future': [178, 152, 136],
+        'canopy': [188, 136, 118],
+        'russell-s-saloon-halloween': [188, 140, 110],
+        'russells-saloon-event': [186, 146, 96],
+        'tt-7688785373496970518': [204, 116, 78],
+        'tt-7689213611679567126': [186, 168, 116],
+        'dkit10k': [204, 178, 122]
+      };
 
-      contactGrid.innerHTML = items.slice(0, 9).map((it, idx) => `
-        <button type="button" data-idx="${idx}" aria-label="Preview ${it.title.replace(/"/g, '&quot;')}">
-          <img src="${it.thumb}" alt="${it.title.replace(/"/g, '&quot;')}" loading="lazy">
-        </button>`).join('');
-      contactGrid.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectCampaign(Number(btn.dataset.idx));
-          document.querySelector('[data-fmt="reel"]').click();
-        });
-      });
+      const SAFE_LABELS = {
+        billboard: 'Title safe 90%',
+        reel: 'Reel UI clearance',
+        carousel: 'Swipe crop margin',
+        transit: 'Lightbox bezel trim'
+      };
 
-      document.querySelectorAll('[data-fmt]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-fmt]').forEach(b => b.classList.toggle('active', b === btn));
-          stageBox.dataset.fmt = btn.dataset.fmt;
-          if (window.gsap && !reduced && btn.dataset.fmt !== 'sheet') {
-            gsap.fromTo(mockFrame, { scale: 0.94 }, { scale: 1, duration: 0.32, ease: 'power3.out', overwrite: 'auto' });
+      const FORMAT_KEYS = ['billboard', 'reel', 'carousel', 'transit'];
+
+      // Build ordered verified dataset from global S (data.js)
+      const found = new Map();
+      const sections = typeof S !== 'undefined' && Array.isArray(S) ? S : [];
+      for (const sec of sections) {
+        const list = Array.isArray(sec[2]) ? sec[2] : [];
+        for (const item of list) {
+          if (item && item[5] && VALID_SET.has(item[5]) && !found.has(item[5])) {
+            const via = item[6] || '';
+            const handleMatch = via.match(/@[a-zA-Z0-9._-]+/);
+            found.set(item[5], {
+              key: item[5],
+              title: item[1] || item[5],
+              desc: item[2] || '',
+              kind: item[3] || 'Campaign',
+              via,
+              handle: handleMatch ? handleMatch[0] : (via || '@sharvin'),
+              thumb: `thumbs/${item[5]}.jpg`,
+              pos: FOCAL_POS[item[5]] || '50% 42%'
+            });
+          }
+        }
+      }
+      const items = VALID_ORDER.map(k => found.get(k)).filter(Boolean);
+      if (!items.length) return;
+
+      // DOM refs
+      const rootStyle = document.documentElement.style;
+      const stageZone = document.getElementById('stage-zone');
+      const displayArena = document.getElementById('display-arena');
+      const fixtureWrap = document.getElementById('fixture-wrap');
+      const fixture = document.getElementById('fixture');
+      const screenEl = document.getElementById('screen');
+      const imgCurrent = document.getElementById('img-current');
+      const imgIncoming = document.getElementById('img-incoming');
+      const ghostTitle = document.getElementById('ghost-title');
+      const plaqueTitle = document.getElementById('plaque-title');
+      const plaqueDesc = document.getElementById('plaque-desc');
+      const plaqueKind = document.getElementById('plaque-kind');
+      const plaqueVia = document.getElementById('plaque-via');
+      const reelHandle = document.getElementById('reel-handle');
+      const reelCap = document.getElementById('reel-cap');
+      const safeTag = document.getElementById('safe-tag');
+      const spotBeam = document.getElementById('spot-beam');
+      const trackLamp = document.getElementById('track-lamp');
+      const filmstrip = document.getElementById('filmstrip');
+      const carouselDots = document.getElementById('carousel-dots');
+      const stackCards = Array.from(document.querySelectorAll('.stack-card'));
+      const fmtTrack = document.getElementById('fmt-track');
+      const fmtBtns = Array.from(fmtTrack.querySelectorAll('.pill-btn'));
+      const pillIndicator = document.getElementById('pill-indicator');
+      const safeToggle = document.getElementById('safe-toggle');
+      const infoBtn = document.getElementById('info-btn');
+      const infoModal = document.getElementById('info-modal');
+      const infoCloseX = document.getElementById('info-close-x');
+      const infoDone = document.getElementById('info-done');
+
+      const hasGSAP = Boolean(window.gsap);
+      if (hasGSAP) {
+        if (window.SplitText) gsap.registerPlugin(SplitText);
+        if (window.Observer) gsap.registerPlugin(Observer);
+      }
+
+      // Motion preference via gsap.matchMedia()
+      let reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      let spotQuickX = null;
+      let lampQuickX = null;
+      let tiltQuickRX = null;
+      let tiltQuickRY = null;
+
+      if (hasGSAP) {
+        const mm = gsap.matchMedia();
+        mm.add(
+          {
+            reduce: '(prefers-reduced-motion: reduce)',
+            motion: '(prefers-reduced-motion: no-preference)'
+          },
+          (ctx) => {
+            reduceMotion = ctx.conditions.reduce;
+            if (!reduceMotion && canHover) {
+              spotQuickX = gsap.quickTo(spotBeam, 'x', { duration: 0.72, ease: 'power3.out' });
+              lampQuickX = gsap.quickTo(trackLamp, 'x', { duration: 0.65, ease: 'power3.out' });
+              tiltQuickRX = gsap.quickTo(fixtureWrap, 'rotationX', { duration: 0.6, ease: 'power3.out' });
+              tiltQuickRY = gsap.quickTo(fixtureWrap, 'rotationY', { duration: 0.6, ease: 'power3.out' });
+            } else {
+              spotQuickX = lampQuickX = tiltQuickRX = tiltQuickRY = null;
+              gsap.set([spotBeam, trackLamp, fixtureWrap], { clearProps: 'transform' });
+            }
+            return () => {
+              spotQuickX = lampQuickX = tiltQuickRX = tiltQuickRY = null;
+            };
+          }
+        );
+      }
+
+      // State
+      let activeIdx = 0;
+      let activeFmt = 'billboard';
+      let safeOn = false;
+      let ghostSplit = null;
+      let plaqueSplit = null;
+      let ambientState = { r: FALLBACK_RGB[items[0].key][0], g: FALLBACK_RGB[items[0].key][1], b: FALLBACK_RGB[items[0].key][2] };
+      const colorCache = new Map();
+      let isAnimatingSwap = false;
+      let swapTl = null;
+      let lastWheelStep = 0;
+
+      // Dynamic image color sampler (with safe fallback on file:// tainted canvas)
+      function boostAmbient(r, g, b) {
+        const max = Math.max(r, g, b, 1);
+        const min = Math.min(r, g, b);
+        const scale = Math.min(2.4, 212 / max);
+        let nr = r * scale;
+        let ng = g * scale;
+        let nb = b * scale;
+        // Gently mix toward warm tungsten so the dusk spotlight stays architectural
+        if (max - min < 22) {
+          nr = nr * 0.72 + 210 * 0.28;
+          ng = ng * 0.72 + 184 * 0.28;
+          nb = nb * 0.72 + 150 * 0.28;
+        }
+        return [Math.round(Math.min(238, nr)), Math.round(Math.min(224, ng)), Math.round(Math.min(210, nb))];
+      }
+
+      function sampleImageColor(item, callback) {
+        if (colorCache.has(item.key)) {
+          callback(colorCache.get(item.key));
+          return;
+        }
+        const fb = FALLBACK_RGB[item.key] || [196, 138, 72];
+        const testImg = new Image();
+        testImg.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            const size = 24;
+            c.width = size;
+            c.height = size;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(testImg, 0, 0, size, size);
+            const data = ctx.getImageData(0, 0, size, size).data;
+            let rs = 0, gs = 0, bs = 0, ws = 0;
+            for (let i = 0; i < data.length; i += 4) {
+              const r = data[i], g = data[i + 1], b = data[i + 2];
+              const max = Math.max(r, g, b);
+              const min = Math.min(r, g, b);
+              const sat = max === 0 ? 0 : (max - min) / max;
+              let w = 0.2 + Math.pow(sat, 1.8) * 3.4;
+              if (max < 24 || min > 236) w *= 0.16;
+              rs += r * w;
+              gs += g * w;
+              bs += b * w;
+              ws += w;
+            }
+            const rgb = ws > 0 ? boostAmbient(rs / ws, gs / ws, bs / ws) : fb;
+            colorCache.set(item.key, rgb);
+            callback(rgb);
+          } catch (_) {
+            colorCache.set(item.key, fb);
+            callback(fb);
+          }
+        };
+        testImg.onerror = () => callback(fb);
+        testImg.src = item.thumb;
+      }
+
+      function applyAmbient(rgb) {
+        if (!hasGSAP || reduceMotion) {
+          ambientState.r = rgb[0];
+          ambientState.g = rgb[1];
+          ambientState.b = rgb[2];
+          rootStyle.setProperty('--camp-r', rgb[0]);
+          rootStyle.setProperty('--camp-g', rgb[1]);
+          rootStyle.setProperty('--camp-b', rgb[2]);
+          return;
+        }
+        gsap.to(ambientState, {
+          r: rgb[0],
+          g: rgb[1],
+          b: rgb[2],
+          duration: 0.72,
+          ease: 'power2.out',
+          overwrite: 'auto',
+          onUpdate: () => {
+            rootStyle.setProperty('--camp-r', Math.round(ambientState.r));
+            rootStyle.setProperty('--camp-g', Math.round(ambientState.g));
+            rootStyle.setProperty('--camp-b', Math.round(ambientState.b));
           }
         });
+      }
+
+      // Compute exact responsive hardware dimensions inside the actual arena box
+      function getFormatGeometry(fmt) {
+        const rect = displayArena.getBoundingClientRect();
+        const aw = Math.max(260, rect.width || window.innerWidth - 24);
+        const ah = Math.max(190, rect.height || 380);
+        const compact = window.innerWidth <= 720;
+
+        if (fmt === 'billboard') {
+          const pad = compact ? 7 : 11;
+          const maxW = Math.min(aw - (compact ? 14 : 72), 820);
+          const maxH = ah - (compact ? 16 : 32);
+          let h = maxH;
+          let w = h * (16 / 9);
+          if (w > maxW) {
+            w = maxW;
+            h = w * (9 / 16);
+          }
+          return { width: Math.round(w), height: Math.round(h), borderRadius: compact ? 5 : 6, padding: pad, innerRadius: 2 };
+        }
+
+        if (fmt === 'reel') {
+          const pad = compact ? 6 : 8;
+          const maxH = ah - (compact ? 12 : 20);
+          const maxW = Math.min(aw - 40, compact ? 236 : 292);
+          let h = maxH;
+          let w = h * (9 / 16);
+          if (w > maxW) {
+            w = maxW;
+            h = w * (16 / 9);
+          }
+          return { width: Math.round(w), height: Math.round(h), borderRadius: compact ? 30 : 38, padding: pad, innerRadius: compact ? 24 : 30 };
+        }
+
+        if (fmt === 'carousel') {
+          const maxH = ah - (compact ? 22 : 42);
+          const maxW = Math.min(aw * (compact ? 0.68 : 0.34), compact ? 260 : 360);
+          let h = maxH;
+          let w = h * (4 / 5);
+          if (w > maxW) {
+            w = maxW;
+            h = w * (5 / 4);
+          }
+          return { width: Math.round(w), height: Math.round(h), borderRadius: 10, padding: 0, innerRadius: 9 };
+        }
+
+        // transit (4:5 backlit subway lightbox)
+        const pad = compact ? 10 : 15;
+        const maxH = ah - (compact ? 16 : 26);
+        const maxW = Math.min(aw - 36, 400);
+        let h = maxH;
+        let w = h * (4 / 5);
+        if (w > maxW) {
+          w = maxW;
+          h = w * (5 / 4);
+        }
+        return { width: Math.round(w), height: Math.round(h), borderRadius: 5, padding: pad, innerRadius: 2 };
+      }
+
+      const mod = (n, m) => ((n % m) + m) % m;
+
+      // Sync adjacent flanking carousel cards around activeIdx
+      function populateStackCards() {
+        stackCards.forEach((card) => {
+          const offset = Number(card.dataset.offset);
+          const it = items[mod(activeIdx + offset, items.length)];
+          const img = card.querySelector('img');
+          if (img.getAttribute('src') !== it.thumb) {
+            img.src = it.thumb;
+          }
+          img.alt = it.title;
+          img.style.objectPosition = it.pos;
+          card.setAttribute('aria-label', `Show ${it.title}`);
+        });
+      }
+
+      function positionStackCards(geo, dragX = 0, instant = false) {
+        const compact = window.innerWidth <= 720;
+        const step1 = geo.width * (compact ? 0.80 : 0.86);
+        const step2 = geo.width * (compact ? 1.48 : 1.56);
+        const visible = activeFmt === 'carousel';
+
+        stackCards.forEach((card) => {
+          const offset = Number(card.dataset.offset);
+          const abs = Math.abs(offset);
+          const baseX = offset === -2 ? -step2 : offset === -1 ? -step1 : offset === 1 ? step1 : step2;
+          const baseScale = abs === 1 ? 0.84 : 0.70;
+          const baseAlpha = visible ? (abs === 1 ? 0.72 : (compact ? 0.24 : 0.36)) : 0;
+          const baseRotY = offset < 0 ? (abs === 1 ? 10 : 18) : (abs === 1 ? -10 : -18);
+
+          const target = {
+            width: geo.width,
+            height: geo.height,
+            x: visible ? baseX + dragX * (abs === 1 ? 0.88 : 0.65) : baseX * 0.28,
+            y: visible ? (abs === 1 ? 4 : 10) : 14,
+            scale: visible ? baseScale : 0.82,
+            rotationY: visible ? baseRotY : 0,
+            autoAlpha: baseAlpha,
+            zIndex: abs === 1 ? 3 : 1
+          };
+
+          if (!hasGSAP || reduceMotion || instant) {
+            if (hasGSAP) {
+              gsap.set(card, target);
+            } else {
+              card.style.width = `${target.width}px`;
+              card.style.height = `${target.height}px`;
+              card.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) scale(${target.scale})`;
+              card.style.opacity = String(target.autoAlpha);
+              card.style.visibility = visible ? 'visible' : 'hidden';
+            }
+          } else {
+            gsap.to(card, {
+              ...target,
+              duration: visible ? 0.54 : 0.36,
+              delay: visible ? (abs === 1 ? 0.04 : 0.09) : 0,
+              ease: visible ? 'power3.out' : 'power2.in',
+              overwrite: 'auto'
+            });
+          }
+        });
+      }
+
+      // Build filmstrip & carousel hairline ticks
+      const stripEls = items.map((it, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'strip-item' + (idx === 0 ? ' active' : '');
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+        btn.setAttribute('aria-label', it.title);
+        btn.dataset.idx = String(idx);
+        const img = document.createElement('img');
+        img.src = it.thumb;
+        img.alt = '';
+        img.loading = idx < 10 ? 'eager' : 'lazy';
+        img.style.objectPosition = it.pos;
+        btn.appendChild(img);
+        btn.addEventListener('click', () => goTo(idx));
+        filmstrip.appendChild(btn);
+        return btn;
       });
 
-      const safeToggle = document.getElementById('safe-toggle');
-      const safeState = document.getElementById('safe-state');
-      safeToggle.addEventListener('click', () => {
-        const on = stageBox.classList.toggle('show-safe');
-        safeToggle.classList.toggle('active', on);
-        safeToggle.setAttribute('aria-pressed', String(on));
-        safeState.textContent = on ? 'On' : 'Off';
+      const dotEls = items.map((it, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'c-dot' + (idx === 0 ? ' active' : '');
+        b.setAttribute('aria-label', `Slide ${it.title}`);
+        b.addEventListener('click', () => goTo(idx));
+        carouselDots.appendChild(b);
+        return b;
       });
 
-      const modal = document.getElementById('info-modal');
-      const infoBtn = document.getElementById('info-btn');
-      const infoClose = document.getElementById('info-close');
-      const closeModal = () => { modal.classList.remove('open'); infoBtn.focus(); };
-      infoBtn.addEventListener('click', () => { modal.classList.add('open'); infoClose.focus(); });
-      infoClose.addEventListener('click', closeModal);
-      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+      function centerActiveStripThumb() {
+        const el = stripEls[activeIdx];
+        if (!el || filmstrip.scrollWidth <= filmstrip.clientWidth + 4) return;
+        const targetLeft = el.offsetLeft - filmstrip.clientWidth / 2 + el.offsetWidth / 2;
+        filmstrip.scrollTo({ left: targetLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
 
-      selectCampaign(0);
-      if (window.gsap && !reduced) {
-        gsap.from('.hero-row > *, .brief-panel, .stage-box', { y: 16, autoAlpha: 0, duration: 0.48, stagger: 0.07, ease: 'power3.out' });
+      // Sliding active format pill indicator
+      function movePillIndicator(instant = false) {
+        const activeBtn = fmtBtns.find(b => b.dataset.fmt === activeFmt);
+        if (!activeBtn) return;
+        const left = activeBtn.offsetLeft;
+        const width = activeBtn.offsetWidth;
+        if (!hasGSAP || reduceMotion || instant) {
+          pillIndicator.style.width = `${width}px`;
+          pillIndicator.style.transform = `translate3d(${left}px, 0, 0)`;
+          if (hasGSAP) gsap.set(pillIndicator, { x: left, width });
+        } else {
+          gsap.to(pillIndicator, { x: left, width, duration: 0.36, ease: 'power3.out', overwrite: 'auto' });
+        }
+      }
+
+      // GSAP SplitText crisp reveal on ghost & plaque headlines
+      function animateHeadlines(titleText, dir = 1) {
+        if (ghostSplit) { ghostSplit.revert(); ghostSplit = null; }
+        if (plaqueSplit) { plaqueSplit.revert(); plaqueSplit = null; }
+
+        ghostTitle.textContent = titleText;
+        plaqueTitle.textContent = titleText;
+
+        if (!hasGSAP || reduceMotion) return;
+
+        if (window.SplitText) {
+          try {
+            ghostSplit = SplitText.create(ghostTitle, { type: 'words,chars', aria: 'none' });
+            gsap.fromTo(
+              ghostSplit.chars,
+              { yPercent: dir * 24, autoAlpha: 0 },
+              {
+                yPercent: 0,
+                autoAlpha: 1,
+                duration: 0.56,
+                stagger: { each: 0.012, from: dir >= 0 ? 'start' : 'end' },
+                ease: 'power3.out',
+                overwrite: 'auto'
+              }
+            );
+
+            plaqueSplit = SplitText.create(plaqueTitle, { type: 'words', mask: 'words', aria: 'auto' });
+            gsap.fromTo(
+              plaqueSplit.words,
+              { yPercent: 105 },
+              {
+                yPercent: 0,
+                duration: 0.44,
+                stagger: 0.028,
+                ease: 'power3.out',
+                overwrite: 'auto'
+              }
+            );
+            return;
+          } catch (_) {
+            // Fall through to simple headline tween if SplitText encounters unexpected layout
+          }
+        }
+
+        gsap.fromTo(ghostTitle, { x: dir * 26, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.46, ease: 'power3.out' });
+        gsap.fromTo(plaqueTitle, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.36, ease: 'power3.out' });
+      }
+
+      // Whip-pan to a new campaign index
+      function goTo(targetIdx, explicitDir = 0) {
+        const nextIdx = mod(targetIdx, items.length);
+        if (nextIdx === activeIdx && !isAnimatingSwap) return;
+
+        let dir = explicitDir;
+        if (!dir) {
+          const forward = mod(nextIdx - activeIdx, items.length);
+          const backward = mod(activeIdx - nextIdx, items.length);
+          dir = forward <= backward ? 1 : -1;
+        }
+
+        activeIdx = nextIdx;
+        const item = items[activeIdx];
+
+        // Update active states in filmstrip & carousel dots
+        stripEls.forEach((el, k) => {
+          const active = k === activeIdx;
+          el.classList.toggle('active', active);
+          el.setAttribute('aria-selected', String(active));
+        });
+        dotEls.forEach((el, k) => el.classList.toggle('active', k === activeIdx));
+        centerActiveStripThumb();
+
+        // Metadata text update
+        plaqueDesc.textContent = item.desc;
+        plaqueKind.textContent = item.kind;
+        plaqueVia.textContent = item.via;
+        reelHandle.textContent = item.handle;
+        reelCap.textContent = item.title;
+
+        // Ambient sampled color transition
+        sampleImageColor(item, applyAmbient);
+
+        // Headlines snap with SplitText
+        animateHeadlines(item.title, dir);
+
+        // Carousel cards update
+        populateStackCards();
+        const geo = getFormatGeometry(activeFmt);
+        if (activeFmt === 'carousel') {
+          positionStackCards(geo, 0, false);
+        }
+
+        // Cross whip-pan inside screen
+        if (!hasGSAP || reduceMotion) {
+          imgCurrent.src = item.thumb;
+          imgCurrent.alt = item.title;
+          imgCurrent.style.objectPosition = item.pos;
+          imgIncoming.style.opacity = '0';
+          return;
+        }
+
+        isAnimatingSwap = true;
+        if (swapTl) { swapTl.kill(); swapTl = null; }
+        gsap.killTweensOf([imgCurrent, imgIncoming]);
+
+        imgIncoming.src = item.thumb;
+        imgIncoming.style.objectPosition = item.pos;
+
+        swapTl = gsap.timeline({
+          onComplete: () => {
+            imgCurrent.src = item.thumb;
+            imgCurrent.alt = item.title;
+            imgCurrent.style.objectPosition = item.pos;
+            gsap.set(imgCurrent, { xPercent: 0, scale: 1, opacity: 1 });
+            gsap.set(imgIncoming, { opacity: 0, xPercent: 0, scale: 1 });
+            isAnimatingSwap = false;
+            swapTl = null;
+          }
+        });
+
+        swapTl.fromTo(
+          imgCurrent,
+          { xPercent: 0, scale: 1, opacity: 1 },
+          { xPercent: -dir * 18, scale: 1.04, opacity: 0.25, duration: 0.42, ease: 'power3.inOut' },
+          0
+        ).fromTo(
+          imgIncoming,
+          { xPercent: dir * 24, scale: 1.07, opacity: 0 },
+          { xPercent: 0, scale: 1, opacity: 1, duration: 0.46, ease: 'power3.out' },
+          0.02
+        ).fromTo(
+          fixtureWrap,
+          { x: dir * 16 },
+          { x: 0, duration: 0.5, ease: 'power3.out', overwrite: 'auto' },
+          0
+        );
+      }
+
+      // Smooth live morph across Billboard / Reel / Carousel / Transit
+      function setFormat(fmt, instant = false) {
+        if (!FORMAT_KEYS.includes(fmt)) return;
+        const changed = fmt !== activeFmt;
+        activeFmt = fmt;
+
+        stageZone.dataset.fmt = fmt;
+        displayArena.classList.toggle('is-carousel', fmt === 'carousel');
+        fixture.dataset.fmt = fmt;
+        safeTag.textContent = SAFE_LABELS[fmt] || 'Title safe';
+        stackCards.forEach(c => c.setAttribute('tabindex', fmt === 'carousel' ? '0' : '-1'));
+
+        fmtBtns.forEach(btn => {
+          const active = btn.dataset.fmt === fmt;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-checked', String(active));
+        });
+        movePillIndicator(instant);
+
+        const geo = getFormatGeometry(fmt);
+        populateStackCards();
+
+        if (!hasGSAP || reduceMotion || instant) {
+          if (hasGSAP) {
+            gsap.set(fixture, {
+              width: geo.width,
+              height: geo.height,
+              borderRadius: geo.borderRadius,
+              padding: geo.padding
+            });
+            gsap.set(screenEl, { borderRadius: geo.innerRadius });
+            gsap.set(fixtureWrap, { x: 0, rotationY: 0, rotationX: 0 });
+          } else {
+            fixture.style.width = `${geo.width}px`;
+            fixture.style.height = `${geo.height}px`;
+            fixture.style.borderRadius = `${geo.borderRadius}px`;
+            fixture.style.padding = `${geo.padding}px`;
+            screenEl.style.borderRadius = `${geo.innerRadius}px`;
+          }
+          positionStackCards(geo, 0, true);
+          return;
+        }
+
+        if (changed) {
+          gsap.fromTo(
+            fixtureWrap,
+            { scale: 0.96 },
+            { scale: 1, duration: 0.54, ease: 'power3.out', overwrite: 'auto' }
+          );
+        }
+
+        gsap.to(fixture, {
+          width: geo.width,
+          height: geo.height,
+          borderRadius: geo.borderRadius,
+          padding: geo.padding,
+          duration: 0.56,
+          ease: 'power3.inOut',
+          overwrite: 'auto'
+        });
+        gsap.to(screenEl, {
+          borderRadius: geo.innerRadius,
+          duration: 0.56,
+          ease: 'power3.inOut',
+          overwrite: 'auto'
+        });
+        if (fmt !== 'carousel') {
+          gsap.to(fixtureWrap, { x: 0, rotationY: 0, rotationX: 0, duration: 0.4, ease: 'power3.out', overwrite: 'auto' });
+        }
+        positionStackCards(geo, 0, false);
+      }
+
+      // Format pill clicks
+      fmtBtns.forEach(btn => {
+        btn.addEventListener('click', () => setFormat(btn.dataset.fmt));
+      });
+
+      // Safe zones toggle
+      function toggleSafe() {
+        safeOn = stageZone.classList.toggle('show-safe');
+        safeToggle.classList.toggle('active', safeOn);
+        safeToggle.setAttribute('aria-pressed', String(safeOn));
+      }
+      safeToggle.addEventListener('click', toggleSafe);
+
+      // Carousel drag / swipe & click adjacent card
+      stackCards.forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (activeFmt !== 'carousel' || dragState.moved) {
+            e.preventDefault();
+            return;
+          }
+          const offset = Number(card.dataset.offset);
+          goTo(activeIdx + offset, offset > 0 ? 1 : -1);
+        });
+      });
+
+      const dragState = { active: false, startX: 0, lastX: 0, dx: 0, moved: false };
+
+      displayArena.addEventListener('pointerdown', (e) => {
+        if (activeFmt !== 'carousel' || e.button > 0) return;
+        dragState.active = true;
+        dragState.startX = e.clientX;
+        dragState.lastX = e.clientX;
+        dragState.dx = 0;
+        dragState.moved = false;
+        displayArena.classList.add('is-dragging');
+        if (displayArena.setPointerCapture) {
+          try { displayArena.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      displayArena.addEventListener('pointermove', (e) => {
+        if (!dragState.active || activeFmt !== 'carousel') return;
+        dragState.dx = e.clientX - dragState.startX;
+        dragState.lastX = e.clientX;
+        if (Math.abs(dragState.dx) > 6) dragState.moved = true;
+
+        const geo = getFormatGeometry('carousel');
+        const clamped = Math.max(-220, Math.min(220, dragState.dx));
+        if (hasGSAP && !reduceMotion) {
+          gsap.set(fixtureWrap, { x: clamped * 0.68, rotationY: clamped * 0.04 });
+        }
+        positionStackCards(geo, clamped * 0.68, true);
+      });
+
+      const endCarouselDrag = () => {
+        if (!dragState.active) return;
+        const dx = dragState.dx;
+        dragState.active = false;
+        displayArena.classList.remove('is-dragging');
+
+        const threshold = window.innerWidth <= 720 ? 48 : 68;
+        if (dx < -threshold) {
+          goTo(activeIdx + 1, 1);
+        } else if (dx > threshold) {
+          goTo(activeIdx - 1, -1);
+        } else {
+          const geo = getFormatGeometry('carousel');
+          positionStackCards(geo, 0, false);
+        }
+        if (hasGSAP && !reduceMotion) {
+          gsap.to(fixtureWrap, { x: 0, rotationY: 0, duration: 0.46, ease: 'power3.out', overwrite: 'auto' });
+        }
+        setTimeout(() => { dragState.moved = false; }, 30);
+      };
+
+      displayArena.addEventListener('pointerup', endCarouselDrag);
+      displayArena.addEventListener('pointercancel', endCarouselDrag);
+
+      // Warm cursor-tracked overhead gallery spotlight & delicate 3D hardware tilt
+      if (canHover) {
+        window.addEventListener('pointermove', (e) => {
+          const vw = window.innerWidth || 1440;
+          const vh = window.innerHeight || 900;
+          const nx = e.clientX / vw - 0.5;
+          const ny = e.clientY / vh - 0.5;
+
+          rootStyle.setProperty('--spot-x', `${(e.clientX / vw * 100).toFixed(2)}%`);
+          rootStyle.setProperty('--spot-y', `${Math.max(18, Math.min(72, e.clientY / vh * 100)).toFixed(2)}%`);
+
+          if (spotQuickX && !reduceMotion) {
+            spotQuickX(nx * vw * 0.34);
+            lampQuickX(nx * vw * 0.52);
+          }
+          if (tiltQuickRX && tiltQuickRY && !reduceMotion && activeFmt !== 'carousel' && !infoModal.classList.contains('open')) {
+            tiltQuickRY(nx * 4.5);
+            tiltQuickRX(-ny * 3.2);
+          }
+        }, { passive: true });
+      }
+
+      // Magnetic hover lift on the bottom filmstrip (desktop hover only)
+      if (hasGSAP && canHover) {
+        const stripScale = stripEls.map(el => gsap.quickTo(el, 'scale', { duration: 0.24, ease: 'power3.out' }));
+        const stripY = stripEls.map(el => gsap.quickTo(el, 'y', { duration: 0.24, ease: 'power3.out' }));
+
+        filmstrip.addEventListener('pointermove', (e) => {
+          if (reduceMotion) return;
+          stripEls.forEach((el, i) => {
+            const r = el.getBoundingClientRect();
+            const dist = Math.abs(e.clientX - (r.left + r.width / 2));
+            const falloff = Math.exp(-(dist * dist) / (2 * 64 * 64));
+            stripScale[i](1 + falloff * 0.36);
+            stripY[i](-falloff * 9);
+            el.style.zIndex = falloff > 0.35 ? '6' : (i === activeIdx ? '3' : '1');
+          });
+        });
+
+        filmstrip.addEventListener('pointerleave', () => {
+          stripEls.forEach((el, i) => {
+            stripScale[i](1);
+            stripY[i](0);
+            el.style.zIndex = i === activeIdx ? '3' : '1';
+          });
+        });
+      }
+
+      // Wheel & swipe stepping via GSAP Observer (guarded) with fallback
+      const stepWithCooldown = (dir) => {
+        if (infoModal.classList.contains('open')) return;
+        const now = performance.now();
+        if (now - lastWheelStep < 340) return;
+        lastWheelStep = now;
+        goTo(activeIdx + dir, dir);
+      };
+
+      if (hasGSAP && window.Observer) {
+        Observer.create({
+          target: stageZone,
+          type: 'wheel,touch',
+          tolerance: 24,
+          preventDefault: false,
+          onDown: (self) => {
+            if (self.event && self.event.type === 'wheel') stepWithCooldown(1);
+          },
+          onUp: (self) => {
+            if (self.event && self.event.type === 'wheel') stepWithCooldown(-1);
+          },
+          onLeft: () => {
+            if (activeFmt !== 'carousel') stepWithCooldown(1);
+          },
+          onRight: () => {
+            if (activeFmt !== 'carousel') stepWithCooldown(-1);
+          }
+        });
+      } else {
+        stageZone.addEventListener('wheel', (e) => {
+          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          if (Math.abs(delta) < 16) return;
+          stepWithCooldown(delta > 0 ? 1 : -1);
+        }, { passive: true });
+      }
+
+      // Info modal open/close with focus restoration
+      let lastFocus = null;
+      const openInfo = () => {
+        const ae = document.activeElement;
+        lastFocus = (ae && ae !== document.body && ae !== document.documentElement) ? ae : infoBtn;
+        infoModal.classList.add('open');
+        infoModal.setAttribute('aria-hidden', 'false');
+        void infoModal.offsetWidth;
+        infoDone.focus({ preventScroll: true });
+      };
+      const closeInfo = () => {
+        if (!infoModal.classList.contains('open')) return;
+        infoModal.classList.remove('open');
+        infoModal.setAttribute('aria-hidden', 'true');
+        (lastFocus && typeof lastFocus.focus === 'function' ? lastFocus : infoBtn).focus({ preventScroll: true });
+      };
+
+      infoBtn.addEventListener('click', openInfo);
+      infoCloseX.addEventListener('click', closeInfo);
+      infoDone.addEventListener('click', closeInfo);
+      infoModal.addEventListener('click', (e) => {
+        if (e.target === infoModal) closeInfo();
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && infoModal.classList.contains('open')) {
+          e.preventDefault();
+          closeInfo();
+          return;
+        }
+        if (infoModal.classList.contains('open')) return;
+
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          goTo(activeIdx + 1, 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goTo(activeIdx - 1, -1);
+        } else if (e.key === '1') {
+          setFormat('billboard');
+        } else if (e.key === '2') {
+          setFormat('reel');
+        } else if (e.key === '3') {
+          setFormat('carousel');
+        } else if (e.key === '4') {
+          setFormat('transit');
+        } else if (e.key.toLowerCase() === 's') {
+          toggleSafe();
+        } else if (e.key.toLowerCase() === 'i') {
+          openInfo();
+        }
+      });
+
+      // Resize handling keeps exact hardware geometry & pill indicator alignment
+      let resizeRaf = 0;
+      window.addEventListener('resize', () => {
+        cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          setFormat(activeFmt, true);
+        });
+      });
+
+      // Initial hydration
+      const first = items[0];
+      imgCurrent.src = first.thumb;
+      imgCurrent.alt = first.title;
+      imgCurrent.style.objectPosition = first.pos;
+      plaqueTitle.textContent = first.title;
+      plaqueDesc.textContent = first.desc;
+      plaqueKind.textContent = first.kind;
+      plaqueVia.textContent = first.via;
+      reelHandle.textContent = first.handle;
+      reelCap.textContent = first.title;
+      ghostTitle.textContent = first.title;
+
+      const initRgb = FALLBACK_RGB[first.key] || [196, 138, 72];
+      applyAmbient(initRgb);
+      sampleImageColor(first, applyAmbient);
+
+      setFormat('billboard', true);
+
+      let booted = false;
+      const finishBoot = () => {
+        if (booted) return;
+        booted = true;
+        movePillIndicator(true);
+        if (hasGSAP && !reduceMotion) {
+          gsap.fromTo(fixtureWrap, { y: 20, scale: 0.96, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.72, ease: 'power3.out' });
+          gsap.fromTo('.plaque', { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.56, delay: 0.14, ease: 'power3.out' });
+          gsap.fromTo('.dock', { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.56, delay: 0.2, ease: 'power3.out' });
+          animateHeadlines(first.title, 1);
+        }
+      };
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(finishBoot);
+        setTimeout(finishBoot, 900);
+      } else {
+        finishBoot();
       }
     })();
   </script>

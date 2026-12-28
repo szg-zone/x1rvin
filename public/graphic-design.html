@@ -6,20 +6,22 @@
   <title>Graphic Design &middot; Sharvin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #fafaf8;
-      --ink: #0c0c0c;
-      --muted: #4b4b4b;
-      --rule: rgba(12, 12, 12, 0.16);
-      --red: #c81e1e;
-      --cyan: #0b6e99;
-      --sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --bg: #080808;
+      --surface: #121212;
+      --ink: #f5f5f2;
+      --muted: rgba(245, 245, 242, 0.58);
+      --line: rgba(245, 245, 242, 0.14);
+      --red: #ff2d16;
+      --cyan: #00d2ff;
+      --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+      --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, monospace;
-      --sheet-gap: 16px;
-      --cols: 3;
-      --riso-shift: 0px;
+      --lx: 50%;
+      --ly: 46%;
+      --lr: 120px;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -27,366 +29,323 @@
       background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    button:focus-visible, input:focus-visible, a:focus-visible {
-      outline: 2px solid var(--red);
-      outline-offset: 2px;
-    }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
-    /* Swiss top bar */
+    /* Minimal floating chrome */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 50;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.95rem clamp(1rem, 3vw, 2.5rem);
-      background: var(--bg);
-      border-bottom: 2px solid var(--ink);
+      padding: 1.25rem 1.75rem;
+      pointer-events: none;
     }
-    .brand-mark { font-weight: 800; font-size: 0.95rem; letter-spacing: -0.03em; }
+    .topbar > * { pointer-events: auto; }
+    .brand-mark { font-family: var(--display); font-weight: 800; font-size: 0.95rem; letter-spacing: -0.02em; }
     .brand-mark:hover { color: var(--red); }
-    .top-actions { display: flex; gap: 1.25rem; font-size: 0.85rem; font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 1.25rem; font-size: 0.85rem; color: var(--muted); }
     .top-actions button, .top-actions a {
-      background: none; border: 0; font: inherit; color: inherit; cursor: pointer;
-      min-height: 36px; display: inline-flex; align-items: center;
+      background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
+      min-height: 36px; display: inline-flex; align-items: center; gap: 0.35rem;
     }
-    .top-actions button:hover, .top-actions a:hover { color: var(--red); }
+    .top-actions button:hover, .top-actions a:hover { color: var(--ink); }
 
-    /* Main drafting table layout */
-    .table {
-      display: grid;
-      grid-template-columns: minmax(270px, 310px) 1fr;
-      min-height: calc(100vh - 58px);
-    }
-
-    /* Left press console */
-    .console {
-      position: sticky;
-      top: 58px;
-      height: calc(100vh - 58px);
-      overflow-y: auto;
-      border-right: 2px solid var(--ink);
-      padding: 1.75rem 1.5rem;
+    /* Giant ghost kinetic headline */
+    .hero-banner {
+      padding: 5.5rem clamp(1.25rem, 4vw, 3.5rem) 2rem;
       display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-      background: var(--bg);
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem 2rem;
+      position: relative;
+      z-index: 5;
     }
-    .console h1 {
-      font-size: clamp(2.1rem, 3.2vw, 2.85rem);
+    .hero-banner h1 {
+      font-family: var(--display);
+      font-size: clamp(3rem, 7.8vw, 6.4rem);
       font-weight: 900;
-      letter-spacing: -0.045em;
-      line-height: 0.92;
+      line-height: 0.88;
+      letter-spacing: -0.04em;
       text-transform: uppercase;
     }
-    .console-desc {
-      font-size: 0.88rem;
-      line-height: 1.48;
+    .hero-banner p {
+      max-width: 34ch;
+      font-size: 0.92rem;
       color: var(--muted);
-    }
-    .ctrl {
-      border-top: 1px solid var(--rule);
-      padding-top: 1.1rem;
-    }
-    .ctrl-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-bottom: 0.65rem;
-    }
-    .ctrl-head code {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--red);
-    }
-    .btn-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
-    .press-btn {
-      min-height: 44px;
-      padding: 0.4rem 0.55rem;
-      border: 1.5px solid var(--ink);
-      background: transparent;
-      color: var(--ink);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      transition: background .15s ease, color .15s ease;
-    }
-    .press-btn.active {
-      background: var(--ink);
-      color: var(--bg);
-    }
-    .press-btn .dot {
-      width: 10px;
-      height: 10px;
-      border: 1px solid currentColor;
-      flex: none;
-    }
-    .press-btn[data-ink="duo"] .dot { background: var(--red); border-color: var(--red); }
-    .press-btn[data-ink="bw"] .dot { background: #111; }
-    .press-btn[data-ink="riso"] .dot { background: linear-gradient(135deg, var(--red) 50%, var(--cyan) 50%); border: 0; }
-    .press-btn[data-ink="orig"] .dot { background: linear-gradient(135deg, #2563eb 33%, #dc2626 33%, #dc2626 66%, #eab308 66%); border: 0; }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--red);
-      cursor: pointer;
-    }
-    .metrics {
-      margin-top: auto;
-      padding-top: 1rem;
-      border-top: 1.5px solid var(--ink);
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
+      line-height: 1.5;
     }
 
-    /* Right poster wall with live Swiss grid overlay */
-    .wall-stage {
+    /* Optical X-Ray Gallery Stage */
+    .gallery-wrap {
       position: relative;
-      padding: clamp(1.25rem, 3vw, 2.5rem);
-      overflow: hidden;
+      padding: 1rem clamp(1.25rem, 4vw, 3.5rem) 7.5rem;
     }
-    .grid-guides {
+    .layer {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: clamp(1rem, 2.2vw, 2rem);
+      align-items: start;
+    }
+    .layer-xray {
       position: absolute;
-      inset: clamp(1.25rem, 3vw, 2.5rem);
+      inset: 1rem clamp(1.25rem, 4vw, 3.5rem) 7.5rem;
       pointer-events: none;
-      z-index: 10;
-      display: grid;
-      grid-template-columns: repeat(var(--cols), 1fr);
-      gap: var(--sheet-gap);
+      z-index: 15;
+      clip-path: circle(var(--lr) at var(--lx) var(--ly));
+      will-change: clip-path;
+      background: var(--bg);
+    }
+    .gallery-wrap.lens-off .layer-xray,
+    .gallery-wrap.lens-off .lens-ring {
       opacity: 0;
-      transition: opacity .2s ease;
-    }
-    .wall-stage[data-guides="cols"] .grid-guides { opacity: 1; }
-    .grid-guides i {
-      display: block;
-      height: 100%;
-      border-left: 1px solid rgba(200, 30, 30, 0.55);
-      border-right: 1px solid rgba(200, 30, 30, 0.55);
-      background: rgba(200, 30, 30, 0.045);
-    }
-    .baseline-guides {
-      position: absolute;
-      inset: 0;
       pointer-events: none;
-      z-index: 10;
-      opacity: 0;
-      background-image: linear-gradient(to bottom, rgba(200, 30, 30, 0.25) 1px, transparent 1px);
-      background-size: 100% 24px;
-      transition: opacity .2s ease;
     }
-    .wall-stage[data-guides="baseline"] .baseline-guides,
-    .wall-stage[data-guides="both"] .baseline-guides { opacity: 1; }
-    .wall-stage[data-guides="both"] .grid-guides { opacity: 1; }
 
-    .posters {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-      gap: var(--sheet-gap);
+    /* Varied editorial poster hang positions */
+    .item {
       position: relative;
-      z-index: 2;
-    }
-    .poster {
-      position: relative;
-      border: 1.5px solid var(--ink);
-      background: #fff;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      text-align: left;
+      border: 0;
       padding: 0;
+      background: transparent;
       color: inherit;
-      overflow: hidden;
+      text-align: left;
+      cursor: pointer;
+      display: block;
+      width: 100%;
     }
-    .plate {
+    .item:nth-child(6n+1) { grid-column: span 5; margin-top: 0; }
+    .item:nth-child(6n+2) { grid-column: span 3; margin-top: 5rem; }
+    .item:nth-child(6n+3) { grid-column: span 4; margin-top: 1.5rem; }
+    .item:nth-child(6n+4) { grid-column: span 4; margin-top: 1rem; }
+    .item:nth-child(6n+5) { grid-column: span 5; margin-top: 4rem; }
+    .item:nth-child(6n+6) { grid-column: span 3; margin-top: 0.5rem; }
+
+    .poster-box {
       position: relative;
-      aspect-ratio: 4 / 5;
       overflow: hidden;
-      background: #e9e9e5;
+      background: var(--surface);
+      aspect-ratio: 4 / 5;
     }
-    .plate img {
+    .item:nth-child(6n+5) .poster-box { aspect-ratio: 4 / 3; }
+    .poster-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: filter .25s ease, transform .35s cubic-bezier(.16,1,.3,1);
+      transition: transform .55s cubic-bezier(.16,1,.3,1);
     }
-    .poster:hover .plate img { transform: scale(1.03); }
-
-    /* Ink treatments */
-    .wall-stage[data-ink="bw"] .plate img {
-      filter: grayscale(1) contrast(1.25);
-    }
-    .wall-stage[data-ink="duo"] .plate::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--red);
-      mix-blend-mode: screen;
-      opacity: 0.92;
-      pointer-events: none;
-    }
-    .wall-stage[data-ink="duo"] .plate img {
-      filter: grayscale(1) contrast(1.3);
-    }
-    .wall-stage[data-ink="riso"] .plate img {
-      filter: saturate(1.15) contrast(1.15);
-      transform: translate(calc(var(--riso-shift) * -1), calc(var(--riso-shift) * -0.5));
-    }
-    .wall-stage[data-ink="riso"] .plate::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: rgba(200, 30, 30, 0.22);
-      mix-blend-mode: multiply;
-      transform: translate(var(--riso-shift), var(--riso-shift));
-      pointer-events: none;
-      z-index: 2;
-    }
-    .wall-stage[data-ink="riso"] .plate::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: rgba(11, 110, 153, 0.22);
-      mix-blend-mode: multiply;
-      transform: translate(calc(var(--riso-shift) * -1), var(--riso-shift));
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .poster-meta {
+    .layer-base .item:hover .poster-box img { transform: scale(1.03); }
+    .item-cap {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: 0.5rem;
-      padding: 0.7rem 0.8rem;
-      border-top: 1.5px solid var(--ink);
-      background: var(--bg);
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
     }
-    .poster-meta strong {
-      font-size: 0.84rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .poster-meta span {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--muted);
-      flex: none;
-    }
+    .item-cap strong { font-family: var(--display); font-weight: 700; letter-spacing: -0.01em; }
+    .item-cap span { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
 
-    /* Proof lightbox */
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      background: rgba(12, 12, 12, 0.88);
+    /* X-Ray lens visual treatments */
+    .gallery-wrap[data-lens="mono"] .layer-xray .poster-box img {
+      filter: grayscale(1) contrast(1.55) brightness(1.08);
     }
-    .lightbox.open { display: flex; }
-    .lb-box {
-      max-width: 980px;
-      width: 100%;
-      background: var(--bg);
-      border: 2px solid var(--ink);
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      max-height: 90vh;
-      overflow: hidden;
-    }
-    .lb-img-wrap {
-      position: relative;
-      background: #141414;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 360px;
-      max-height: 90vh;
-    }
-    .lb-img-wrap img {
-      max-width: 100%;
-      max-height: 85vh;
-      object-fit: contain;
-      display: block;
-    }
-    .lb-crosshair {
-      position: absolute;
-      inset: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      pointer-events: none;
-      opacity: 0;
-    }
-    .lb-img-wrap.show-crop .lb-crosshair { opacity: 1; }
-    .lb-crosshair::before, .lb-crosshair::after {
+    .gallery-wrap[data-lens="mono"] .layer-xray .poster-box::after {
       content: "";
       position: absolute;
-      background: rgba(200, 30, 30, 0.8);
+      inset: 0;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.45) 1px, transparent 1px);
+      background-size: 5px 5px;
+      pointer-events: none;
     }
-    .lb-crosshair::before { left: 50%; top: 0; bottom: 0; width: 1px; }
-    .lb-crosshair::after { top: 50%; left: 0; right: 0; height: 1px; }
-    .lb-side {
-      padding: 1.75rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
+    .gallery-wrap[data-lens="riso"] .layer-xray .poster-box img {
+      filter: saturate(0.25) contrast(1.35) sepia(1) hue-rotate(-38deg) saturate(4.2);
+      transform: translate(4px, 3px);
     }
-    .lb-side h2 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
-    .lb-side p { font-size: 0.92rem; color: var(--muted); }
-    .lb-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .gallery-wrap[data-lens="riso"] .layer-xray .poster-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 210, 255, 0.28);
+      mix-blend-mode: screen;
+      transform: translate(-5px, -3px);
+    }
+    .gallery-wrap[data-lens="grid"] .layer-xray .poster-box img {
+      filter: grayscale(1) brightness(0.32) contrast(1.2);
+    }
+    .gallery-wrap[data-lens="grid"] .layer-xray .poster-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 45, 22, 0.75) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 45, 22, 0.65) 1px, transparent 1px);
+      background-size: 25% 25%;
+      border: 1px solid rgba(255, 45, 22, 0.9);
+    }
+    .gallery-wrap[data-lens="grid"] .layer-xray .item-cap span { color: var(--red); }
+    .gallery-wrap[data-lens="invert"] .layer-xray .poster-box img {
+      filter: invert(1) contrast(1.15);
+    }
 
-    /* Info modal */
-    .info-modal {
+    /* Crisp optical lens ring */
+    .lens-ring {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: calc(var(--lr) * 2);
+      height: calc(var(--lr) * 2);
+      border-radius: 50%;
+      border: 1.5px solid rgba(245, 245, 242, 0.92);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), 0 16px 40px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 35;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 12px;
+      transition: opacity .25s ease;
+    }
+    .lens-ring::before, .lens-ring::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 45, 22, 0.75);
+    }
+    .lens-ring::before { width: 12px; height: 1px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    .lens-ring::after { width: 1px; height: 12px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    .lens-badge {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* Floating lens mode dock */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 1.35rem;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(18, 18, 18, 0.88);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .dock button {
+      min-height: 36px;
+      padding: 0 0.9rem;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .18s ease, color .18s ease;
+    }
+    .dock button:hover { color: var(--ink); }
+    .dock button.active { background: var(--ink); color: #080808; }
+    .dock button[data-lens-btn="off"].active { background: var(--red); color: #fff; }
+
+    /* Fullscreen plate viewer */
+    .viewer {
       position: fixed;
       inset: 0;
       z-index: 65;
       display: none;
       align-items: center;
       justify-content: center;
+      padding: 2rem;
+      background: rgba(5, 5, 5, 0.94);
+    }
+    .viewer.open { display: flex; }
+    .viewer-inner {
+      max-width: 1020px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .viewer-inner img {
+      width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      display: block;
+    }
+    .viewer-side h2 {
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 3.2vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .viewer-side p { margin-top: 0.85rem; color: var(--muted); font-size: 0.95rem; line-height: 1.55; }
+    .viewer-meta { margin-top: 1rem; font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
+    .viewer-actions { display: flex; gap: 0.5rem; margin-top: 1.75rem; }
+    .viewer-actions button {
+      min-height: 40px;
+      padding: 0 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .viewer-actions button.primary { background: var(--ink); color: #080808; border-color: var(--ink); }
+
+    .info-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
       padding: 1.5rem;
-      background: rgba(12, 12, 12, 0.7);
+      background: rgba(5, 5, 5, 0.82);
+      backdrop-filter: blur(8px);
     }
     .info-modal.open { display: flex; }
     .info-card {
-      max-width: 440px;
+      max-width: 420px;
       width: 100%;
-      background: var(--bg);
-      border: 2px solid var(--ink);
       padding: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
     }
-    .info-card h2 { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
-    .info-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .info-card h2 { font-family: var(--display); font-size: 1.45rem; font-weight: 800; margin-bottom: 0.65rem; }
+    .info-card p { font-size: 0.9rem; line-height: 1.6; color: var(--muted); margin-bottom: 1.25rem; }
 
-    @media (max-width: 940px) {
-      .table { grid-template-columns: 1fr; }
-      .console { position: static; height: auto; border-right: 0; border-bottom: 2px solid var(--ink); }
-      .lb-box { grid-template-columns: 1fr; overflow-y: auto; }
+    @media (max-width: 900px) {
+      .item:nth-child(n) { grid-column: span 6; margin-top: 0; }
+      .viewer-inner { grid-template-columns: 1fr; gap: 1.25rem; }
+      .viewer-inner img { max-height: 52vh; }
+      :root { --lr: 82px; }
     }
-    @media (max-width: 600px) {
-      :root { --cols: 2 !important; }
+    @media (max-width: 560px) {
+      .item:nth-child(n) { grid-column: span 12; }
+      .dock button { padding: 0 0.65rem; font-size: 0.74rem; }
     }
   </style>
 </head>
@@ -394,79 +353,47 @@
   <header class="topbar">
     <a class="brand-mark" href="index.html#index">Sharvin</a>
     <div class="top-actions">
-      <a href="index.html#index">&larr; Back</a>
+      <a href="index.html#index">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back
+      </a>
       <button type="button" id="info-btn">Info</button>
     </div>
   </header>
 
-  <main class="table">
-    <aside class="console" aria-label="Print proof controls">
-      <div>
-        <h1>Graphic<br>Design</h1>
-        <p class="console-desc" style="margin-top:0.75rem;">Posters, editorial shoots, and layouts built on strict grids. Toggle ink finishes, registration lines, and gutter width live.</p>
-      </div>
+  <section class="hero-banner">
+    <h1>Graphic<br>Design</h1>
+    <p>Sweep the optical lens across the gallery wall to X-ray ink separation, halftone screens, and Swiss gridlines live.</p>
+  </section>
 
-      <div class="ctrl">
-        <div class="ctrl-head"><span>Ink pass</span><code id="ink-readout">CMYK</code></div>
-        <div class="btn-grid" role="group" aria-label="Select ink mode">
-          <button type="button" class="press-btn active" data-ink="orig"><span class="dot"></span>Original</button>
-          <button type="button" class="press-btn" data-ink="duo"><span class="dot"></span>Duotone</button>
-          <button type="button" class="press-btn" data-ink="bw"><span class="dot"></span>Mono</button>
-          <button type="button" class="press-btn" data-ink="riso"><span class="dot"></span>Riso shift</button>
-        </div>
-      </div>
-
-      <div class="ctrl">
-        <div class="ctrl-head"><span>Registration guides</span><code id="guide-readout">Off</code></div>
-        <div class="btn-grid" role="group" aria-label="Select grid guides">
-          <button type="button" class="press-btn active" data-guides="off">Off</button>
-          <button type="button" class="press-btn" data-guides="cols">Columns</button>
-          <button type="button" class="press-btn" data-guides="baseline">Baseline</button>
-          <button type="button" class="press-btn" data-guides="both">Both</button>
-        </div>
-      </div>
-
-      <div class="ctrl">
-        <label class="ctrl-head" for="gap-range"><span>Gutter</span><code id="gap-val">16px</code></label>
-        <input type="range" id="gap-range" min="0" max="40" step="2" value="16">
-      </div>
-
-      <div class="ctrl">
-        <div class="ctrl-head"><span>Sheet columns</span><code id="col-val">3 col</code></div>
-        <div class="btn-grid" role="group" aria-label="Select column count">
-          <button type="button" class="press-btn" data-cols="2">2 Columns</button>
-          <button type="button" class="press-btn active" data-cols="3">3 Columns</button>
-        </div>
-      </div>
-
-      <div class="metrics">
-        <span id="plate-count">0 plates</span>
-        <span>Press sheet</span>
-      </div>
-    </aside>
-
-    <section class="wall-stage" id="wall-stage" data-ink="orig" data-guides="off" aria-label="Design plates">
-      <div class="grid-guides" id="grid-guides" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="baseline-guides" aria-hidden="true"></div>
-      <ul class="posters" id="posters"></ul>
-    </section>
+  <main class="gallery-wrap" id="gallery" data-lens="riso" aria-label="Graphic design optical lens gallery">
+    <div class="layer layer-base" id="layer-base"></div>
+    <div class="layer layer-xray" id="layer-xray" aria-hidden="true"></div>
   </main>
 
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
-    <div class="lb-box">
-      <div class="lb-img-wrap" id="lb-img-wrap">
-        <img id="lb-img" src="" alt="">
-        <div class="lb-crosshair" aria-hidden="true"></div>
-      </div>
-      <div class="lb-side">
-        <h2 id="lb-title"></h2>
-        <p id="lb-desc"></p>
-        <p id="lb-meta" style="font-family:var(--mono);font-size:0.78rem;"></p>
-        <div class="lb-actions">
-          <button type="button" class="press-btn" id="lb-crop">Crosshair</button>
-          <button type="button" class="press-btn" id="lb-prev">Prev</button>
-          <button type="button" class="press-btn" id="lb-next">Next</button>
-          <button type="button" class="press-btn active" id="lb-close">Close</button>
+  <div class="lens-ring" id="lens-ring" aria-hidden="true">
+    <span class="lens-badge" id="lens-badge">Riso</span>
+  </div>
+
+  <div class="dock" role="toolbar" aria-label="Optical lens mode">
+    <button type="button" class="active" data-lens-btn="riso">Riso X-Ray</button>
+    <button type="button" data-lens-btn="mono">Halftone</button>
+    <button type="button" data-lens-btn="grid">Grid</button>
+    <button type="button" data-lens-btn="invert">Negative</button>
+    <button type="button" data-lens-btn="off">Off</button>
+  </div>
+
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="v-title">
+    <div class="viewer-inner">
+      <img id="v-img" src="" alt="">
+      <div class="viewer-side">
+        <h2 id="v-title"></h2>
+        <p id="v-desc"></p>
+        <div class="viewer-meta" id="v-meta"></div>
+        <div class="viewer-actions">
+          <button type="button" id="v-prev">Prev</button>
+          <button type="button" id="v-next">Next</button>
+          <button type="button" class="primary" id="v-close">Close</button>
         </div>
       </div>
     </div>
@@ -474,9 +401,9 @@
 
   <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
     <div class="info-card">
-      <h2 id="info-title">Graphic Design Proof Press</h2>
-      <p>Inspect posters and editorial visuals under real print checks: switch between CMYK original, vermillion duotone, monochrome, and misregistered risograph ink, or snap column and baseline registration guides across the sheet. Click any plate to open it with crop crosshairs.</p>
-      <button type="button" class="press-btn active" id="info-close">Close</button>
+      <h2 id="info-title">Optical Print Lens</h2>
+      <p>Move your cursor (or drag on touch) across the poster wall to reveal the synchronized second print layer inside the circular loupe. Switch between Riso X-Ray, Halftone mono, red Grid guides, and film Negative, or click any poster to inspect full scale.</p>
+      <button type="button" class="primary" id="info-close" style="min-height:38px;padding:0 1.2rem;border-radius:999px;border:0;background:var(--ink);color:#080808;font-weight:600;cursor:pointer;">Close</button>
     </div>
   </div>
 
@@ -484,7 +411,7 @@
   <script src="vendor/gsap.min.js"></script>
   <script>
     (() => {
-      const VALID_THUMBS = new Set([
+      const VALID = new Set([
         'creative-C6RGxBroJ7Q','creative-C5gN_f3Ic1X','creative-C5TFXY8oQWS','creative-C4vhYPzI90R',
         'creative-C4lN4PvItCU','creative-CteFPLbJkn1','creative-C5qoX3ro17z','creative-C8E35KgIdot',
         'creative-C8PbwdkIpWc','creative-C9YCibco3Xz','creative-C9z1b4DoIrj','creative-C_qlkgEIG26',
@@ -493,7 +420,7 @@
       const byId = new Map((typeof S !== 'undefined' ? S : []).map(([id, , items]) => [id, items || []]));
       const items = ['creative', 'sharpz', 'brand']
         .flatMap(id => byId.get(id) || [])
-        .filter(i => i && i[5] && VALID_THUMBS.has(i[5]))
+        .filter(i => i && i[5] && VALID.has(i[5]))
         .map(i => ({
           title: i[1],
           desc: i[2],
@@ -502,115 +429,108 @@
           dim: (typeof THUMB_WH !== 'undefined' && THUMB_WH[i[5]]) ? `${THUMB_WH[i[5]][0]}x${THUMB_WH[i[5]][1]}` : ''
         }));
 
-      const stage = document.getElementById('wall-stage');
-      const postersEl = document.getElementById('posters');
-      const gridGuides = document.getElementById('grid-guides');
-      document.getElementById('plate-count').textContent = `${items.length} plates`;
+      const gallery = document.getElementById('gallery');
+      const layerBase = document.getElementById('layer-base');
+      const layerXray = document.getElementById('layer-xray');
+      const lensRing = document.getElementById('lens-ring');
+      const lensBadge = document.getElementById('lens-badge');
 
       let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (window.gsap) {
         gsap.matchMedia().add('(prefers-reduced-motion: reduce)', () => { reduced = true; return () => { reduced = false; }; });
       }
 
-      postersEl.innerHTML = items.map((it, idx) => `
-        <li>
-          <button type="button" class="poster" data-idx="${idx}" aria-label="Inspect ${it.title.replace(/"/g, '&quot;')}">
-            <div class="plate"><img src="${it.thumb}" alt="${it.title.replace(/"/g, '&quot;')}" loading="lazy"></div>
-            <div class="poster-meta"><strong>${it.title}</strong><span>${it.dim}</span></div>
-          </button>
-        </li>`).join('');
+      const cardHTML = (it, i, interactive) => `
+        <${interactive ? `button type="button" data-idx="${i}"` : 'div'} class="item">
+          <div class="poster-box"><img src="${it.thumb}" alt="${interactive ? it.title.replace(/"/g, '&quot;') : ''}" loading="lazy"></div>
+          <div class="item-cap"><strong>${it.title}</strong><span>${it.dim}</span></div>
+        </${interactive ? 'button' : 'div'}>`;
 
-      // Ink controls
-      const inkNames = { orig: 'CMYK', duo: '2-INK', bw: '1-INK', riso: 'RISO' };
-      document.querySelectorAll('[data-ink]').forEach(btn => {
-        if (!btn.matches('.press-btn')) return;
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.press-btn[data-ink]').forEach(b => b.classList.toggle('active', b === btn));
-          stage.dataset.ink = btn.dataset.ink;
-          document.getElementById('ink-readout').textContent = inkNames[btn.dataset.ink];
-          document.documentElement.style.setProperty('--riso-shift', btn.dataset.ink === 'riso' ? '6px' : '0px');
-          if (window.gsap && !reduced) {
-            gsap.fromTo('.poster', { scale: 0.985 }, { scale: 1, duration: 0.25, stagger: { amount: 0.14, from: 'start' }, ease: 'power3.out', overwrite: 'auto' });
-          }
-        });
-      });
+      layerBase.innerHTML = items.map((it, i) => cardHTML(it, i, true)).join('');
+      layerXray.innerHTML = items.map((it, i) => cardHTML(it, i, false)).join('');
 
-      // Guides
-      document.querySelectorAll('.press-btn[data-guides]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.press-btn[data-guides]').forEach(b => b.classList.toggle('active', b === btn));
-          stage.dataset.guides = btn.dataset.guides;
-          document.getElementById('guide-readout').textContent = btn.textContent;
-        });
-      });
-
-      // Gutter
-      const gapRange = document.getElementById('gap-range');
-      gapRange.addEventListener('input', () => {
-        const px = gapRange.value + 'px';
-        document.documentElement.style.setProperty('--sheet-gap', px);
-        document.getElementById('gap-val').textContent = px;
-      });
-
-      // Columns
-      document.querySelectorAll('.press-btn[data-cols]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.press-btn[data-cols]').forEach(b => b.classList.toggle('active', b === btn));
-          const c = Number(btn.dataset.cols);
-          document.documentElement.style.setProperty('--cols', String(c));
-          document.getElementById('col-val').textContent = `${c} col`;
-          gridGuides.innerHTML = '<i></i>'.repeat(c);
-          if (window.gsap && !reduced) {
-            gsap.fromTo('.poster', { autoAlpha: 0.5, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.28, stagger: 0.02, ease: 'power3.out', overwrite: 'auto' });
-          }
-        });
-      });
-
-      // Lightbox
-      const lb = document.getElementById('lightbox');
-      const lbImgWrap = document.getElementById('lb-img-wrap');
-      const lbImg = document.getElementById('lb-img');
-      const lbTitle = document.getElementById('lb-title');
-      const lbDesc = document.getElementById('lb-desc');
-      const lbMeta = document.getElementById('lb-meta');
-      const lbClose = document.getElementById('lb-close');
-      let lbIdx = 0;
-      let lastTrigger = null;
-
-      const showLb = idx => {
-        lbIdx = (idx + items.length) % items.length;
-        const it = items[lbIdx];
-        lbImg.src = it.thumb;
-        lbImg.alt = it.title;
-        lbTitle.textContent = it.title;
-        lbDesc.textContent = it.desc;
-        lbMeta.textContent = [it.via, it.dim].filter(Boolean).join(' · ');
+      // Smooth pointer-tracked circular optical lens
+      let tx = window.innerWidth * 0.5, ty = window.innerHeight * 0.48;
+      let cx = tx, cy = ty;
+      const syncLens = () => {
+        const gRect = gallery.getBoundingClientRect();
+        const lx = cx - gRect.left;
+        const ly = cy - gRect.top;
+        gallery.style.setProperty('--lx', `${lx.toFixed(1)}px`);
+        gallery.style.setProperty('--ly', `${ly.toFixed(1)}px`);
+        lensRing.style.left = `${cx.toFixed(1)}px`;
+        lensRing.style.top = `${cy.toFixed(1)}px`;
       };
-      const openLb = (idx, trigger) => {
-        lastTrigger = trigger;
-        showLb(idx);
-        lb.classList.add('open');
-        lbClose.focus();
+
+      const updateTarget = (x, y) => { tx = x; ty = y; };
+      window.addEventListener('pointermove', e => updateTarget(e.clientX, e.clientY), { passive: true });
+      const overDock = document.querySelector('.dock');
+      overDock.addEventListener('pointerenter', () => { lensRing.style.opacity = '0'; });
+      overDock.addEventListener('pointerleave', () => { lensRing.style.opacity = ''; });
+      const loop = () => {
+        const k = reduced ? 1 : 0.22;
+        cx += (tx - cx) * k;
+        cy += (ty - cy) * k;
+        syncLens();
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+
+      // Mode switching
+      const LABELS = { riso: 'Riso', mono: 'Halftone', grid: 'Grid', invert: 'Negative' };
+      document.querySelectorAll('[data-lens-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-lens-btn]').forEach(b => b.classList.toggle('active', b === btn));
+          const mode = btn.dataset.lensBtn;
+          if (mode === 'off') {
+            gallery.classList.add('lens-off');
+          } else {
+            gallery.classList.remove('lens-off');
+            gallery.dataset.lens = mode;
+            lensBadge.textContent = LABELS[mode];
+            if (window.gsap && !reduced) {
+              gsap.fromTo(lensRing, { scale: 0.9 }, { scale: 1, duration: 0.3, ease: 'back.out(1.7)', overwrite: 'auto' });
+            }
+          }
+        });
+      });
+
+      // Fullscreen viewer
+      const viewer = document.getElementById('viewer');
+      const vClose = document.getElementById('v-close');
+      let vIdx = 0;
+      let lastBtn = null;
+      const showViewer = idx => {
+        vIdx = (idx + items.length) % items.length;
+        const it = items[vIdx];
+        document.getElementById('v-img').src = it.thumb;
+        document.getElementById('v-img').alt = it.title;
+        document.getElementById('v-title').textContent = it.title;
+        document.getElementById('v-desc').textContent = it.desc;
+        document.getElementById('v-meta').textContent = [it.via, it.dim].filter(Boolean).join(' · ');
+      };
+      const openViewer = (idx, btn) => {
+        lastBtn = btn;
+        showViewer(idx);
+        viewer.classList.add('open');
+        lensRing.style.opacity = '0';
+        vClose.focus();
         if (window.gsap && !reduced) {
-          gsap.fromTo('.lb-box', { autoAlpha: 0, scale: 0.96, y: 12 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.26, ease: 'power3.out' });
+          gsap.fromTo('.viewer-inner', { autoAlpha: 0, scale: 0.95 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'expo.out' });
         }
       };
-      const closeLb = () => {
-        lb.classList.remove('open');
-        lastTrigger?.focus();
+      const closeViewer = () => {
+        viewer.classList.remove('open');
+        lensRing.style.opacity = '';
+        lastBtn?.focus();
       };
-
-      postersEl.querySelectorAll('.poster').forEach(btn => {
-        btn.addEventListener('click', () => openLb(Number(btn.dataset.idx), btn));
+      layerBase.querySelectorAll('button.item').forEach(btn => {
+        btn.addEventListener('click', () => openViewer(Number(btn.dataset.idx), btn));
       });
-      lbClose.addEventListener('click', closeLb);
-      document.getElementById('lb-prev').addEventListener('click', () => showLb(lbIdx - 1));
-      document.getElementById('lb-next').addEventListener('click', () => showLb(lbIdx + 1));
-      document.getElementById('lb-crop').addEventListener('click', e => {
-        const on = lbImgWrap.classList.toggle('show-crop');
-        e.currentTarget.classList.toggle('active', on);
-      });
-      lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+      vClose.addEventListener('click', closeViewer);
+      document.getElementById('v-prev').addEventListener('click', () => showViewer(vIdx - 1));
+      document.getElementById('v-next').addEventListener('click', () => showViewer(vIdx + 1));
+      viewer.addEventListener('click', e => { if (e.target === viewer) closeViewer(); });
 
       // Info modal
       const modal = document.getElementById('info-modal');
@@ -622,19 +542,18 @@
       modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
       document.addEventListener('keydown', e => {
-        if (lb.classList.contains('open')) {
-          if (e.key === 'Escape') closeLb();
-          if (e.key === 'ArrowRight') showLb(lbIdx + 1);
-          if (e.key === 'ArrowLeft') showLb(lbIdx - 1);
+        if (viewer.classList.contains('open')) {
+          if (e.key === 'Escape') closeViewer();
+          if (e.key === 'ArrowRight') showViewer(vIdx + 1);
+          if (e.key === 'ArrowLeft') showViewer(vIdx - 1);
         } else if (modal.classList.contains('open') && e.key === 'Escape') {
           closeModal();
         }
       });
 
-      // Entrance
       if (window.gsap && !reduced) {
-        gsap.from('.console > *', { x: -10, autoAlpha: 0, duration: 0.38, stagger: 0.04, ease: 'power3.out' });
-        gsap.from('.poster', { y: 16, autoAlpha: 0, duration: 0.38, stagger: { each: 0.03, from: 'start', grid: 'auto' }, ease: 'power4.out' });
+        gsap.from('.hero-banner h1, .hero-banner p', { y: 24, autoAlpha: 0, duration: 0.6, stagger: 0.08, ease: 'expo.out' });
+        gsap.from('.layer-base .item', { y: 28, autoAlpha: 0, duration: 0.55, stagger: 0.04, ease: 'power3.out' });
       }
     })();
   </script>

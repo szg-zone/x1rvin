@@ -6,437 +6,346 @@
   <title>Motion / 3D &middot; Sharvin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0c0c0f;
-      --panel: #141418;
-      --panel-2: #1b1b21;
-      --ink: #f0f0ec;
-      --muted: #9898a2;
-      --line: rgba(240, 240, 236, 0.12);
-      --accent: #e5484d;
-      --sans: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+      --bg: #050506;
+      --ink: #f4f1ea;
+      --muted: rgba(244, 241, 234, 0.56);
+      --line: rgba(244, 241, 234, 0.14);
+      --amber: #ff9f1c;
+      --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+      --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, monospace;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      min-height: 100%;
+      height: 100%;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
+      overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
-    /* Grading bay top bar */
+    /* Ambient projection room halo sampled from centered film */
+    .halo {
+      position: fixed;
+      inset: -15%;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(50% 42% at 50% 48%, var(--halo, rgba(255, 159, 28, 0.24)), transparent 70%);
+      transition: background 0.7s ease;
+    }
+
+    /* Floating chrome */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.9rem clamp(1rem, 3vw, 2rem);
-      background: rgba(12, 12, 15, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
+      padding: 1.25rem 1.75rem;
+      pointer-events: none;
     }
-    .brand-mark { font-weight: 700; font-size: 0.95rem; letter-spacing: -0.02em; }
+    .topbar > * { pointer-events: auto; }
+    .brand-mark { font-family: var(--display); font-weight: 800; font-size: 0.95rem; letter-spacing: -0.02em; }
     .brand-mark:hover { opacity: 0.72; }
-    .top-actions { display: flex; gap: 1.25rem; font-size: 0.85rem; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 1.25rem; font-size: 0.85rem; color: var(--muted); }
     .top-actions button, .top-actions a {
       background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
-      min-height: 36px; display: inline-flex; align-items: center;
+      min-height: 36px; display: inline-flex; align-items: center; gap: 0.35rem;
     }
     .top-actions button:hover, .top-actions a:hover { color: var(--ink); }
 
-    .suite {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 1.25rem clamp(1rem, 3vw, 2rem) 4rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    /* Monitor + Curve inspector */
-    .deck {
-      display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 1rem;
-      align-items: stretch;
-    }
-    .monitor-shell {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      padding: 0.9rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-    .monitor-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-    .rec-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      color: var(--ink);
-    }
-    .rec-dot i {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: block;
-    }
-    .viewport {
+    /* Full-viewport 3D cylindrical carousel */
+    .cinema-stage {
       position: relative;
-      aspect-ratio: 16 / 9;
-      background: #060608;
-      overflow: hidden;
-      perspective: 1100px;
-      border: 1px solid var(--line);
-    }
-    .frame-stage {
+      z-index: 5;
       width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
+      height: 100vh;
+      height: 100svh;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
+      perspective: 1350px;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
     }
-    .frame-stage img {
+    .cinema-stage:active { cursor: grabbing; }
+
+    .ring {
+      position: relative;
+      width: min(56vw, 560px);
+      aspect-ratio: 16 / 10;
+      transform-style: preserve-3d;
+      transform: translateY(-6%);
+    }
+    .reel-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #101012;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+    }
+    .reel-card.is-center {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .reel-card img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      will-change: transform;
-    }
-    .safe-guides {
-      position: absolute;
-      inset: 0;
       pointer-events: none;
-      opacity: 0;
-      transition: opacity .2s ease;
     }
-    .viewport.show-guides .safe-guides { opacity: 1; }
-    .safe-guides::before {
+    /* Subtle 35mm corner gate on focused reel */
+    .reel-card.is-center::after {
       content: "";
       position: absolute;
-      inset: 10%;
-      border: 1px dashed rgba(240, 240, 236, 0.45);
-    }
-    .safe-guides::after {
-      content: "";
-      position: absolute;
-      inset: 0;
+      inset: 14px;
+      pointer-events: none;
       background:
-        linear-gradient(to right, transparent calc(33.33% - 0.5px), rgba(240,240,236,0.22) 33.33%, transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(240,240,236,0.22) 66.66%, transparent calc(66.66% + 0.5px)),
-        linear-gradient(to bottom, transparent calc(33.33% - 0.5px), rgba(240,240,236,0.22) 33.33%, transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(240,240,236,0.22) 66.66%, transparent calc(66.66% + 0.5px));
+        linear-gradient(#f4f1ea,#f4f1ea) left top / 16px 1px no-repeat,
+        linear-gradient(#f4f1ea,#f4f1ea) left top / 1px 16px no-repeat,
+        linear-gradient(#f4f1ea,#f4f1ea) right top / 16px 1px no-repeat,
+        linear-gradient(#f4f1ea,#f4f1ea) right top / 1px 16px no-repeat,
+        linear-gradient(#f4f1ea,#f4f1ea) left bottom / 16px 1px no-repeat,
+        linear-gradient(#f4f1ea,#f4f1ea) left bottom / 1px 16px no-repeat,
+        linear-gradient(#f4f1ea,#f4f1ea) right bottom / 16px 1px no-repeat,
+        linear-gradient(#f4f1ea,#f4f1ea) right bottom / 1px 16px no-repeat;
+      opacity: 0.72;
     }
-    .caption-bar {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      padding: 1.5rem 1.25rem 1rem;
-      background: linear-gradient(to top, rgba(6,6,8,0.88), transparent);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1rem;
+
+    /* Centered live title caption below cylinder */
+    .meta-band {
+      position: fixed;
+      left: 50%;
+      bottom: 5.5rem;
+      transform: translateX(-50%);
+      z-index: 20;
+      text-align: center;
+      width: min(90vw, 680px);
       pointer-events: none;
     }
-    .caption-bar h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
-    .caption-bar p { font-size: 0.85rem; color: rgba(240,240,236,0.76); margin-top: 0.15rem; }
+    .meta-band h1 {
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 4.2vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .meta-band p {
+      margin-top: 0.5rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
 
-    /* Right transport / curve inspector */
-    .inspector {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      padding: 1.15rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.15rem;
-    }
-    .inspector h1 { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
-    .inspector-note { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
-    .ctrl-label { font-size: 0.74rem; color: var(--muted); font-family: var(--mono); margin-bottom: 0.45rem; display: block; }
-    .curve-box {
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      padding: 0.65rem;
-    }
-    .curve-box svg { width: 100%; height: 92px; display: block; overflow: visible; }
-    .curve-btns {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-top: 0.6rem;
-    }
-    .ui-btn {
-      min-height: 40px;
-      padding: 0.35rem 0.6rem;
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      font-family: var(--sans);
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background .15s ease, border-color .15s ease;
-    }
-    .ui-btn:hover { border-color: rgba(240,240,236,0.4); }
-    .ui-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    /* Minimal floating transport bar */
     .transport {
-      margin-top: auto;
-      display: grid;
-      grid-template-columns: 44px 1fr 44px;
-      gap: 6px;
-    }
-    .transport button { min-height: 44px; }
-
-    /* Interactive NLE Timeline */
-    .timeline-shell {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      padding: 0.9rem 1rem 1.1rem;
-      user-select: none;
-    }
-    .tl-head {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translateX(-50%);
+      z-index: 30;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.65rem;
+      gap: 0.85rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(16, 16, 18, 0.85);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .t-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .t-btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .t-btn.play { background: var(--amber); color: #0b0803; }
+    .tc {
       font-family: var(--mono);
       font-size: 0.74rem;
-      color: var(--muted);
-    }
-    .tl-track-wrap {
-      position: relative;
-      cursor: ew-resize;
-      padding-top: 18px;
-      touch-action: none;
-    }
-    .ruler {
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 16px;
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--mono);
-      font-size: 0.65rem;
-      color: var(--muted);
-      border-bottom: 1px solid var(--line);
-    }
-    .clip-track {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(90px, 1fr);
-      gap: 3px;
-      height: 62px;
-      overflow: hidden;
-      background: #0d0d10;
-      padding: 4px;
-    }
-    .clip {
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(240,240,236,0.16);
-      background: #1a1a20;
-      cursor: pointer;
-      padding: 0;
-    }
-    .clip img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; display: block; pointer-events: none; }
-    .clip.active { border-color: var(--accent); }
-    .clip.active img { opacity: 1; }
-    .clip span {
-      position: absolute;
-      left: 4px; right: 4px; bottom: 3px;
-      font-size: 0.62rem;
-      font-family: var(--mono);
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-shadow: 0 1px 4px #000;
-    }
-    .playhead {
-      position: absolute;
-      top: 0;
-      bottom: -4px;
-      left: 0%;
-      width: 2px;
-      background: var(--accent);
-      pointer-events: none;
-      z-index: 5;
-    }
-    .playhead::before {
-      content: "";
-      position: absolute;
-      top: -2px;
-      left: -5px;
-      width: 12px;
-      height: 10px;
-      background: var(--accent);
-      clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
-    }
-
-    /* Reel index below */
-    .reel-list {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 0.75rem;
-    }
-    .reel-list button {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 76px 1fr;
-      gap: 0.75rem;
-      align-items: center;
-      text-align: left;
-      padding: 0.5rem;
-      background: var(--panel);
-      border: 1px solid var(--line);
       color: var(--ink);
-      cursor: pointer;
-      min-height: 62px;
+      font-variant-numeric: tabular-nums;
+      min-width: 72px;
+      text-align: center;
     }
-    .reel-list button[aria-current="true"] { border-color: var(--accent); }
-    .reel-list img { width: 76px; height: 48px; object-fit: cover; display: block; }
-    .reel-list strong { display: block; font-size: 0.88rem; font-weight: 600; }
-    .reel-list span { display: block; font-size: 0.74rem; color: var(--muted); font-family: var(--mono); }
+    .scrub-bar {
+      width: 120px;
+      height: 2px;
+      background: rgba(244, 241, 234, 0.22);
+      position: relative;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .scrub-bar i {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 8%;
+      background: var(--amber);
+      transition: width .35s ease;
+    }
 
-    /* Info modal */
-    .info-modal {
+    /* Fullscreen aperture gate viewer */
+    .gate {
       position: fixed;
       inset: 0;
       z-index: 60;
       display: none;
       align-items: center;
       justify-content: center;
+      flex-direction: column;
+      gap: 1.5rem;
+      padding: 2rem;
+      background: #020203;
+    }
+    .gate.open { display: flex; }
+    .gate-frame {
+      width: min(88vw, 1080px);
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #000;
+      transition: aspect-ratio .4s cubic-bezier(.16,1,.3,1), max-height .4s ease;
+    }
+    .gate-frame[data-ratio="scope"] { aspect-ratio: 2.39 / 1; }
+    .gate-frame[data-ratio="reel"] { aspect-ratio: 9 / 16; height: 70vh; width: auto; }
+    .gate-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gate-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .gate-bar button {
+      min-height: 36px;
+      padding: 0 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .gate-bar button.active { background: var(--amber); border-color: var(--amber); color: #0b0803; }
+    .gate-bar button.close { background: var(--ink); color: #050506; border-color: var(--ink); }
+
+    .info-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
       padding: 1.5rem;
-      background: rgba(6, 6, 8, 0.82);
+      background: rgba(5, 5, 6, 0.84);
+      backdrop-filter: blur(8px);
     }
     .info-modal.open { display: flex; }
     .info-card {
-      max-width: 440px;
+      max-width: 420px;
       width: 100%;
-      background: var(--panel);
-      border: 1px solid var(--line);
       padding: 2rem;
+      background: #141416;
+      border: 1px solid var(--line);
+      border-radius: 14px;
     }
-    .info-card h2 { font-size: 1.25rem; margin-bottom: 0.75rem; }
-    .info-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.55; margin-bottom: 1.25rem; }
+    .info-card h2 { font-family: var(--display); font-size: 1.4rem; margin-bottom: 0.65rem; }
+    .info-card p { font-size: 0.9rem; line-height: 1.6; color: var(--muted); margin-bottom: 1.25rem; }
 
-    @media (max-width: 980px) {
-      .deck { grid-template-columns: 1fr; }
-      .clip-track { overflow-x: auto; grid-auto-columns: 96px; }
+    @media (max-width: 820px) {
+      .ring { width: 78vw; transform: translateY(-10%); }
+      .scrub-bar { display: none; }
+      .meta-band { bottom: 5.75rem; }
     }
   </style>
 </head>
 <body>
+  <div class="halo" id="halo" aria-hidden="true"></div>
+
   <header class="topbar">
     <a class="brand-mark" href="index.html#index">Sharvin</a>
     <div class="top-actions">
-      <a href="index.html#index">&larr; Back</a>
+      <a href="index.html#index">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back
+      </a>
       <button type="button" id="info-btn">Info</button>
     </div>
   </header>
 
-  <main class="suite">
-    <div class="deck">
-      <section class="monitor-shell" aria-label="Sequence monitor">
-        <div class="monitor-meta">
-          <span class="rec-dot"><i></i><span id="tc-readout">00:00:00:00</span></span>
-          <span id="frame-meta">24 fps &middot; 16:9</span>
-        </div>
-        <div class="viewport" id="viewport">
-          <div class="frame-stage" id="frame-stage">
-            <img id="mon-img" src="thumbs/kayzee-moon.jpg" alt="">
-          </div>
-          <div class="safe-guides" aria-hidden="true"></div>
-          <div class="caption-bar">
-            <div>
-              <h2 id="mon-title">Loading reel...</h2>
-              <p id="mon-desc"></p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <aside class="inspector" aria-label="Motion curve and transport">
-        <div>
-          <h1>Motion / 3D</h1>
-          <p class="inspector-note" style="margin-top:0.5rem;">Drag the red playhead across the timeline below to scrub clips, press Space to play, and test live GSAP easing curves on every cut.</p>
-        </div>
-
-        <div>
-          <span class="ctrl-label">Easing curve</span>
-          <div class="curve-box">
-            <svg viewBox="0 0 200 90" aria-hidden="true">
-              <line x1="10" y1="80" x2="190" y2="80" stroke="rgba(240,240,236,0.16)" stroke-width="1"/>
-              <line x1="10" y1="10" x2="10" y2="80" stroke="rgba(240,240,236,0.16)" stroke-width="1"/>
-              <path id="curve-path" d="M 10 80 C 30 22, 95 10, 190 10" fill="none" stroke="#e5484d" stroke-width="2.5"/>
-              <circle id="curve-dot" cx="10" cy="80" r="4" fill="#f0f0ec"/>
-            </svg>
-          </div>
-          <div class="curve-btns" role="group" aria-label="Select GSAP easing curve">
-            <button type="button" class="ui-btn active" data-ease="power3.out">Ease Out</button>
-            <button type="button" class="ui-btn" data-ease="expo.inOut">Expo InOut</button>
-            <button type="button" class="ui-btn" data-ease="back.out(1.6)">Overshoot</button>
-            <button type="button" class="ui-btn" data-ease="none">Linear</button>
-          </div>
-        </div>
-
-        <div>
-          <button type="button" class="ui-btn" id="guides-btn" style="width:100%;" aria-pressed="false">Toggle safe frames</button>
-        </div>
-
-        <div class="transport">
-          <button type="button" class="ui-btn" id="prev-btn" aria-label="Previous clip">&larr;</button>
-          <button type="button" class="ui-btn active" id="play-btn" aria-pressed="false">Play reel</button>
-          <button type="button" class="ui-btn" id="next-btn" aria-label="Next clip">&rarr;</button>
-        </div>
-      </aside>
-    </div>
-
-    <section class="timeline-shell" aria-label="Timeline scrubber">
-      <div class="tl-head">
-        <span>Sequence &middot; Drag playhead to scrub</span>
-        <span id="clip-counter">Clip 1 / 1</span>
-      </div>
-      <div class="tl-track-wrap" id="tl-wrap">
-        <div class="ruler" id="ruler"></div>
-        <div class="clip-track" id="clip-track"></div>
-        <div class="playhead" id="playhead"></div>
-      </div>
-    </section>
-
-    <ul class="reel-list" id="reel-list" aria-label="Reel index"></ul>
+  <main class="cinema-stage" id="cinema-stage" aria-label="3D cylindrical film reel">
+    <div class="ring" id="ring"></div>
   </main>
+
+  <div class="meta-band" aria-live="polite">
+    <h1 id="reel-title">Motion / 3D</h1>
+    <p id="reel-desc">Drag or scroll to spin the reel. Click the center frame to open the cinema gate.</p>
+  </div>
+
+  <div class="transport" role="toolbar" aria-label="Reel controls">
+    <button type="button" class="t-btn" id="prev-btn" aria-label="Previous clip">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button type="button" class="t-btn play" id="play-btn" aria-label="Play auto reel" aria-pressed="false">
+      <svg id="play-ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+    </button>
+    <button type="button" class="t-btn" id="next-btn" aria-label="Next clip">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <div class="scrub-bar" aria-hidden="true"><i id="scrub-fill"></i></div>
+    <span class="tc" id="tc">01 / 13</span>
+  </div>
+
+  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Cinema gate view">
+    <div class="gate-frame" id="gate-frame" data-ratio="wide">
+      <img id="gate-img" src="" alt="">
+    </div>
+    <div class="gate-bar">
+      <button type="button" data-ratio-btn="scope">2.39:1 Scope</button>
+      <button type="button" class="active" data-ratio-btn="wide">16:9 Wide</button>
+      <button type="button" data-ratio-btn="reel">9:16 Vertical</button>
+      <button type="button" class="close" id="gate-close">Close</button>
+    </div>
+  </div>
 
   <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
     <div class="info-card">
-      <h2 id="info-title">Motion / 3D Editing Suite</h2>
-      <p>Built like an NLE grading bay. Scrub the red playhead across the sequence, use Space to toggle playback, arrow keys to jump cuts, and switch GSAP easing curves to watch how each transition lands. Move your cursor over the monitor for subtle 3D stage tilt.</p>
-      <button type="button" class="ui-btn active" id="info-close">Close</button>
+      <h2 id="info-title">Motion / 3D Reel</h2>
+      <p>Drag sideways, scroll, or use arrow keys to spin the 3D film cylinder. The room light samples the active frame in real time. Click the front frame to switch aperture aspect ratios (2.39:1 Scope, 16:9 Wide, or 9:16 Vertical).</p>
+      <button type="button" id="info-close" style="min-height:38px;padding:0 1.2rem;border-radius:999px;border:0;background:var(--ink);color:#050506;font-weight:600;cursor:pointer;">Close</button>
     </div>
   </div>
 
   <script src="data.js"></script>
   <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/Observer.min.js"></script>
+  <script src="vendor/SplitText.min.js"></script>
   <script>
     (() => {
-      const VALID_THUMBS = new Set([
+      if (window.gsap) {
+        if (window.Observer) gsap.registerPlugin(Observer);
+        if (window.SplitText) gsap.registerPlugin(SplitText);
+      }
+
+      const VALID = new Set([
         'fund-our-future','breakfast-club','russell-s-saloon-halloween','grief','canopy-ig-video',
         'kayzee-moon','oneword-muchgrange','tt-7688785373496970518','tt-7689213611679567126',
         'tt-7688774427848445186','sharpz-prelaunch','sharpz-brownbull','sharpz-barber-moe'
@@ -444,172 +353,178 @@
       const byId = new Map((typeof S !== 'undefined' ? S : []).map(([id, , items]) => [id, items || []]));
       const clips = ['video', 'interviews', 'sharpz']
         .flatMap(id => byId.get(id) || [])
-        .filter(i => i && i[5] && VALID_THUMBS.has(i[5]))
-        .map((i, k) => ({
-          idx: k,
-          title: i[1],
-          desc: i[2],
-          via: i[6] || 'Reel',
-          thumb: `thumbs/${i[5]}.jpg`
-        }));
+        .filter(i => i && i[5] && VALID.has(i[5]))
+        .map(i => ({ title: i[1], desc: i[2], thumb: `thumbs/${i[5]}.jpg`, glow: 'rgba(255,159,28,0.22)' }));
 
-      const monImg = document.getElementById('mon-img');
-      const monTitle = document.getElementById('mon-title');
-      const monDesc = document.getElementById('mon-desc');
-      const frameStage = document.getElementById('frame-stage');
-      const viewport = document.getElementById('viewport');
-      const tcEl = document.getElementById('tc-readout');
-      const clipCounter = document.getElementById('clip-counter');
-      const clipTrack = document.getElementById('clip-track');
-      const tlWrap = document.getElementById('tl-wrap');
-      const playhead = document.getElementById('playhead');
-      const ruler = document.getElementById('ruler');
-      const reelList = document.getElementById('reel-list');
+      const ring = document.getElementById('ring');
+      const stage = document.getElementById('cinema-stage');
+      const halo = document.getElementById('halo');
+      const titleEl = document.getElementById('reel-title');
+      const descEl = document.getElementById('reel-desc');
+      const tcEl = document.getElementById('tc');
+      const scrubFill = document.getElementById('scrub-fill');
       const playBtn = document.getElementById('play-btn');
-      const curvePath = document.getElementById('curve-path');
-      const curveDot = document.getElementById('curve-dot');
-
-      const CURVE_PATHS = {
-        'power3.out': 'M 10 80 C 30 22, 95 10, 190 10',
-        'expo.inOut': 'M 10 80 C 125 80, 75 10, 190 10',
-        'back.out(1.6)': 'M 10 80 C 50 10, 130 -6, 190 10',
-        'none': 'M 10 80 L 190 10'
-      };
+      const playIco = document.getElementById('play-ico');
+      const gate = document.getElementById('gate');
+      const gateFrame = document.getElementById('gate-frame');
+      const gateClose = document.getElementById('gate-close');
 
       let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (window.gsap) {
         gsap.matchMedia().add('(prefers-reduced-motion: reduce)', () => { reduced = true; return () => { reduced = false; }; });
       }
 
+      const n = clips.length;
+      const stepDeg = 360 / n;
+      const getRadius = () => window.innerWidth < 820 ? Math.round(window.innerWidth * 0.92) : Math.round(Math.min(window.innerWidth * 0.72, 980));
+
+      const cards = clips.map((c, i) => {
+        const el = document.createElement('div');
+        el.className = 'reel-card';
+        el.innerHTML = `<img src="${c.thumb}" alt="${c.title.replace(/"/g, '&quot;')}">`;
+        el.addEventListener('click', () => {
+          if (dragMoved) return;
+          if (i === activeIdx) openGate(c);
+          else goTo(i);
+        });
+        ring.appendChild(el);
+
+        const p = new Image();
+        p.onload = () => {
+          try {
+            const cv = document.createElement('canvas'); cv.width = 6; cv.height = 6;
+            const gx = cv.getContext('2d'); gx.drawImage(p, 0, 0, 6, 6);
+            const dt = gx.getImageData(0, 0, 6, 6).data;
+            let r = 0, g = 0, b = 0, cnt = 0;
+            for (let k = 0; k < dt.length; k += 4) { r += dt[k]; g += dt[k+1]; b += dt[k+2]; cnt++; }
+            c.glow = `rgba(${Math.round(r/cnt)}, ${Math.round(g/cnt)}, ${Math.round(b/cnt)}, 0.34)`;
+            if (i === activeIdx) halo.style.setProperty('--halo', c.glow);
+          } catch {}
+        };
+        p.src = c.thumb;
+        return el;
+      });
+
+      let angle = 0; // degrees
+      let targetAngle = 0;
       let activeIdx = 0;
-      let activeEase = 'power3.out';
+      let dragMoved = false;
       let playing = false;
       let playTimer = null;
+      let splitInst = null;
 
-      // Ruler & timeline clips
-      ruler.innerHTML = Array.from({ length: 6 }, (_, i) => `<span>00:${String(i * 4).padStart(2, '0')}</span>`).join('');
-      clipTrack.innerHTML = clips.map((c, i) => `
-        <button type="button" class="clip${i === 0 ? ' active' : ''}" data-idx="${i}" aria-label="Jump to ${c.title.replace(/"/g, '&quot;')}">
-          <img src="${c.thumb}" alt="">
-          <span>${c.title}</span>
-        </button>`).join('');
-      reelList.innerHTML = clips.map((c, i) => `
-        <li><button type="button" data-idx="${i}" aria-current="${i === 0 ? 'true' : 'false'}">
-          <img src="${c.thumb}" alt="" loading="lazy">
-          <div><strong>${c.title}</strong><span>00:${String(i * 2).padStart(2, '0')}:00 &middot; ${c.via}</span></div>
-        </button></li>`).join('');
-
-      const formatTC = pct => {
-        const totalFrames = Math.round(pct * 20 * 24);
-        const s = Math.floor(totalFrames / 24);
-        const f = totalFrames % 24;
-        return `00:00:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
-      };
-
-      const animateCurveDot = () => {
-        if (!window.gsap || reduced) return;
-        const p = { t: 0 };
-        const fn = gsap.parseEase(activeEase);
-        gsap.killTweensOf(p);
-        gsap.to(p, {
-          t: 1, duration: 0.65, ease: 'none',
-          onUpdate: () => {
-            const x = 10 + p.t * 180;
-            const y = 80 - fn(p.t) * 70;
-            curveDot.setAttribute('cx', x.toFixed(1));
-            curveDot.setAttribute('cy', y.toFixed(1));
-          }
+      const placeCards = () => {
+        const R = getRadius();
+        cards.forEach((el, i) => {
+          const a = i * stepDeg + angle;
+          const rad = (a * Math.PI) / 180;
+          const z = Math.cos(rad) * R - R;
+          const x = Math.sin(rad) * R;
+          const rotY = Math.sin(rad) * -28;
+          const depth = (Math.cos(rad) + 1) / 2;
+          const opacity = depth < 0.35 ? 0 : Math.pow(depth, 1.5);
+          const scale = 0.72 + depth * 0.28;
+          el.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+          el.style.opacity = opacity.toFixed(3);
+          el.style.zIndex = String(Math.round(depth * 100));
+          el.style.pointerEvents = depth > 0.65 ? 'auto' : 'none';
+          el.classList.toggle('is-center', i === activeIdx);
         });
       };
 
-      const setClip = (idx, pctOverride) => {
-        activeIdx = (idx + clips.length) % clips.length;
-        const c = clips[activeIdx];
-        const pct = pctOverride !== undefined ? pctOverride : (clips.length > 1 ? activeIdx / (clips.length - 1) : 0);
-        playhead.style.left = `${Math.max(0, Math.min(100, pct * 100))}%`;
-        tcEl.textContent = formatTC(pct);
-        clipCounter.textContent = `Clip ${activeIdx + 1} / ${clips.length}`;
+      const updateMeta = idx => {
+        if (idx === activeIdx && titleEl.dataset.init) return;
+        activeIdx = idx;
+        const c = clips[idx];
+        titleEl.dataset.init = '1';
+        halo.style.setProperty('--halo', c.glow);
+        tcEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+        scrubFill.style.width = `${((idx + 1) / n) * 100}%`;
 
-        clipTrack.querySelectorAll('.clip').forEach((el, i) => el.classList.toggle('active', i === activeIdx));
-        reelList.querySelectorAll('button').forEach((el, i) => el.setAttribute('aria-current', i === activeIdx ? 'true' : 'false'));
-
-        monTitle.textContent = c.title;
-        monDesc.textContent = c.desc;
-        if (monImg.getAttribute('src') !== c.thumb) {
-          monImg.src = c.thumb;
-          monImg.alt = c.title;
-          if (window.gsap && !reduced) {
-            gsap.fromTo(monImg, { scale: 1.08, autoAlpha: 0.55 }, { scale: 1, autoAlpha: 1, duration: 0.55, ease: activeEase, overwrite: 'auto' });
-            animateCurveDot();
-          }
+        if (splitInst) { splitInst.revert(); splitInst = null; }
+        titleEl.textContent = c.title;
+        descEl.textContent = c.desc;
+        if (window.gsap && window.SplitText && !reduced) {
+          splitInst = SplitText.create(titleEl, { type: 'words' });
+          gsap.from(splitInst.words, { y: 16, autoAlpha: 0, duration: 0.42, stagger: 0.04, ease: 'expo.out' });
         }
       };
 
-      // Scrubbing
-      let scrubbing = false;
-      const scrubTo = clientX => {
-        const r = tlWrap.getBoundingClientRect();
-        const pct = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
-        const idx = Math.min(clips.length - 1, Math.floor(pct * clips.length));
-        setClip(idx, pct);
+      const goTo = idx => {
+        const mod = ((idx % n) + n) % n;
+        let desired = -mod * stepDeg;
+        while (desired - targetAngle > 180) desired -= 360;
+        while (desired - targetAngle < -180) desired += 360;
+        targetAngle = desired;
+        updateMeta(mod);
       };
-      tlWrap.addEventListener('pointerdown', e => { scrubbing = true; stopPlay(); tlWrap.setPointerCapture(e.pointerId); scrubTo(e.clientX); });
-      tlWrap.addEventListener('pointermove', e => { if (scrubbing) scrubTo(e.clientX); });
-      tlWrap.addEventListener('pointerup', () => scrubbing = false);
 
-      clipTrack.querySelectorAll('.clip').forEach(b => b.addEventListener('click', () => { stopPlay(); setClip(Number(b.dataset.idx)); }));
-      reelList.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { stopPlay(); setClip(Number(b.dataset.idx)); }));
+      const tick = () => {
+        const k = reduced ? 1 : 0.11;
+        angle += (targetAngle - angle) * k;
+        const nearest = (((Math.round(-angle / stepDeg) % n) + n) % n);
+        if (nearest !== activeIdx) updateMeta(nearest);
+        placeCards();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+
+      if (window.Observer) {
+        Observer.create({
+          target: stage,
+          type: 'pointer,touch,wheel',
+          onPress: () => { dragMoved = false; },
+          onDrag: self => {
+            if (Math.abs(self.deltaX) > 2) dragMoved = true;
+            stopPlay();
+            targetAngle += self.deltaX * 0.22;
+          },
+          onDragEnd: () => {
+            const snapped = Math.round(targetAngle / stepDeg) * stepDeg;
+            targetAngle = snapped;
+            setTimeout(() => { dragMoved = false; }, 60);
+          },
+          onWheel: self => {
+            stopPlay();
+            const d = Math.abs(self.deltaX) > Math.abs(self.deltaY) ? self.deltaX : self.deltaY;
+            targetAngle -= d * 0.12;
+          }
+        });
+      }
 
       const stopPlay = () => {
         playing = false;
-        playBtn.textContent = 'Play reel';
         playBtn.setAttribute('aria-pressed', 'false');
+        playIco.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
         clearInterval(playTimer);
       };
       const togglePlay = () => {
         if (playing) return stopPlay();
         playing = true;
-        playBtn.textContent = 'Pause';
         playBtn.setAttribute('aria-pressed', 'true');
-        playTimer = setInterval(() => setClip(activeIdx + 1), 1600);
+        playIco.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+        playTimer = setInterval(() => goTo(activeIdx + 1), 2400);
       };
       playBtn.addEventListener('click', togglePlay);
-      document.getElementById('prev-btn').addEventListener('click', () => { stopPlay(); setClip(activeIdx - 1); });
-      document.getElementById('next-btn').addEventListener('click', () => { stopPlay(); setClip(activeIdx + 1); });
+      document.getElementById('prev-btn').addEventListener('click', () => { stopPlay(); goTo(activeIdx - 1); });
+      document.getElementById('next-btn').addEventListener('click', () => { stopPlay(); goTo(activeIdx + 1); });
 
-      // Ease selector
-      document.querySelectorAll('[data-ease]').forEach(btn => {
+      const openGate = c => {
+        stopPlay();
+        document.getElementById('gate-img').src = c.thumb;
+        document.getElementById('gate-img').alt = c.title;
+        gate.classList.add('open');
+        gateClose.focus();
+      };
+      gateClose.addEventListener('click', () => gate.classList.remove('open'));
+      gate.addEventListener('click', e => { if (e.target === gate) gate.classList.remove('open'); });
+      document.querySelectorAll('[data-ratio-btn]').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-ease]').forEach(b => b.classList.toggle('active', b === btn));
-          activeEase = btn.dataset.ease;
-          curvePath.setAttribute('d', CURVE_PATHS[activeEase]);
-          if (window.gsap && !reduced) {
-            gsap.fromTo(monImg, { scale: 1.07 }, { scale: 1, duration: 0.6, ease: activeEase, overwrite: 'auto' });
-            animateCurveDot();
-          }
+          document.querySelectorAll('[data-ratio-btn]').forEach(b => b.classList.toggle('active', b === btn));
+          gateFrame.dataset.ratio = btn.dataset.ratioBtn;
         });
       });
 
-      // Guides
-      document.getElementById('guides-btn').addEventListener('click', e => {
-        const on = viewport.classList.toggle('show-guides');
-        e.currentTarget.classList.toggle('active', on);
-        e.currentTarget.setAttribute('aria-pressed', String(on));
-      });
-
-      // Subtle 3D tilt on monitor hover
-      viewport.addEventListener('pointermove', e => {
-        if (reduced || !window.gsap) return;
-        const r = viewport.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        gsap.to(frameStage, { rotationY: x * 8, rotationX: -y * 6, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
-      });
-      viewport.addEventListener('pointerleave', () => {
-        if (window.gsap) gsap.to(frameStage, { rotationY: 0, rotationX: 0, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
-      });
-
-      // Modal & keyboard shortcuts
       const modal = document.getElementById('info-modal');
       const infoBtn = document.getElementById('info-btn');
       const infoClose = document.getElementById('info-close');
@@ -619,19 +534,13 @@
       modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
       document.addEventListener('keydown', e => {
-        if (modal.classList.contains('open')) {
-          if (e.key === 'Escape') closeModal();
-          return;
-        }
-        if (e.key === 'ArrowRight') { stopPlay(); setClip(activeIdx + 1); }
-        if (e.key === 'ArrowLeft') { stopPlay(); setClip(activeIdx - 1); }
+        if (e.key === 'Escape') { gate.classList.remove('open'); if (modal.classList.contains('open')) closeModal(); return; }
+        if (e.key === 'ArrowRight') { stopPlay(); goTo(activeIdx + 1); }
+        if (e.key === 'ArrowLeft') { stopPlay(); goTo(activeIdx - 1); }
         if (e.key === ' ' && !['BUTTON','A'].includes(document.activeElement.tagName)) { e.preventDefault(); togglePlay(); }
       });
 
-      setClip(0, 0);
-      if (window.gsap && !reduced) {
-        gsap.from('.monitor-shell, .inspector, .timeline-shell', { y: 16, autoAlpha: 0, duration: 0.48, stagger: 0.08, ease: 'power3.out' });
-      }
+      updateMeta(0);
     })();
   </script>
 </body>

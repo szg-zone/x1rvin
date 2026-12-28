@@ -6,593 +6,552 @@
   <title>Branding &middot; Sharvin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --paper: #f2eee6;
-      --paper-elev: #faf7f1;
-      --ink: #191614;
-      --muted: #5a5147;
-      --rule: rgba(25, 22, 20, 0.14);
-      --accent: #9c3d22;
-      --serif: "Newsreader", Georgia, serif;
-      --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
-      --geo: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
-      --spec-font: var(--serif);
-      --spec-track: -0.025em;
+      --bg: #121110;
+      --table: #181614;
+      --ink: #f2ede4;
+      --muted: rgba(242, 237, 228, 0.58);
+      --line: rgba(242, 237, 228, 0.14);
+      --accent: #d4a35e;
+      --serif: "Fraunces", Georgia, serif;
+      --sans: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      min-height: 100%;
-      background: var(--paper);
+      height: 100%;
+      background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
-      line-height: 1.5;
+      overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
-    button:focus-visible, input:focus-visible, a:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Ambient light-table glow tinted by selected brand */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(60vw 60vh at 50% 52%, var(--glow, rgba(167, 25, 29, 0.2)), transparent 70%),
+        radial-gradient(90vw 80vh at 50% 100%, rgba(0, 0, 0, 0.65), transparent 60%);
+      transition: background 0.6s ease;
     }
 
-    /* Minimal top bar */
+    /* Minimal floating chrome */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 1.1rem clamp(1.25rem, 3.5vw, 3rem);
-      background: rgba(242, 238, 230, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--rule);
+      padding: 1.25rem 1.75rem;
+      pointer-events: none;
     }
+    .topbar > * { pointer-events: auto; }
     .brand-mark {
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: -0.02em;
+      transition: opacity .2s ease;
     }
-    .brand-mark:hover { opacity: 0.7; }
+    .brand-mark:hover { opacity: 0.72; }
     .top-actions {
       display: flex;
       align-items: center;
       gap: 1.25rem;
-      font-size: 0.875rem;
+      font-size: 0.86rem;
       color: var(--muted);
     }
     .top-actions button, .top-actions a {
       background: none;
       border: 0;
-      font: inherit;
       color: inherit;
+      font: inherit;
       cursor: pointer;
       min-height: 36px;
       display: inline-flex;
       align-items: center;
+      gap: 0.35rem;
     }
     .top-actions button:hover, .top-actions a:hover { color: var(--ink); }
 
-    /* Asymmetric manual spread */
-    .manual {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3.5vw, 3rem) 4rem;
+    /* Ghost title behind fan */
+    .stage-heading {
+      position: fixed;
+      left: 50%;
+      top: 11%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 1;
+      pointer-events: none;
+      width: min(90vw, 720px);
+      transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .opening {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 2rem;
-      align-items: end;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--rule);
+    body.has-selection .stage-heading {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-12px);
     }
-    .opening h1 {
+    .stage-heading h1 {
       font-family: var(--serif);
-      font-size: clamp(2.8rem, 6vw, 4.75rem);
-      font-weight: 500;
+      font-size: clamp(2.6rem, 6vw, 5.2rem);
+      font-weight: 400;
       letter-spacing: -0.035em;
-      line-height: 0.92;
+      line-height: 0.95;
+      color: rgba(242, 237, 228, 0.92);
     }
-    .opening p {
-      font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+    .stage-heading p {
+      margin-top: 0.55rem;
+      font-size: 0.9rem;
       color: var(--muted);
-      max-width: 42ch;
-      justify-self: end;
     }
 
-    /* Interactive brand book bench */
-    .desk {
-      display: grid;
-      grid-template-columns: minmax(290px, 340px) 1fr;
-      gap: clamp(1.5rem, 3.5vw, 3.25rem);
-      margin-top: 2.5rem;
-      align-items: start;
-    }
-
-    .controls {
-      position: sticky;
-      top: 5.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-      padding-right: 0.5rem;
-    }
-    .ctrl-block {
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--rule);
-    }
-    .ctrl-label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 0.7rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .ctrl-label span.val {
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-    }
-    .seg-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .seg-btn {
-      min-height: 44px;
-      padding: 0.45rem 0.4rem;
-      border: 1px solid var(--rule);
-      background: var(--paper-elev);
-      color: var(--ink);
-      font-size: 0.78rem;
-      cursor: pointer;
-      transition: background .18s ease, color .18s ease, border-color .18s ease;
-    }
-    .seg-btn[data-type="serif"] { font-family: var(--serif); font-size: 0.88rem; }
-    .seg-btn[data-type="geo"] { font-family: var(--geo); font-weight: 600; }
-    .seg-btn[data-type="sans"] { font-family: var(--sans); font-weight: 500; }
-    .seg-btn.active {
-      background: var(--ink);
-      color: var(--paper-elev);
-      border-color: var(--ink);
-    }
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 44px;
-      width: 100%;
-      padding: 0 0.9rem;
-      border: 1px solid var(--rule);
-      background: var(--paper-elev);
-      color: var(--ink);
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .toggle-row.active {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    /* Live specimen sheet */
-    .specimen-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 2.5rem;
-    }
-    .sheet {
+    /* Full-bleed fan deck table */
+    .stage {
       position: relative;
-      border: 1px solid var(--rule);
-      background: var(--sheet-bg, #faf7f1);
-      color: var(--sheet-ink, #191614);
-      padding: clamp(1.35rem, 2.5vw, 2.25rem);
-      overflow: hidden;
-      transition: background .28s ease, color .28s ease;
+      z-index: 5;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
     }
-    .sheet.is-dark {
-      --sheet-bg: #171513;
-      --sheet-ink: #f3eee5;
-      --sheet-rule: rgba(243, 238, 229, 0.16);
+    .fan-anchor {
+      position: relative;
+      width: 240px;
+      height: 390px;
+      transform: translateY(14%);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .sheet.is-accent {
-      --sheet-bg: var(--brand-accent, #9c3d22);
-      --sheet-ink: #faf7f1;
-      --sheet-rule: rgba(250, 247, 241, 0.28);
+    body.has-selection .fan-anchor {
+      transform: translate(-25vw, 14%) scale(0.86);
     }
-    .sheet-grid-overlay {
+
+    /* Pantone swatch blade */
+    .blade {
       position: absolute;
       inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      background-image:
-        linear-gradient(to right, rgba(156, 61, 34, 0.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(156, 61, 34, 0.16) 1px, transparent 1px);
-      background-size: 12.5% 48px;
-      transition: opacity .22s ease;
+      transform-origin: 50% 94%;
+      border-radius: 12px;
+      background: #f5f2ec;
+      color: #161412;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      will-change: transform;
+      user-select: none;
     }
-    .sheet.show-grid .sheet-grid-overlay { opacity: 1; }
-    .sheet.show-grid::before,
-    .sheet.show-grid::after {
+    .blade-photo {
+      position: relative;
+      height: 54%;
+      width: 100%;
+      overflow: hidden;
+      background: #24211d;
+    }
+    .blade-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .blade-chip {
+      flex: 1;
+      width: 100%;
+      background: var(--chip, #24211d);
+      padding: 0.9rem 1rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--chip-ink, #f5f2ec);
+    }
+    .blade-title {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    .blade-hex {
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.88;
+    }
+    /* Realistic brushed-brass binding rivet at pivot */
+    .rivet {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      width: 24px;
+      height: 24px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      z-index: 40;
+      pointer-events: none;
+      background: radial-gradient(circle at 35% 32%, #f4ddb0, #b88a44 55%, #5c4019 100%);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.75);
+    }
+    .rivet::after {
       content: "";
       position: absolute;
-      pointer-events: none;
-      border-color: rgba(156, 61, 34, 0.45);
-      border-style: dashed;
-      inset: clamp(1.5rem, 3.5vw, 3rem);
-      border-width: 1px;
+      inset: 9px 4px;
+      height: 2px;
+      background: rgba(45, 30, 10, 0.65);
+      transform: rotate(-28deg);
+      border-radius: 1px;
     }
-    .sheet.show-grid::after { border-style: solid; border-color: rgba(156, 61, 34, 0.2); inset: 0; border-width: 0; }
 
-    .sheet-top {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 2rem;
-      align-items: center;
+    /* Pulled Brand Tear-Sheet */
+    .inspector {
+      position: fixed;
+      right: clamp(1rem, 4vw, 3.5rem);
+      top: 50%;
+      transform: translateY(-50%) translateX(36px);
+      width: min(470px, calc(100vw - 2rem));
+      max-height: calc(100vh - 7rem);
+      overflow-y: auto;
+      z-index: 30;
+      background: #f5f2ec;
+      color: #161412;
+      border-radius: 16px;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.68);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      scrollbar-width: thin;
+    }
+    .inspector.open {
+      pointer-events: auto;
+    }
+    .ins-photo {
       position: relative;
-      z-index: 2;
-    }
-    .wordmark-block {
-      min-width: 0;
-    }
-    .spec-meta {
-      font-size: 0.82rem;
-      opacity: 0.72;
-      margin-bottom: 0.9rem;
-    }
-    .spec-wordmark {
-      font-family: var(--spec-font);
-      font-size: clamp(2.4rem, 5.2vw, 4.4rem);
-      font-weight: 500;
-      line-height: 0.96;
-      letter-spacing: var(--spec-track);
-      word-break: break-word;
-    }
-    .spec-desc {
-      margin-top: 1.1rem;
-      font-size: 0.98rem;
-      opacity: 0.82;
-      max-width: 40ch;
-    }
-    .spec-media {
-      position: relative;
-      aspect-ratio: 4 / 3;
-      max-height: 310px;
+      aspect-ratio: 16 / 10;
+      background: #1b1916;
       overflow: hidden;
-      background: rgba(128,128,128,0.14);
     }
-    .spec-media img {
+    .ins-photo img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-
-    /* Live extracted color system bar */
-    .palette-strip {
-      position: relative;
-      z-index: 2;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.75rem;
-      margin-top: 1.5rem;
-      padding-top: 1.15rem;
-      border-top: 1px solid var(--sheet-rule, rgba(25,22,20,0.14));
+    /* Foil / Gloss / Matte physical finish sheen */
+    .ins-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .25s ease;
     }
-    .swatch-btn {
-      text-align: left;
-      background: transparent;
+    .inspector[data-finish="gloss"] .ins-sheen {
+      opacity: 1;
+      background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.28) var(--gx, 48%), transparent 75%);
+      mix-blend-mode: screen;
+    }
+    .inspector[data-finish="foil"] .ins-sheen {
+      opacity: 1;
+      background: linear-gradient(115deg, transparent 15%, rgba(244, 211, 130, 0.42) calc(var(--gx, 50%) - 10%), rgba(255,255,255,0.5) var(--gx, 50%), rgba(212, 163, 94, 0.3) calc(var(--gx, 50%) + 12%), transparent 82%);
+      mix-blend-mode: screen;
+    }
+    .ins-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(18, 17, 16, 0.72);
+      color: #f5f2ec;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .ins-close:hover { background: #121110; }
+    .ins-body { padding: 1.5rem 1.65rem 1.65rem; }
+    .ins-body h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.04;
+    }
+    .ins-desc {
+      margin-top: 0.55rem;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #4a443c;
+    }
+    .ins-source {
+      margin-top: 0.4rem;
+      font-size: 0.8rem;
+      color: #6a6258;
+    }
+
+    .formula {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 1.25rem;
+    }
+    .chip-copy {
       border: 0;
       padding: 0;
-      color: inherit;
+      background: transparent;
       cursor: pointer;
-      min-width: 0;
+      text-align: left;
+      color: #161412;
     }
-    .swatch-chip {
+    .chip-copy i {
+      display: block;
       height: 54px;
-      border: 1px solid rgba(25, 22, 20, 0.14);
-      margin-bottom: 0.45rem;
+      border-radius: 6px;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
       transition: transform .18s ease;
     }
-    .swatch-btn:hover .swatch-chip { transform: translateY(-2px); }
-    .swatch-role {
+    .chip-copy:hover i { transform: translateY(-2px); }
+    .chip-copy span {
       display: block;
-      font-size: 0.72rem;
-      opacity: 0.68;
-    }
-    .swatch-hex {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      font-weight: 500;
+      margin-top: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
-      margin-top: 0.1rem;
+      color: #3d3730;
     }
-    .contrast-note {
-      position: relative;
-      z-index: 2;
-      margin-top: 1.1rem;
+
+    .finish-row {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 0.5rem 1rem;
-      font-size: 0.8rem;
-      opacity: 0.78;
+      gap: 0.75rem;
+      margin-top: 1.2rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(22, 20, 18, 0.1);
     }
-    .copy-toast {
+    .finish-pills {
+      display: flex;
+      gap: 4px;
+    }
+    .pill {
+      min-height: 34px;
+      padding: 0 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(22, 20, 18, 0.18);
+      background: transparent;
+      color: #161412;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .16s ease, color .16s ease;
+    }
+    .pill.active { background: #161412; color: #f5f2ec; border-color: #161412; }
+    .contrast-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #4a443c;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom hint bar */
+    .fan-dock {
       position: fixed;
-      bottom: 1.5rem;
       left: 50%;
-      transform: translateX(-50%) translateY(12px);
+      bottom: 1.35rem;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(24, 22, 20, 0.85);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .dock-btn {
+      min-height: 32px;
+      padding: 0 0.75rem;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(242, 237, 228, 0.1);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dock-btn:hover { background: rgba(242, 237, 228, 0.2); }
+
+    /* Toast & Info */
+    .toast {
+      position: fixed;
+      top: 4.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
       background: var(--ink);
-      color: var(--paper-elev);
-      padding: 0.55rem 1rem;
-      font-size: 0.82rem;
+      color: #121110;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      z-index: 60;
     }
-
-    /* Project index list below */
-    .index-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding-bottom: 0.75rem;
-      border-bottom: 1px solid var(--ink);
-    }
-    .index-head h2 {
-      font-family: var(--serif);
-      font-size: 1.45rem;
-      font-weight: 500;
-    }
-    .index-head span {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .brand-list {
-      list-style: none;
-    }
-    .brand-row {
-      border-bottom: 1px solid var(--rule);
-    }
-    .brand-row button {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 64px 1.2fr 1.6fr auto;
-      gap: 1.25rem;
-      align-items: center;
-      padding: 0.9rem 0.5rem;
-      background: transparent;
-      border: 0;
-      color: inherit;
-      text-align: left;
-      cursor: pointer;
-      min-height: 76px;
-      transition: background .18s ease;
-    }
-    .brand-row button:hover { background: rgba(25, 22, 20, 0.04); }
-    .brand-row button[aria-current="true"] {
-      background: rgba(156, 61, 34, 0.08);
-    }
-    .row-thumb {
-      width: 64px;
-      height: 48px;
-      object-fit: cover;
-      display: block;
-      background: rgba(25,22,20,0.08);
-    }
-    .row-title {
-      font-family: var(--serif);
-      font-size: 1.25rem;
-      font-weight: 500;
-    }
-    .row-desc {
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-    .row-swatches {
-      display: flex;
-      gap: 3px;
-    }
-    .row-swatches i {
-      width: 14px;
-      height: 14px;
-      display: block;
-      border: 1px solid rgba(25,22,20,0.14);
-    }
-
-    /* Info modal */
     .info-modal {
       position: fixed;
       inset: 0;
-      z-index: 50;
+      z-index: 60;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
-      background: rgba(25, 22, 20, 0.55);
-      backdrop-filter: blur(6px);
+      background: rgba(12, 11, 10, 0.8);
+      backdrop-filter: blur(8px);
     }
     .info-modal.open { display: flex; }
     .info-card {
-      max-width: 440px;
+      max-width: 420px;
       width: 100%;
       padding: 2rem;
-      background: var(--paper-elev);
-      border: 1px solid var(--rule);
+      border-radius: 14px;
+      background: #1c1a17;
+      border: 1px solid var(--line);
     }
-    .info-card h2 { font-family: var(--serif); font-size: 1.4rem; font-weight: 500; margin-bottom: 0.75rem; }
-    .info-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 1.25rem; }
-    .info-card button {
-      min-height: 40px;
-      padding: 0 1.1rem;
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--paper-elev);
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
+    .info-card h2 { font-family: var(--serif); font-size: 1.4rem; font-weight: 500; margin-bottom: 0.65rem; }
+    .info-card p { font-size: 0.9rem; line-height: 1.6; color: var(--muted); margin-bottom: 1.25rem; }
 
-    @media (max-width: 960px) {
-      .opening { grid-template-columns: 1fr; gap: 1rem; }
-      .opening p { justify-self: start; }
-      .desk { grid-template-columns: 1fr; }
-      .controls { position: static; }
-      .sheet-top { grid-template-columns: 1fr; }
-      .spec-media { aspect-ratio: 4 / 3; }
-    }
-    @media (max-width: 640px) {
-      .palette-strip { grid-template-columns: repeat(2, 1fr); }
-      .brand-row button { grid-template-columns: 52px 1fr; gap: 0.85rem; }
-      .row-desc, .row-swatches { display: none; }
+    @media (max-width: 900px) {
+      .fan-anchor { width: 196px; height: 320px; transform: translateY(18%); }
+      body.has-selection .fan-anchor { transform: translateY(18%) scale(0.75); opacity: 0.25; }
+      .inspector { left: 1rem; right: 1rem; width: auto; }
+      .stage-heading { top: 10%; }
+      .fan-dock .hint-txt { display: none; }
     }
   </style>
 </head>
 <body>
+  <div class="ambient" id="ambient" aria-hidden="true"></div>
+
   <header class="topbar">
     <a class="brand-mark" href="index.html#index">Sharvin</a>
     <div class="top-actions">
-      <a href="index.html#index">&larr; Back</a>
+      <a href="index.html#index">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back
+      </a>
       <button type="button" id="info-btn">Info</button>
     </div>
   </header>
 
-  <main class="manual">
-    <section class="opening">
-      <h1>Branding</h1>
-      <p>Identities, visual systems, and the rules that hold them together. Select a project to inspect its sampled palette, type voice, and clearspace live.</p>
-    </section>
+  <div class="stage-heading">
+    <h1>Branding</h1>
+    <p>Drag to fan the swatch book, scroll to spin, click any chip to pull it free.</p>
+  </div>
 
-    <div class="desk">
-      <aside class="controls" aria-label="Identity specimen controls">
-        <div class="ctrl-block">
-          <div class="ctrl-label">Typeface voice</div>
-          <div class="seg-group" role="group" aria-label="Select typeface voice">
-            <button type="button" class="seg-btn active" data-type="serif">Editorial</button>
-            <button type="button" class="seg-btn" data-type="geo">Geometric</button>
-            <button type="button" class="seg-btn" data-type="sans">Neutral</button>
-          </div>
-        </div>
-
-        <div class="ctrl-block">
-          <div class="ctrl-label">Surface polarity</div>
-          <div class="seg-group" role="group" aria-label="Select surface polarity">
-            <button type="button" class="seg-btn active" data-surface="paper">Paper</button>
-            <button type="button" class="seg-btn" data-surface="dark">Ink</button>
-            <button type="button" class="seg-btn" data-surface="accent">Accent</button>
-          </div>
-        </div>
-
-        <div class="ctrl-block">
-          <label class="ctrl-label" for="track-range">
-            Wordmark tracking
-            <span class="val" id="track-val">-0.025em</span>
-          </label>
-          <input type="range" id="track-range" min="-0.06" max="0.14" step="0.005" value="-0.025">
-        </div>
-
-        <div class="ctrl-block" style="border-bottom:0; padding-bottom:0;">
-          <button type="button" class="toggle-row" id="grid-toggle" aria-pressed="false">
-            <span>Construction gridlines</span>
-            <span id="grid-state">Off</span>
-          </button>
-        </div>
-      </aside>
-
-      <div class="specimen-wrap">
-        <article class="sheet" id="sheet" aria-live="polite">
-          <div class="sheet-grid-overlay" aria-hidden="true"></div>
-          <div class="sheet-top">
-            <div class="wordmark-block">
-              <div class="spec-meta" id="spec-meta">Brand system &middot; Specimen</div>
-              <h2 class="spec-wordmark" id="spec-title">Canopy Coffee</h2>
-              <p class="spec-desc" id="spec-desc">Content for the coffee trailer I co-founded in Newry.</p>
-            </div>
-            <div class="spec-media">
-              <img id="spec-img" src="thumbs/canopy.jpg" alt="Canopy Coffee brand work">
-            </div>
-          </div>
-
-          <div class="palette-strip" id="palette-strip"></div>
-          <div class="contrast-note">
-            <span id="contrast-readout">Surface contrast ratio: calculating...</span>
-            <span>Click any swatch to copy its hex value.</span>
-          </div>
-        </article>
-
-        <section aria-label="Identity archive">
-          <div class="index-head">
-            <h2>Identity index</h2>
-            <span id="index-count">0 projects</span>
-          </div>
-          <ul class="brand-list" id="brand-list"></ul>
-        </section>
-      </div>
+  <main class="stage" id="stage" aria-label="Interactive brand swatch fan deck">
+    <div class="fan-anchor" id="fan-anchor">
+      <div class="rivet" aria-hidden="true"></div>
     </div>
   </main>
 
-  <div class="copy-toast" id="copy-toast" role="status" aria-live="polite"></div>
+  <aside class="inspector" id="inspector" data-finish="gloss" aria-label="Pulled brand swatch details">
+    <div class="ins-photo">
+      <img id="ins-img" src="" alt="">
+      <div class="ins-sheen" aria-hidden="true"></div>
+      <button type="button" class="ins-close" id="ins-close" aria-label="Return blade to deck">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="ins-body">
+      <h2 id="ins-title"></h2>
+      <p class="ins-desc" id="ins-desc"></p>
+      <p class="ins-source" id="ins-source"></p>
+      <div class="formula" id="ins-formula"></div>
+      <div class="finish-row">
+        <div class="finish-pills" role="group" aria-label="Surface finish">
+          <button type="button" class="pill" data-finish="matte">Matte</button>
+          <button type="button" class="pill active" data-finish="gloss">Gloss</button>
+          <button type="button" class="pill" data-finish="foil">Foil</button>
+        </div>
+        <span class="contrast-pill" id="contrast-pill"></span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="fan-dock" role="toolbar" aria-label="Fan deck controls">
+    <button type="button" class="dock-btn" id="fan-toggle">Fold deck</button>
+    <span class="hint-txt">Scroll or press &larr; / &rarr; to step</span>
+    <button type="button" class="dock-btn" id="prev-blade" aria-label="Previous brand">Prev</button>
+    <button type="button" class="dock-btn" id="next-blade" aria-label="Next brand">Next</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
     <div class="info-card">
-      <h2 id="info-title">Branding Manual</h2>
-      <p>Each project's four-token palette is sampled directly from its photography on load. Test different typeface voices, surface polarities, tracking, and construction gridlines without leaving the sheet.</p>
-      <button type="button" id="info-close">Close</button>
+      <h2 id="info-title">Brand Swatch Fan</h2>
+      <p>Every blade represents an identity project with colors sampled directly from its real photography. Drag across the stage to widen or close the fan, click any blade to pull its full color formula and contrast ratio, and swap between Matte, Gloss, and Foil finishes.</p>
+      <button type="button" class="dock-btn" id="info-close" style="background:var(--ink);color:#121110;padding:0 1.2rem;min-height:38px;">Close</button>
     </div>
   </div>
 
   <script src="data.js"></script>
   <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/Observer.min.js"></script>
   <script>
     (() => {
-      const VALID_THUMBS = new Set([
+      if (window.gsap && window.Observer) gsap.registerPlugin(Observer);
+
+      const VALID = new Set([
         'canopy','park-street-bistro','betmaster','bearmount','hrzn-popup',
         'sharpz-prelaunch','sharpz-brownbull','sharpz-barber-moe','sharpz-movember'
       ]);
       const byId = new Map((typeof S !== 'undefined' ? S : []).map(([id, , items]) => [id, items || []]));
       const items = ['brand', 'sharpz']
         .flatMap(id => byId.get(id) || [])
-        .filter(i => i && i[5] && VALID_THUMBS.has(i[5]))
+        .filter(i => i && i[5] && VALID.has(i[5]))
         .map(i => ({
-          id: i[0],
           title: i[1],
           desc: i[2],
-          marker: i[3],
           via: i[6] || '',
           thumb: `thumbs/${i[5]}.jpg`,
-          palette: ['#faf7f1', '#191614', '#9c3d22', '#c8bcae']
+          palette: ['#2c2824', '#8f4f3c', '#d5c7b4', '#f2ede4'],
+          accent: '#8f4f3c'
         }));
 
-      const sheet = document.getElementById('sheet');
-      const specMeta = document.getElementById('spec-meta');
-      const specTitle = document.getElementById('spec-title');
-      const specDesc = document.getElementById('spec-desc');
-      const specImg = document.getElementById('spec-img');
-      const paletteStrip = document.getElementById('palette-strip');
-      const contrastEl = document.getElementById('contrast-readout');
-      const brandList = document.getElementById('brand-list');
-      const indexCount = document.getElementById('index-count');
-      const toast = document.getElementById('copy-toast');
+      const fan = document.getElementById('fan-anchor');
+      const stage = document.getElementById('stage');
+      const ambient = document.getElementById('ambient');
+      const inspector = document.getElementById('inspector');
+      const insClose = document.getElementById('ins-close');
+      const toast = document.getElementById('toast');
+      const fanToggle = document.getElementById('fan-toggle');
 
-      const mm = window.gsap ? gsap.matchMedia() : null;
-      let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (mm) {
-        mm.add('(prefers-reduced-motion: reduce)', () => { reducedMotion = true; return () => { reducedMotion = false; }; });
+      let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (window.gsap) {
+        gsap.matchMedia().add('(prefers-reduced-motion: reduce)', () => { reduced = true; return () => { reduced = false; }; });
       }
 
       const toHex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-      const luminance = hex => {
+      const lum = hex => {
         const c = hex.replace('#', '');
         const rgb = [0, 2, 4].map(k => {
           const s = parseInt(c.slice(k, k + 2), 16) / 255;
@@ -600,180 +559,234 @@
         });
         return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
       };
-      const contrastRatio = (a, b) => {
-        const l1 = luminance(a), l2 = luminance(b);
+      const contrast = (a, b) => {
+        const l1 = lum(a), l2 = lum(b);
         return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
       };
+      const hexToRgba = (hex, a) => {
+        const c = hex.replace('#', '');
+        return `rgba(${parseInt(c.slice(0,2),16)}, ${parseInt(c.slice(2,4),16)}, ${parseInt(c.slice(4,6),16)}, ${a})`;
+      };
 
-      const extractFour = img => {
+      const sampleBrand = img => {
         const c = document.createElement('canvas');
         c.width = 24; c.height = 24;
         const g = c.getContext('2d');
         g.drawImage(img, 0, 0, 24, 24);
-        const data = g.getImageData(0, 0, 24, 24).data;
+        const d = g.getImageData(0, 0, 24, 24).data;
         const pts = [];
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i], gr = data[i + 1], b = data[i + 2];
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], gr = d[i+1], b = d[i+2];
           const max = Math.max(r, gr, b), min = Math.min(r, gr, b);
-          const lum = 0.2126 * r + 0.7152 * gr + 0.0722 * b;
-          const sat = max === 0 ? 0 : (max - min) / max;
-          pts.push({ r, gr, b, lum, sat, hex: toHex(r, gr, b) });
+          const l = 0.2126 * r + 0.7152 * gr + 0.0722 * b;
+          const s = max === 0 ? 0 : (max - min) / max;
+          pts.push({ hex: toHex(r, gr, b), l, s });
         }
-        pts.sort((a, b) => a.lum - b.lum);
-        const dark = pts[Math.floor(pts.length * 0.1)].hex;
-        const light = pts[Math.floor(pts.length * 0.9)].hex;
-        const mid = pts[Math.floor(pts.length * 0.55)].hex;
-        const satSorted = [...pts].filter(p => p.lum > 45 && p.lum < 215).sort((a, b) => b.sat - a.sat);
-        const accent = (satSorted[0] || pts[Math.floor(pts.length * 0.35)]).hex;
-        return [light, dark, accent, mid];
+        pts.sort((a, b) => a.l - b.l);
+        const dark = pts[Math.floor(pts.length * 0.12)].hex;
+        const light = pts[Math.floor(pts.length * 0.88)].hex;
+        const mid = pts[Math.floor(pts.length * 0.5)].hex;
+        const sat = [...pts].filter(p => p.l > 42 && p.l < 210).sort((a, b) => b.s - a.s);
+        const accent = (sat[0] || pts[Math.floor(pts.length * 0.35)]).hex;
+        return { accent, palette: [accent, dark, mid, light] };
       };
 
-      let activeIdx = 0;
-      const roles = ['Surface', 'Primary ink', 'Accent', 'Secondary'];
+      const blades = [];
+      let fanSpread = 1; // 0 folded, 1 open
+      let focusAngle = 0; // tilt shift from dragging
+      let activeIdx = null;
+      let hoveredIdx = -1;
+
+      const layoutFan = (dur = 0.65) => {
+        const n = blades.length;
+        const maxArc = window.innerWidth < 900 ? 64 : 108;
+        const arc = maxArc * fanSpread;
+        blades.forEach((el, i) => {
+          const norm = n > 1 ? i / (n - 1) - 0.5 : 0;
+          const rot = norm * arc + focusAngle * 0.25;
+          const isActive = activeIdx === i;
+          const isHover = hoveredIdx === i && activeIdx === null;
+          const lift = isActive ? -48 : isHover ? -28 : 0;
+          const scale = isActive ? 1.05 : isHover ? 1.03 : 1;
+          el.style.zIndex = isActive ? '35' : isHover ? '32' : String(i + 1);
+          if (window.gsap) {
+            gsap.to(el, {
+              rotation: rot,
+              y: lift,
+              scale,
+              duration: reduced ? 0 : dur,
+              ease: 'expo.out',
+              overwrite: 'auto'
+            });
+          } else {
+            el.style.transform = `translateY(${lift}px) rotate(${rot}deg) scale(${scale})`;
+          }
+        });
+        fanToggle.textContent = fanSpread > 0.3 ? 'Fold deck' : 'Open fan';
+      };
 
       const showToast = msg => {
         toast.textContent = msg;
-        if (window.gsap && !reducedMotion) {
+        if (window.gsap && !reduced) {
           gsap.killTweensOf(toast);
-          gsap.fromTo(toast, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.22, ease: 'power2.out' });
-          gsap.to(toast, { autoAlpha: 0, y: 8, duration: 0.25, delay: 1.4, ease: 'power2.in' });
+          gsap.fromTo(toast, { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'power2.out' });
+          gsap.to(toast, { autoAlpha: 0, y: -6, duration: 0.22, delay: 1.3 });
         } else {
           toast.style.opacity = '1'; toast.style.visibility = 'visible';
-          setTimeout(() => { toast.style.opacity = '0'; toast.style.visibility = 'hidden'; }, 1400);
+          setTimeout(() => { toast.style.opacity = '0'; toast.style.visibility = 'hidden'; }, 1300);
         }
       };
 
-      const renderContrast = () => {
-        const bg = getComputedStyle(sheet).getPropertyValue('--sheet-bg').trim() || '#faf7f1';
-        const fg = getComputedStyle(sheet).getPropertyValue('--sheet-ink').trim() || '#191614';
-        if (/^#[0-9a-f]{6}$/i.test(bg) && /^#[0-9a-f]{6}$/i.test(fg)) {
-          const r = contrastRatio(bg, fg);
-          const grade = r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA Large' : 'Low';
-          contrastEl.textContent = `Specimen contrast ratio: ${r.toFixed(2)}:1 (${grade})`;
-        } else {
-          contrastEl.textContent = 'Specimen contrast ratio updated';
-        }
-      };
+      const openBlade = idx => {
+        activeIdx = (idx + items.length) % items.length;
+        const it = items[activeIdx];
+        document.body.classList.add('has-selection');
+        inspector.classList.add('open');
+        ambient.style.setProperty('--glow', hexToRgba(it.accent, 0.3));
 
-      const renderSwatches = item => {
-        sheet.style.setProperty('--brand-accent', item.palette[2]);
-        paletteStrip.innerHTML = item.palette.map((hex, i) => `
-          <button type="button" class="swatch-btn" data-hex="${hex}" aria-label="Copy ${roles[i]} color ${hex}">
-            <div class="swatch-chip" style="background:${hex}"></div>
-            <span class="swatch-role">${roles[i]}</span>
-            <span class="swatch-hex"><span>${hex.toUpperCase()}</span></span>
+        document.getElementById('ins-img').src = it.thumb;
+        document.getElementById('ins-img').alt = it.title;
+        document.getElementById('ins-title').textContent = it.title;
+        document.getElementById('ins-desc').textContent = it.desc;
+        document.getElementById('ins-source').textContent = it.via;
+
+        const ratio = contrast(it.palette[0], '#f5f2ec');
+        const altRatio = contrast(it.palette[0], '#161412');
+        const best = Math.max(ratio, altRatio);
+        const grade = best >= 7 ? 'AAA' : best >= 4.5 ? 'AA' : 'AA Lg';
+        document.getElementById('contrast-pill').textContent = `${best.toFixed(1)}:1 ${grade}`;
+
+        const formula = document.getElementById('ins-formula');
+        formula.innerHTML = it.palette.map(hex => `
+          <button type="button" class="chip-copy" data-hex="${hex}" aria-label="Copy ${hex}">
+            <i style="background:${hex}"></i>
+            <span>${hex.toUpperCase()}</span>
           </button>`).join('');
-        paletteStrip.querySelectorAll('.swatch-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            navigator.clipboard?.writeText(btn.dataset.hex).catch(() => {});
-            showToast(`Copied ${btn.dataset.hex.toUpperCase()}`);
+        formula.querySelectorAll('.chip-copy').forEach(b => {
+          b.addEventListener('click', () => {
+            navigator.clipboard?.writeText(b.dataset.hex).catch(() => {});
+            showToast(`Copied ${b.dataset.hex.toUpperCase()}`);
           });
         });
-        requestAnimationFrame(renderContrast);
-      };
 
-      const selectItem = (idx, animate = true) => {
-        activeIdx = idx;
-        const item = items[idx];
-        if (!item) return;
-
-        brandList.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === idx ? 'true' : 'false'));
-
-        const swap = () => {
-          specMeta.textContent = `${item.marker || 'Brand'} · ${item.via || 'Archive'}`;
-          specTitle.textContent = item.title;
-          specDesc.textContent = item.desc;
-          specImg.src = item.thumb;
-          specImg.alt = item.title;
-          renderSwatches(item);
-        };
-
-        if (animate && window.gsap && !reducedMotion) {
-          gsap.to('.sheet-top', {
-            autoAlpha: 0, y: 8, duration: 0.16, ease: 'power2.in', overwrite: 'auto',
-            onComplete: () => {
-              swap();
-              gsap.fromTo('.sheet-top', { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: 0.34, ease: 'power3.out' });
-              gsap.fromTo('.swatch-btn', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.28, stagger: 0.04, ease: 'power2.out' });
-            }
+        layoutFan(0.55);
+        if (window.gsap) {
+          gsap.to(inspector, {
+            autoAlpha: 1, x: 0,
+            duration: reduced ? 0 : 0.45,
+            ease: 'expo.out',
+            overwrite: 'auto'
           });
         } else {
-          swap();
+          inspector.style.opacity = '1'; inspector.style.visibility = 'visible'; inspector.style.transform = 'translateY(-50%)';
         }
       };
 
-      // Build list
-      indexCount.textContent = `${items.length} projects`;
-      brandList.innerHTML = items.map((item, idx) => `
-        <li class="brand-row">
-          <button type="button" data-idx="${idx}" aria-current="${idx === 0 ? 'true' : 'false'}">
-            <img class="row-thumb" src="${item.thumb}" alt="" loading="lazy">
-            <span class="row-title">${item.title}</span>
-            <span class="row-desc">${item.desc}</span>
-            <span class="row-swatches" id="rs-${idx}">${item.palette.map(h => `<i style="background:${h}"></i>`).join('')}</span>
-          </button>
-        </li>`).join('');
+      const closeBlade = () => {
+        if (activeIdx === null) return;
+        const prev = activeIdx;
+        activeIdx = null;
+        document.body.classList.remove('has-selection');
+        if (window.gsap) {
+          gsap.to(inspector, {
+            autoAlpha: 0, x: 36,
+            duration: reduced ? 0 : 0.3,
+            ease: 'power3.in',
+            onComplete: () => inspector.classList.remove('open')
+          });
+        } else {
+          inspector.classList.remove('open');
+        }
+        layoutFan(0.5);
+        blades[prev]?.focus();
+      };
 
-      brandList.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectItem(Number(btn.dataset.idx), true);
-          if (window.innerWidth < 960) sheet.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      // Build blades
+      items.forEach((it, i) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'blade';
+        el.setAttribute('aria-label', `Inspect ${it.title}`);
+        el.innerHTML = `
+          <div class="blade-photo"><img src="${it.thumb}" alt=""></div>
+          <div class="blade-chip">
+            <span class="blade-title">${it.title}</span>
+            <span class="blade-hex">${it.accent.toUpperCase()}</span>
+          </div>`;
+        el.addEventListener('pointerenter', () => { hoveredIdx = i; ambient.style.setProperty('--glow', hexToRgba(it.accent, 0.25)); layoutFan(0.32); });
+        el.addEventListener('pointerleave', () => { if (hoveredIdx === i) { hoveredIdx = -1; layoutFan(0.4); } });
+        el.addEventListener('click', e => {
+          if (dragMoved) return;
+          openBlade(i);
         });
-      });
+        fan.insertBefore(el, fan.querySelector('.rivet'));
+        blades.push(el);
 
-      // Extract real colors for every brand thumb
-      items.forEach((item, idx) => {
         const probe = new Image();
         probe.onload = () => {
           try {
-            item.palette = extractFour(probe);
-            const strip = document.getElementById(`rs-${idx}`);
-            if (strip) strip.innerHTML = item.palette.map(h => `<i style="background:${h}"></i>`).join('');
-            if (idx === activeIdx) renderSwatches(item);
+            const res = sampleBrand(probe);
+            it.accent = res.accent;
+            it.palette = res.palette;
+            const chipInk = lum(res.accent) > 0.42 ? '#161412' : '#f5f2ec';
+            const chip = el.querySelector('.blade-chip');
+            chip.style.setProperty('--chip', res.accent);
+            chip.style.setProperty('--chip-ink', chipInk);
+            el.querySelector('.blade-hex').textContent = res.accent.toUpperCase();
+            if (i === 0 && activeIdx === null) ambient.style.setProperty('--glow', hexToRgba(res.accent, 0.22));
+            if (activeIdx === i) openBlade(i);
           } catch {}
         };
-        probe.src = item.thumb;
+        probe.src = it.thumb;
       });
 
-      // Controls
-      document.querySelectorAll('[data-type]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('active', b === btn));
-          const map = { serif: 'var(--serif)', geo: 'var(--geo)', sans: 'var(--sans)' };
-          document.documentElement.style.setProperty('--spec-font', map[btn.dataset.type]);
-          if (window.gsap && !reducedMotion) {
-            gsap.fromTo(specTitle, { y: 6, autoAlpha: 0.7 }, { y: 0, autoAlpha: 1, duration: 0.28, ease: 'power2.out', overwrite: 'auto' });
+      // Drag across stage to fan / spin
+      let dragMoved = false;
+      if (window.Observer) {
+        Observer.create({
+          target: stage,
+          type: 'pointer,touch,wheel',
+          onPress: () => { dragMoved = false; },
+          onDrag: self => {
+            if (Math.abs(self.deltaX) > 2 || Math.abs(self.deltaY) > 2) dragMoved = true;
+            fanSpread = Math.max(0, Math.min(1.15, fanSpread + (self.deltaX * 0.0025)));
+            focusAngle = Math.max(-42, Math.min(42, focusAngle + self.deltaX * 0.14));
+            layoutFan(0.18);
+          },
+          onDragEnd: () => {
+            focusAngle *= 0.25;
+            layoutFan(0.55);
+            setTimeout(() => { dragMoved = false; }, 60);
+          },
+          onWheel: self => {
+            if (activeIdx !== null) return;
+            const delta = Math.abs(self.deltaX) > Math.abs(self.deltaY) ? self.deltaX : self.deltaY;
+            fanSpread = Math.max(0, Math.min(1.15, fanSpread + delta * 0.0012));
+            layoutFan(0.32);
           }
         });
+      }
+
+      // Sheen cursor tracking on pulled blade
+      inspector.addEventListener('pointermove', e => {
+        const r = inspector.getBoundingClientRect();
+        const px = ((e.clientX - r.left) / r.width) * 100;
+        inspector.style.setProperty('--gx', `${px.toFixed(1)}%`);
       });
 
-      document.querySelectorAll('[data-surface]').forEach(btn => {
+      // Finish pills
+      document.querySelectorAll('.finish-pills .pill').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-surface]').forEach(b => b.classList.toggle('active', b === btn));
-          sheet.classList.toggle('is-dark', btn.dataset.surface === 'dark');
-          sheet.classList.toggle('is-accent', btn.dataset.surface === 'accent');
-          setTimeout(renderContrast, 40);
+          document.querySelectorAll('.finish-pills .pill').forEach(b => b.classList.toggle('active', b === btn));
+          inspector.dataset.finish = btn.dataset.finish;
         });
       });
 
-      const trackRange = document.getElementById('track-range');
-      const trackVal = document.getElementById('track-val');
-      trackRange.addEventListener('input', () => {
-        const v = Number(trackRange.value).toFixed(3) + 'em';
-        trackVal.textContent = v;
-        document.documentElement.style.setProperty('--spec-track', v);
-      });
+      fanToggle.addEventListener('click', () => { fanSpread = fanSpread > 0.3 ? 0 : 1; focusAngle = 0; layoutFan(0.6); });
+      document.getElementById('prev-blade').addEventListener('click', () => openBlade((activeIdx ?? 0) - 1));
+      document.getElementById('next-blade').addEventListener('click', () => openBlade((activeIdx ?? -1) + 1));
+      insClose.addEventListener('click', closeBlade);
 
-      const gridToggle = document.getElementById('grid-toggle');
-      const gridState = document.getElementById('grid-state');
-      gridToggle.addEventListener('click', () => {
-        const on = sheet.classList.toggle('show-grid');
-        gridToggle.classList.toggle('active', on);
-        gridToggle.setAttribute('aria-pressed', String(on));
-        gridState.textContent = on ? 'On' : 'Off';
-      });
-
-      // Info modal
       const modal = document.getElementById('info-modal');
       const infoBtn = document.getElementById('info-btn');
       const infoClose = document.getElementById('info-close');
@@ -781,16 +794,25 @@
       infoBtn.addEventListener('click', () => { modal.classList.add('open'); infoClose.focus(); });
       infoClose.addEventListener('click', closeModal);
       modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
 
-      selectItem(0, false);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (modal.classList.contains('open')) closeModal();
+          else closeBlade();
+        } else if (e.key === 'ArrowRight') openBlade((activeIdx ?? -1) + 1);
+        else if (e.key === 'ArrowLeft') openBlade((activeIdx ?? 0) - 1);
+      });
+      window.addEventListener('resize', () => layoutFan(0.25));
 
-      // GSAP entrance
-      if (window.gsap && !reducedMotion) {
-        gsap.from('.opening h1, .opening p', { y: 18, autoAlpha: 0, duration: 0.55, stagger: 0.08, ease: 'power3.out' });
-        gsap.from('.ctrl-block', { x: -12, autoAlpha: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out', delay: 0.1 });
-        gsap.from(sheet, { y: 20, autoAlpha: 0, duration: 0.6, ease: 'power3.out', delay: 0.15 });
-        gsap.from('.brand-row', { y: 10, autoAlpha: 0, duration: 0.35, stagger: 0.035, ease: 'power2.out', delay: 0.25 });
+      // Initial theatrical fan-open reveal
+      if (window.gsap && !reduced) {
+        gsap.set(blades, { rotation: 0, autoAlpha: 0, y: 40 });
+        gsap.to(blades, {
+          autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.04, ease: 'power3.out',
+          onComplete: () => layoutFan(0.85)
+        });
+      } else {
+        layoutFan(0);
       }
     })();
   </script>
