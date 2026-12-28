@@ -3,108 +3,485 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CREATIVE EXPERIMENTS &middot; Sharvin</title>
+  <title>Creative Experiments &middot; Sharvin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: #f4ff61;
-      color: #111111;
-      font-family: "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.5;
+    :root {
+      --bg: #ebe7df;
+      --dot: rgba(20, 20, 19, 0.16);
+      --ink: #141413;
+      --muted: #524e47;
+      --card: #faf8f3;
+      --accent: #ff4824;
+      --cobalt: #1b4dff;
+      --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+      --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
     }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding: 1.1rem clamp(1.2rem, 4vw, 3.5rem);
-      background: #f4ff61;
-      border-bottom: 1px solid #3f3f2f33;
+      padding: 1rem clamp(1rem, 3vw, 2.25rem);
+      pointer-events: none;
     }
-    .brand { font-weight: 800; font-size: 1rem; text-decoration: none; color: #111111; letter-spacing: -0.02em; }
-    .topbar nav { display: flex; gap: 1.4rem; font-size: 0.9rem; }
-    .topbar nav a { color: #3f3f2f; text-decoration: none; }
-    .topbar nav a:hover { color: #111111; }
-    .cta {
-      padding: 0.45rem 1rem;
-      border-radius: 999px;
-      background: #111111;
-      color: #f4ff61;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-decoration: none;
+    .topbar > * { pointer-events: auto; }
+    .brand-mark { font-family: var(--display); font-weight: 700; font-size: 0.98rem; letter-spacing: -0.02em; }
+    .brand-mark:hover { color: var(--accent); }
+    .top-actions { display: flex; gap: 1.25rem; font-size: 0.85rem; font-weight: 500; }
+    .top-actions button, .top-actions a {
+      background: none; border: 0; font: inherit; color: inherit; cursor: pointer;
+      min-height: 36px; display: inline-flex; align-items: center;
     }
-    main { max-width: 1320px; margin: 0 auto; padding: clamp(2.5rem, 6vw, 5rem) clamp(1.2rem, 4vw, 3.5rem) 5rem; }
-    .back { display: inline-block; margin-bottom: 1.8rem; font-size: 0.9rem; color: #3f3f2f; text-decoration: none; }
-    .back:hover { color: #111111; }
-    h1 { font-size: clamp(2.6rem, 7vw, 5.8rem); line-height: 0.94; letter-spacing: -0.04em; }
-    .blurb { margin-top: 1rem; max-width: 48ch; font-size: clamp(1rem, 1.5vw, 1.2rem); color: #3f3f2f; }
-    .accent-bar { width: 4.5rem; height: 4px; background: #111111; margin: 1.6rem 0 2.2rem; }
-    .cats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.8rem; }
-    .cats a {
-      padding: 0.4rem 0.85rem;
-      border-radius: 999px;
-      border: 1px solid #3f3f2f55;
-      color: #111111;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .cats a[href="creative-experiments.html"], .cats a:hover { background: #111111; border-color: #111111; color: #f4ff61; }
-    .grid {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-      gap: 2rem 1.5rem;
-    }
-    .card {
-      background: #ffffff;
-      border: 2px solid #111111;
-      border-radius: 6px;
-      box-shadow: 5px 5px 0 #111111;
+    .top-actions button:hover, .top-actions a:hover { color: var(--accent); }
+
+    /* Interactive dot-grid studio table */
+    .stage {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+      background-size: 26px 26px;
       overflow: hidden;
-      transition: transform .2s ease;
     }
-    .card:hover { transform: translateY(-4px); }
-    .card a { display: block; color: inherit; text-decoration: none; }
-    .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: rgba(128,128,128,.12); }
-    .card-body { padding: 1rem 1.1rem 1.2rem; }
-    .card h3 { font-size: 1.05rem; letter-spacing: -0.01em; }
-    .card p { margin-top: 0.3rem; font-size: 0.85rem; color: #3f3f2f; }
-    @media (max-width: 640px) { .topbar nav { display: none; } }
+    .stage-title {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 1;
+      width: min(90vw, 680px);
+    }
+    .stage-title h1 {
+      font-family: var(--display);
+      font-size: clamp(2.8rem, 7.5vw, 6.2rem);
+      font-weight: 700;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      opacity: 0.1;
+    }
+    .stage-title p {
+      margin-top: 0.75rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+
+    /* Draggable physics cards */
+    .cards-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+    }
+    .exp-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(138px, 13.5vw, 184px);
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      box-shadow: 4px 4px 0 rgba(20, 20, 19, 0.9);
+      padding: 6px 6px 10px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transform-origin: center center;
+      will-change: transform;
+    }
+    .exp-card:active { cursor: grabbing; }
+    .exp-card img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      background: #dad5cb;
+    }
+    .exp-card .cap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 7px;
+      padding: 0 2px;
+    }
+    .exp-card strong {
+      font-family: var(--display);
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .exp-card button.open-mini {
+      background: transparent;
+      border: 1px solid rgba(20, 20, 19, 0.25);
+      color: var(--ink);
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      cursor: pointer;
+      flex: none;
+    }
+    .exp-card button.open-mini:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Bottom studio dock */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 1.25rem;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem 0.75rem;
+      padding: 0.55rem 0.85rem;
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      max-width: calc(100vw - 1.5rem);
+    }
+    .mode-group { display: flex; gap: 4px; }
+    .dock-btn {
+      min-height: 36px;
+      padding: 0 0.7rem;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dock-btn:hover { border-color: var(--ink); }
+    .dock-btn.active { background: var(--ink); color: var(--card); }
+    .dock-btn.accent { background: var(--accent); color: #fff; }
+    .dock-slider {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .dock-slider input { width: 72px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Keyboard-accessible list drawer */
+    .drawer {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: min(360px, 92vw);
+      z-index: 55;
+      background: var(--card);
+      border-left: 2px solid var(--ink);
+      padding: 1.25rem;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform .28s cubic-bezier(.16,1,.3,1);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.85rem; border-bottom: 1.5px solid var(--ink); }
+    .drawer-head h2 { font-family: var(--display); font-size: 1.15rem; }
+    .drawer ul { list-style: none; margin-top: 0.75rem; }
+    .drawer li button {
+      width: 100%; display: grid; grid-template-columns: 44px 1fr; gap: 0.75rem; align-items: center;
+      text-align: left; background: none; border: 0; border-bottom: 1px solid rgba(20,20,19,0.12);
+      padding: 0.55rem 0; cursor: pointer; color: inherit; min-height: 54px;
+    }
+    .drawer li img { width: 44px; height: 50px; object-fit: cover; display: block; }
+    .drawer li strong { font-size: 0.85rem; }
+    .drawer li span { display: block; font-size: 0.75rem; color: var(--muted); }
+
+    /* Preview modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(20, 20, 19, 0.78);
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      max-width: 560px;
+      width: 100%;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 1.25rem;
+    }
+    .modal-card img { width: 100%; max-height: 60vh; object-fit: contain; background: #141413; display: block; }
+    .modal-card h2 { font-family: var(--display); font-size: 1.35rem; margin-top: 0.9rem; }
+    .modal-card p { font-size: 0.9rem; color: var(--muted); margin-top: 0.35rem; }
+    .modal-card .dock-btn { margin-top: 1rem; border-color: var(--ink); }
+
+    @media (max-width: 680px) {
+      .dock-slider { display: none; }
+      .exp-card { width: 132px; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="index.html">Sharvin</a>
-    <nav aria-label="Primary">
-      <a href="selected-work.html">Start here</a>
-      <a href="index.html#index">All work</a>
-      <a href="index.html#contact">Contact</a>
-    </nav>
-    <a class="cta" href="mailto:mittalkshitiz13@gmail.com?subject=Loved%20your%20portfolio&body=Hi%20Sharvin%2C">Email me</a>
+    <a class="brand-mark" href="index.html#index">Sharvin</a>
+    <div class="top-actions">
+      <button type="button" id="index-btn">Index</button>
+      <a href="index.html#index">&larr; Back</a>
+      <button type="button" id="info-btn">Info</button>
+    </div>
   </header>
-  <main>
-    <a class="back" href="index.html#index">&larr; Back to All the work</a>
-    <h1>CREATIVE EXPERIMENTS</h1>
-    <p class="blurb">Side quests, weird prototypes, and ideas tested fast.</p>
-    <div class="accent-bar"></div>
-    <ul class="grid" id="grid"></ul>
+
+  <main class="stage" id="stage" aria-label="Interactive creative experiments board">
+    <div class="stage-title">
+      <h1>Creative<br>Experiments</h1>
+      <p>Drag, fling, and stack any card. Switch layouts below.</p>
+    </div>
+    <div class="cards-layer" id="cards-layer"></div>
   </main>
+
+  <div class="dock" role="toolbar" aria-label="Experiment board controls">
+    <div class="mode-group">
+      <button type="button" class="dock-btn active" data-mode="scatter">Scatter</button>
+      <button type="button" class="dock-btn" data-mode="orbit">Orbit</button>
+      <button type="button" class="dock-btn" data-mode="stack">Stack</button>
+      <button type="button" class="dock-btn" data-mode="grid">Grid</button>
+    </div>
+    <label class="dock-slider">Spread <input type="range" id="spread" min="0.6" max="1.3" step="0.05" value="1"></label>
+    <button type="button" class="dock-btn accent" id="shuffle-btn">Shuffle</button>
+  </div>
+
+  <aside class="drawer" id="drawer" aria-label="Experiment index">
+    <div class="drawer-head">
+      <h2>All experiments</h2>
+      <button type="button" class="dock-btn" id="drawer-close">Close</button>
+    </div>
+    <ul id="drawer-list"></ul>
+  </aside>
+
+  <div class="modal" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="pv-title">
+    <div class="modal-card">
+      <img id="pv-img" src="" alt="">
+      <h2 id="pv-title"></h2>
+      <p id="pv-desc"></p>
+      <button type="button" class="dock-btn active" id="pv-close">Close</button>
+    </div>
+  </div>
+
+  <div class="modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="modal-card">
+      <h2 id="info-title">Creative Experiments Table</h2>
+      <p>A tactile workbench for side quests and quick visual prototypes. Grab any card to toss it across the desk, switch between Scatter, Orbit, Stack, and Grid layouts with GSAP choreography, or open the Index drawer to browse by name with the keyboard.</p>
+      <button type="button" class="dock-btn active" id="info-close">Close</button>
+    </div>
+  </div>
+
   <script src="data.js"></script>
+  <script src="vendor/gsap.min.js"></script>
   <script>
     (() => {
-      const byId = new Map((typeof S !== "undefined" ? S : []).map(([id, , items]) => [id, items || []]));
-      const items = ["creative","code"].flatMap(id => byId.get(id) || []).filter(i => i && i[5]);
-      const grid = document.getElementById("grid");
-      grid.innerHTML = items.length ? items.map(i => {
-        const [, title, desc, , , thumb, via] = i;
-        return `<li class="card"><a href="index.html#index"><img src="thumbs/${thumb}.jpg" alt="${String(title || "").replace(/"/g, "&quot;")}" loading="lazy"><div class="card-body"><h3>${title || ""}</h3><p>${desc || via || ""}</p></div></a></li>`;
-      }).join("") : `<li><p class="blurb">More work coming soon.</p></li>`;
+      const VALID_THUMBS = new Set([
+        'creative-C6RGxBroJ7Q','creative-C5gN_f3Ic1X','creative-C5TFXY8oQWS','creative-C4vhYPzI90R',
+        'creative-C4lN4PvItCU','creative-CteFPLbJkn1','creative-C5qoX3ro17z','creative-C8E35KgIdot',
+        'creative-C8PbwdkIpWc','creative-C9YCibco3Xz','creative-C9z1b4DoIrj','creative-C_qlkgEIG26',
+        'kayzee-moon','grief','yearbook-2024','yearbook-2025'
+      ]);
+      const byId = new Map((typeof S !== 'undefined' ? S : []).map(([id, , items]) => [id, items || []]));
+      const items = ['creative', 'video']
+        .flatMap(id => byId.get(id) || [])
+        .filter(i => i && i[5] && VALID_THUMBS.has(i[5]))
+        .slice(0, 12)
+        .map(i => ({ title: i[1], desc: i[2], thumb: `thumbs/${i[5]}.jpg` }));
+
+      const layer = document.getElementById('cards-layer');
+      const stage = document.getElementById('stage');
+      const drawer = document.getElementById('drawer');
+      const drawerList = document.getElementById('drawer-list');
+      const spreadIn = document.getElementById('spread');
+      const pvModal = document.getElementById('preview-modal');
+      const pvClose = document.getElementById('pv-close');
+      const infoModal = document.getElementById('info-modal');
+      const infoClose = document.getElementById('info-close');
+
+      let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (window.gsap) {
+        gsap.matchMedia().add('(prefers-reduced-motion: reduce)', () => { reduced = true; return () => { reduced = false; }; });
+      }
+
+      let topZ = 10;
+      let mode = 'scatter';
+      let order = items.map((_, i) => i);
+      let cards = [];
+      let orbitTween = null;
+
+      const openPreview = item => {
+        document.getElementById('pv-img').src = item.thumb;
+        document.getElementById('pv-img').alt = item.title;
+        document.getElementById('pv-title').textContent = item.title;
+        document.getElementById('pv-desc').textContent = item.desc;
+        pvModal.classList.add('open');
+        pvClose.focus();
+      };
+
+      items.forEach((it, idx) => {
+        const el = document.createElement('div');
+        el.className = 'exp-card';
+        el.innerHTML = `<img src="${it.thumb}" alt="${it.title.replace(/"/g, '&quot;')}"><div class="cap"><strong>${it.title}</strong><button type="button" class="open-mini" aria-label="Open ${it.title.replace(/"/g, '&quot;')}">Open</button></div>`;
+        el.querySelector('.open-mini').addEventListener('click', e => { e.stopPropagation(); openPreview(it); });
+        el.addEventListener('dblclick', () => openPreview(it));
+
+        // Draggable pointer physics
+        let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, lx = 0, ly = 0, vx = 0, vy = 0;
+        el.addEventListener('pointerdown', e => {
+          if (e.target.closest('.open-mini')) return;
+          dragging = true;
+          el.style.zIndex = String(++topZ);
+          el.setPointerCapture(e.pointerId);
+          const curX = window.gsap ? Number(gsap.getProperty(el, 'x')) || 0 : 0;
+          const curY = window.gsap ? Number(gsap.getProperty(el, 'y')) || 0 : 0;
+          sx = e.clientX; sy = e.clientY; ox = curX; oy = curY; lx = e.clientX; ly = e.clientY; vx = 0; vy = 0;
+          if (window.gsap) gsap.killTweensOf(el);
+        });
+        el.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          vx = e.clientX - lx; vy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+          if (window.gsap) gsap.set(el, { x: ox + (e.clientX - sx), y: oy + (e.clientY - sy) });
+        });
+        el.addEventListener('pointerup', () => {
+          if (!dragging) return;
+          dragging = false;
+          if (window.gsap && !reduced) {
+            const tx = (Number(gsap.getProperty(el, 'x')) || 0) + vx * 5;
+            const ty = (Number(gsap.getProperty(el, 'y')) || 0) + vy * 5;
+            gsap.to(el, {
+              x: Math.max(-window.innerWidth * 0.42, Math.min(window.innerWidth * 0.42, tx)),
+              y: Math.max(-window.innerHeight * 0.36, Math.min(window.innerHeight * 0.34, ty)),
+              rotation: `+=${Math.max(-18, Math.min(18, vx * 0.9))}`,
+              duration: 0.65,
+              ease: 'power3.out'
+            });
+          }
+        });
+
+        layer.appendChild(el);
+        cards.push(el);
+      });
+
+      drawerList.innerHTML = items.map((it, i) => `
+        <li><button type="button" data-idx="${i}">
+          <img src="${it.thumb}" alt="" loading="lazy">
+          <div><strong>${it.title}</strong><span>${it.desc}</span></div>
+        </button></li>`).join('');
+      drawerList.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => { drawer.classList.remove('open'); openPreview(items[Number(b.dataset.idx)]); });
+      });
+
+      const layout = (nextMode = mode, instant = false) => {
+        mode = nextMode;
+        document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+        if (orbitTween) { orbitTween.kill(); orbitTween = null; }
+
+        const W = stage.clientWidth || window.innerWidth;
+        const H = stage.clientHeight || window.innerHeight;
+        const spread = Number(spreadIn.value);
+        const dur = instant || reduced ? 0 : 0.72;
+        const ease = mode === 'grid' ? 'power3.inOut' : 'back.out(1.25)';
+
+        order.forEach((cardIdx, pos) => {
+          const el = cards[cardIdx];
+          let x = 0, y = 0, rot = 0, scale = 1;
+          const n = order.length;
+
+          if (mode === 'scatter') {
+            const cols = W < 700 ? 3 : 4;
+            const r = Math.floor(pos / cols), c = pos % cols;
+            const spanX = Math.min(W * 0.78, 980) * spread;
+            const spanY = Math.min(H * 0.56, 460) * spread;
+            x = ((c / Math.max(1, cols - 1)) - 0.5) * spanX + Math.sin(pos * 2.1) * 28;
+            y = ((r / Math.max(1, Math.ceil(n / cols) - 1)) - 0.5) * spanY + Math.cos(pos * 1.7) * 22 - 20;
+            rot = Math.sin(pos * 3.4) * 14;
+            scale = 0.94 + (pos % 3) * 0.05;
+          } else if (mode === 'orbit') {
+            const ang = (pos / n) * Math.PI * 2;
+            const rx = Math.min(W * 0.36, 420) * spread;
+            const ry = Math.min(H * 0.28, 220) * spread;
+            x = Math.cos(ang) * rx;
+            y = Math.sin(ang) * ry - 20;
+            rot = (ang * 180 / Math.PI) * 0.12;
+            scale = 0.88;
+          } else if (mode === 'stack') {
+            const off = pos - n / 2;
+            x = off * 10 * spread;
+            y = Math.abs(off) * 4 - 22;
+            rot = off * 4.5;
+            scale = 0.96 + (pos / n) * 0.12;
+          } else if (mode === 'grid') {
+            const cols = W < 640 ? 3 : 4;
+            const r = Math.floor(pos / cols), c = pos % cols;
+            const rows = Math.ceil(n / cols);
+            const cellW = Math.min(W * 0.21, 210) * Math.min(1.15, spread);
+            const cellH = Math.min(H * 0.24, 195);
+            x = (c - (cols - 1) / 2) * cellW;
+            y = (r - (rows - 1) / 2) * cellH - 22;
+            rot = 0;
+            scale = 0.72;
+          }
+
+          el.style.zIndex = String(pos + 5);
+          if (window.gsap) {
+            gsap.to(el, { x, y, xPercent: -50, yPercent: -50, rotation: rot, scale, duration: dur, delay: instant || reduced ? 0 : pos * 0.025, ease, overwrite: 'auto' });
+          }
+        });
+      };
+
+      document.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => layout(btn.dataset.mode)));
+      spreadIn.addEventListener('input', () => layout(mode, true));
+      document.getElementById('shuffle-btn').addEventListener('click', () => {
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+        layout(mode);
+      });
+
+      window.addEventListener('resize', () => layout(mode, true));
+
+      document.getElementById('index-btn').addEventListener('click', () => drawer.classList.add('open'));
+      document.getElementById('drawer-close').addEventListener('click', () => drawer.classList.remove('open'));
+      pvClose.addEventListener('click', () => pvModal.classList.remove('open'));
+      pvModal.addEventListener('click', e => { if (e.target === pvModal) pvModal.classList.remove('open'); });
+      document.getElementById('info-btn').addEventListener('click', () => { infoModal.classList.add('open'); infoClose.focus(); });
+      infoClose.addEventListener('click', () => infoModal.classList.remove('open'));
+      infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.remove('open'); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { drawer.classList.remove('open'); pvModal.classList.remove('open'); infoModal.classList.remove('open'); }
+      });
+
+      // Set center baseline then scatter in
+      if (window.gsap) gsap.set(cards, { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 0.85 });
+      layout('scatter', false);
     })();
   </script>
 </body>

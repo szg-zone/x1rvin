@@ -318,12 +318,25 @@
   </div>
 
   <script src="data.js"></script>
+  <script src="vendor/gsap.min.js"></script>
   <script>
     (() => {
+      const VALID_THUMBS = new Set([
+        'adi-sony-wedding','ajay-and-gunjan','bearmount','belfast-barber-conference','betmaster',
+        'breakfast-club','canopy','canopy-ig-video','christmas-market-photos','creative-C_qlkgEIG26',
+        'creative-C4lN4PvItCU','creative-C4vhYPzI90R','creative-C5gN_f3Ic1X','creative-C5qoX3ro17z',
+        'creative-C5TFXY8oQWS','creative-C6RGxBroJ7Q','creative-C8E35KgIdot','creative-C8PbwdkIpWc',
+        'creative-C9YCibco3Xz','creative-C9z1b4DoIrj','creative-CteFPLbJkn1','cu-hike','dkit10k',
+        'fund-our-future','grief','hrzn-popup','jp-morgan-x-dkit','kayzee-moon','much-grange-open-day',
+        'oneword-muchgrange','park-street-bistro','russells-saloon-event','russell-s-saloon-halloween',
+        'sharpz-barber-moe','sharpz-brownbull','sharpz-movember','sharpz-prelaunch','slieve-gullion-cars',
+        'student-training-and-mental-health-fair','tt-7688774427848445186','tt-7688785373496970518',
+        'tt-7689213611679567126','yearbook-2024','yearbook-2025'
+      ]);
       const byId = new Map((typeof S !== 'undefined' ? S : []).map(([id, , items]) => [id, items || []]));
       const raw = ['photo', 'video', 'creative']
         .flatMap(id => byId.get(id) || [])
-        .filter(i => i && i[5]);
+        .filter(i => i && i[5] && VALID_THUMBS.has(i[5]));
 
       const grid = document.getElementById('grid');
       const scope = document.getElementById('scope');
@@ -437,8 +450,23 @@
 
       const render = list => {
         grid.innerHTML = '';
-        list.slice(0, 6).forEach(f => grid.appendChild(f.el));
+        const shown = list.slice(0, 6);
+        shown.forEach(f => grid.appendChild(f.el));
+        if (window.gsap) {
+          mm.add({ reduce: '(prefers-reduced-motion: reduce)' }, (ctx) => {
+            if (ctx.conditions.reduce) {
+              gsap.set('.frame', { autoAlpha: 1, y: 0 });
+              return;
+            }
+            gsap.fromTo('.frame',
+              { autoAlpha: 0, y: 12 },
+              { autoAlpha: 1, y: 0, duration: 0.36, stagger: 0.04, ease: 'power2.out', overwrite: 'auto' }
+            );
+          });
+        }
       };
+
+      const mm = window.gsap ? gsap.matchMedia() : { add: fn => fn({ conditions: { reduce: false } }) };
 
       const sortByColor = () => [...frames].sort((a, b) => {
         const dhA = Math.min(Math.abs(a.hsl[0] - activeH), 360 - Math.abs(a.hsl[0] - activeH));
@@ -517,9 +545,13 @@
       hexInput.addEventListener('keydown', e => { if (e.key === 'Enter') applyHex(); });
 
       const modal = document.getElementById('info-modal');
-      document.getElementById('info-btn').addEventListener('click', () => modal.classList.add('open'));
-      document.getElementById('info-close').addEventListener('click', () => modal.classList.remove('open'));
-      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+      const infoBtn = document.getElementById('info-btn');
+      const infoClose = document.getElementById('info-close');
+      const closeModal = () => { modal.classList.remove('open'); infoBtn.focus(); };
+      infoBtn.addEventListener('click', () => { modal.classList.add('open'); infoClose.focus(); });
+      infoClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
     })();
   </script>
 </body>

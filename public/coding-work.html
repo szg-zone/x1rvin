@@ -3,108 +3,671 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CODING WORK &middot; Sharvin</title>
+  <title>Coding Work &middot; Sharvin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: #0d1117;
-      color: #c9d1d9;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      line-height: 1.5;
+    :root {
+      --bg: #0d1014;
+      --surface: #13181f;
+      --surface-2: #181f28;
+      --ink: #e6edf3;
+      --muted: #8b949e;
+      --border: #262e38;
+      --green: #3fb950;
+      --amber: #d29922;
+      --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding: 1.1rem clamp(1.2rem, 4vw, 3.5rem);
-      background: #0d1117;
-      border-bottom: 1px solid #8b949e33;
+      padding: 0.9rem clamp(1rem, 3vw, 2rem);
+      background: rgba(13, 16, 20, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
     }
-    .brand { font-weight: 800; font-size: 1rem; text-decoration: none; color: #c9d1d9; letter-spacing: -0.02em; }
-    .topbar nav { display: flex; gap: 1.4rem; font-size: 0.9rem; }
-    .topbar nav a { color: #8b949e; text-decoration: none; }
-    .topbar nav a:hover { color: #c9d1d9; }
-    .cta {
-      padding: 0.45rem 1rem;
-      border-radius: 999px;
-      background: #3fb950;
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-decoration: none;
+    .brand-mark { font-weight: 600; font-size: 0.95rem; letter-spacing: -0.02em; }
+    .brand-mark:hover { color: var(--green); }
+    .top-actions { display: flex; gap: 1.25rem; font-size: 0.85rem; color: var(--muted); }
+    .top-actions button, .top-actions a {
+      background: none; border: 0; font: inherit; color: inherit; cursor: pointer;
+      min-height: 36px; display: inline-flex; align-items: center;
     }
-    main { max-width: 1320px; margin: 0 auto; padding: clamp(2.5rem, 6vw, 5rem) clamp(1.2rem, 4vw, 3.5rem) 5rem; }
-    .back { display: inline-block; margin-bottom: 1.8rem; font-size: 0.9rem; color: #8b949e; text-decoration: none; }
-    .back:hover { color: #c9d1d9; }
-    h1 { font-size: clamp(2.6rem, 7vw, 5.8rem); line-height: 0.94; letter-spacing: -0.04em; }
-    .blurb { margin-top: 1rem; max-width: 48ch; font-size: clamp(1rem, 1.5vw, 1.2rem); color: #8b949e; }
-    .accent-bar { width: 4.5rem; height: 4px; background: #3fb950; margin: 1.6rem 0 2.2rem; }
-    .cats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.8rem; }
-    .cats a {
-      padding: 0.4rem 0.85rem;
-      border-radius: 999px;
-      border: 1px solid #8b949e55;
-      color: #c9d1d9;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .cats a[href="coding-work.html"], .cats a:hover { background: #3fb950; border-color: #3fb950; color: #fff; }
-    .grid {
-      list-style: none;
+    .top-actions button:hover, .top-actions a:hover { color: var(--ink); }
+
+    .workbench {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 1.75rem clamp(1rem, 3vw, 2rem) 4rem;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-      gap: 2rem 1.5rem;
+      grid-template-columns: minmax(320px, 1.05fr) minmax(320px, 0.95fr);
+      gap: 1.5rem;
+      align-items: start;
     }
-    .card {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      box-shadow: none;
+
+    .intro {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .intro h1 {
+      font-family: var(--mono);
+      font-size: clamp(2rem, 4.5vw, 3.35rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .intro p {
+      max-width: 44ch;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    /* Left: CLI + module tree */
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
       overflow: hidden;
-      transition: transform .2s ease;
     }
-    .card:hover { transform: translateY(-4px); }
-    .card a { display: block; color: inherit; text-decoration: none; }
-    .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: rgba(128,128,128,.12); }
-    .card-body { padding: 1rem 1.1rem 1.2rem; }
-    .card h3 { font-size: 1.05rem; letter-spacing: -0.01em; }
-    .card p { margin-top: 0.3rem; font-size: 0.85rem; color: #8b949e; }
-    @media (max-width: 640px) { .topbar nav { display: none; } }
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .term-log {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      padding: 0.85rem 1rem 0.5rem;
+      max-height: 138px;
+      overflow-y: auto;
+      color: var(--muted);
+    }
+    .term-log .ok { color: var(--green); }
+    .term-log .cmd { color: var(--ink); }
+    .term-form {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: #0a0d11;
+    }
+    .prompt-sig {
+      font-family: var(--mono);
+      color: var(--green);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+    .term-form input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      outline: none;
+      min-height: 28px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .chip {
+      min-height: 30px;
+      padding: 0 0.65rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .chip:hover, .chip.active { border-color: var(--green); color: var(--ink); }
+
+    .repo-list {
+      list-style: none;
+      max-height: 520px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #2f3844 #0d1014;
+    }
+    .repo-list::-webkit-scrollbar, .term-log::-webkit-scrollbar { width: 8px; }
+    .repo-list::-webkit-scrollbar-track, .term-log::-webkit-scrollbar-track { background: #0d1014; }
+    .repo-list::-webkit-scrollbar-thumb, .term-log::-webkit-scrollbar-thumb { background: #2f3844; border-radius: 4px; }
+    .repo-list::-webkit-scrollbar-thumb:hover, .term-log::-webkit-scrollbar-thumb:hover { background: #414d5e; }
+    .repo-row { border-bottom: 1px solid var(--border); }
+    .repo-row:last-child { border-bottom: 0; }
+    .repo-row button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.35rem 1rem;
+      align-items: center;
+      padding: 0.85rem 1rem;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      min-height: 58px;
+    }
+    .repo-row button:hover { background: rgba(255,255,255,0.03); }
+    .repo-row button[aria-current="true"] {
+      background: rgba(63, 185, 80, 0.08);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+    .repo-name { font-family: var(--mono); font-size: 0.88rem; font-weight: 500; }
+    .repo-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--green);
+      border: 1px solid rgba(63, 185, 80, 0.35);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .repo-tag.repo-gh { color: var(--amber); border-color: rgba(210, 153, 34, 0.35); }
+    .repo-desc { grid-column: 1 / -1; font-size: 0.82rem; color: var(--muted); }
+
+    /* Right: Sticky Inspector + Live Generative Sandbox */
+    .right-col {
+      position: sticky;
+      top: 4.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .tabs { display: flex; }
+    .tab-btn {
+      flex: 1;
+      min-height: 40px;
+      background: var(--surface-2);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--ink); border-bottom-color: var(--green); background: var(--surface); }
+
+    .inspector-body { padding: 1.35rem; }
+    .inspector-body h2 {
+      font-family: var(--mono);
+      font-size: 1.45rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .inspector-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      margin-top: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .inspector-desc {
+      margin-top: 1rem;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: #c9d1d9;
+    }
+    .code-card {
+      margin-top: 1.25rem;
+      background: #0a0d11;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.9rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      line-height: 1.6;
+      color: #c9d1d9;
+      overflow-x: auto;
+    }
+    .code-card .k { color: var(--green); }
+    .code-card .s { color: var(--amber); }
+    .open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 1.25rem;
+      min-height: 44px;
+      padding: 0 1.15rem;
+      background: var(--green);
+      color: #07120a;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 4px;
+    }
+    .open-link:hover { opacity: 0.9; }
+
+    /* Live canvas lab */
+    .lab-wrap { padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
+    .lab-canvas {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #080b0e;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem 1rem;
+    }
+    .lab-ctrl label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+    .lab-ctrl input[type="range"] { width: 100%; accent-color: var(--green); }
+
+    .hidden { display: none !important; }
+
+    .info-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(8, 11, 14, 0.82);
+    }
+    .info-modal.open { display: flex; }
+    .info-card {
+      max-width: 440px;
+      width: 100%;
+      padding: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .info-card h2 { font-family: var(--mono); font-size: 1.2rem; margin-bottom: 0.75rem; }
+    .info-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.55; margin-bottom: 1.25rem; }
+    .info-card button {
+      min-height: 40px; padding: 0 1rem; border-radius: 4px;
+      border: 1px solid var(--green); background: var(--green); color: #07120a;
+      font-family: var(--mono); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+
+    @media (max-width: 960px) {
+      .workbench { grid-template-columns: 1fr; }
+      .right-col { position: static; }
+      .repo-list { max-height: none; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="index.html">Sharvin</a>
-    <nav aria-label="Primary">
-      <a href="selected-work.html">Start here</a>
-      <a href="index.html#index">All work</a>
-      <a href="index.html#contact">Contact</a>
-    </nav>
-    <a class="cta" href="mailto:mittalkshitiz13@gmail.com?subject=Loved%20your%20portfolio&body=Hi%20Sharvin%2C">Email me</a>
+    <a class="brand-mark" href="index.html#index">Sharvin</a>
+    <div class="top-actions">
+      <a href="index.html#index">&larr; Back</a>
+      <button type="button" id="info-btn">Info</button>
+    </div>
   </header>
-  <main>
-    <a class="back" href="index.html#index">&larr; Back to All the work</a>
-    <h1>CODING WORK</h1>
-    <p class="blurb">Things I build with code when I'm not designing.</p>
-    <div class="accent-bar"></div>
-    <ul class="grid" id="grid"></ul>
+
+  <main class="workbench">
+    <section class="intro">
+      <h1>Coding Work</h1>
+      <p>Browser apps, creative tools, 3D experiments, and desktop utilities. Type commands in the terminal to filter, or switch the inspector to the live particle sandbox.</p>
+    </section>
+
+    <section class="pane" aria-label="Interactive project terminal">
+      <div class="pane-head">
+        <span>archive / code</span>
+        <span id="mod-count">0 entries</span>
+      </div>
+      <div class="term-log" id="term-log" role="log" aria-live="polite">
+        <div class="ok">Ready. Type <strong>help</strong>, <strong>ls</strong>, <strong>filter app</strong>, <strong>filter site</strong>, <strong>filter github</strong>, or <strong>lab</strong>.</div>
+      </div>
+      <form class="term-form" id="term-form">
+        <span class="prompt-sig">$</span>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="filter app" aria-label="Terminal command">
+      </form>
+      <div class="chips" role="group" aria-label="Quick filter commands">
+        <button type="button" class="chip active" data-cmd="all">all</button>
+        <button type="button" class="chip" data-cmd="app">filter app</button>
+        <button type="button" class="chip" data-cmd="site">filter site</button>
+        <button type="button" class="chip" data-cmd="github">filter github</button>
+        <button type="button" class="chip" data-cmd="lab">open lab</button>
+      </div>
+      <ul class="repo-list" id="repo-list"></ul>
+    </section>
+
+    <aside class="right-col" aria-label="Project inspector and live sandbox">
+      <section class="pane">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" id="tab-details">details.json</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tab-lab">particle_lab.js</button>
+        </div>
+
+        <div id="panel-details" class="inspector-body" role="tabpanel">
+          <h2 id="ins-title">Select a project</h2>
+          <div class="inspector-meta">
+            <span id="ins-via"></span>
+            <span id="ins-id"></span>
+          </div>
+          <p class="inspector-desc" id="ins-desc"></p>
+          <pre class="code-card" id="ins-code"></pre>
+          <a class="open-link" id="ins-link" href="#" target="_blank" rel="noopener">Open project &nearr;</a>
+        </div>
+
+        <div id="panel-lab" class="lab-wrap hidden" role="tabpanel">
+          <canvas id="lab-canvas" class="lab-canvas" width="600" height="375"></canvas>
+          <div class="lab-controls">
+            <div class="lab-ctrl">
+              <label for="lab-nodes">Nodes <span id="lab-nodes-v">42</span></label>
+              <input type="range" id="lab-nodes" min="16" max="80" value="42">
+            </div>
+            <div class="lab-ctrl">
+              <label for="lab-dist">Link range <span id="lab-dist-v">105</span></label>
+              <input type="range" id="lab-dist" min="40" max="160" value="105">
+            </div>
+            <div class="lab-ctrl">
+              <label for="lab-speed">Velocity <span id="lab-speed-v">1.0</span></label>
+              <input type="range" id="lab-speed" min="0.2" max="2.4" step="0.1" value="1.0">
+            </div>
+            <div class="lab-ctrl" style="display:flex;align-items:end;">
+              <button type="button" class="chip" id="lab-mode" style="width:100%;min-height:34px;">Pointer: repel</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
   </main>
+
+  <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="info-card">
+      <h2 id="info-title">Coding Work Workbench</h2>
+      <p>Every entry is read straight from the portfolio catalog. Use the terminal prompt (with Up/Down command history) to filter live apps, sites, and GitHub tools, or switch to particle_lab.js to interact with a live physics field.</p>
+      <button type="button" id="info-close">Close</button>
+    </div>
+  </div>
+
   <script src="data.js"></script>
+  <script src="vendor/gsap.min.js"></script>
   <script>
     (() => {
-      const byId = new Map((typeof S !== "undefined" ? S : []).map(([id, , items]) => [id, items || []]));
-      const items = ["code"].flatMap(id => byId.get(id) || []).filter(i => i && i[5]);
-      const grid = document.getElementById("grid");
-      grid.innerHTML = items.length ? items.map(i => {
-        const [, title, desc, , , thumb, via] = i;
-        return `<li class="card"><a href="index.html#index"><img src="thumbs/${thumb}.jpg" alt="${String(title || "").replace(/"/g, "&quot;")}" loading="lazy"><div class="card-body"><h3>${title || ""}</h3><p>${desc || via || ""}</p></div></a></li>`;
-      }).join("") : `<li><p class="blurb">More work coming soon.</p></li>`;
+      const byId = new Map((typeof S !== 'undefined' ? S : []).map(([id, , items]) => [id, items || []]));
+      const all = (byId.get('code') || []).map(i => ({
+        id: i[0],
+        title: i[1],
+        desc: i[2],
+        url: i[4] || '#',
+        via: i[6] || 'Code',
+        kind: /github/i.test(i[6] || '') ? 'github' : /app/i.test(i[6] || '') ? 'app' : 'site'
+      }));
+
+      const repoList = document.getElementById('repo-list');
+      const modCount = document.getElementById('mod-count');
+      const logEl = document.getElementById('term-log');
+      const form = document.getElementById('term-form');
+      const input = document.getElementById('term-input');
+      const tabDetails = document.getElementById('tab-details');
+      const tabLab = document.getElementById('tab-lab');
+      const panelDetails = document.getElementById('panel-details');
+      const panelLab = document.getElementById('panel-lab');
+
+      let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (window.gsap) {
+        gsap.matchMedia().add('(prefers-reduced-motion: reduce)', () => { reduced = true; return () => { reduced = false; }; });
+      }
+
+      let filtered = [...all];
+      let activeId = all[0]?.id;
+      const history = [];
+      let histPos = 0;
+
+      const appendLog = (text, cls = '') => {
+        const div = document.createElement('div');
+        if (cls) div.className = cls;
+        div.textContent = text;
+        logEl.appendChild(div);
+        logEl.scrollTop = logEl.scrollHeight;
+      };
+
+      const switchTab = mode => {
+        const isLab = mode === 'lab';
+        tabDetails.classList.toggle('active', !isLab);
+        tabDetails.setAttribute('aria-selected', String(!isLab));
+        tabLab.classList.toggle('active', isLab);
+        tabLab.setAttribute('aria-selected', String(isLab));
+        panelDetails.classList.toggle('hidden', isLab);
+        panelLab.classList.toggle('hidden', !isLab);
+        if (isLab) resizeLab();
+      };
+      tabDetails.addEventListener('click', () => switchTab('details'));
+      tabLab.addEventListener('click', () => switchTab('lab'));
+
+      const renderDetails = item => {
+        if (!item) return;
+        activeId = item.id;
+        repoList.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.id === item.id ? 'true' : 'false'));
+        document.getElementById('ins-title').textContent = item.title;
+        document.getElementById('ins-via').textContent = item.via;
+        document.getElementById('ins-id').textContent = `id: ${item.id}`;
+        document.getElementById('ins-desc').textContent = item.desc;
+        document.getElementById('ins-code').innerHTML =
+`{\n  <span class="k">"id"</span>: <span class="s">"${item.id}"</span>,\n  <span class="k">"type"</span>: <span class="s">"${item.kind}"</span>,\n  <span class="k">"status"</span>: <span class="s">"${item.via}"</span>,\n  <span class="k">"url"</span>: <span class="s">"${item.url}"</span>\n}`;
+        const link = document.getElementById('ins-link');
+        link.href = item.url;
+        if (window.gsap && !reduced) {
+          gsap.fromTo(panelDetails, { autoAlpha: 0.45, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.24, ease: 'power2.out', overwrite: 'auto' });
+        }
+      };
+
+      const renderList = list => {
+        filtered = list;
+        modCount.textContent = `${list.length} ${list.length === 1 ? 'entry' : 'entries'}`;
+        repoList.innerHTML = list.map(it => `
+          <li class="repo-row">
+            <button type="button" data-id="${it.id}" aria-current="${it.id === activeId ? 'true' : 'false'}">
+              <span class="repo-name">${it.title}</span>
+              <span class="repo-tag${it.kind === 'github' ? ' repo-gh' : ''}">${it.via}</span>
+              <span class="repo-desc">${it.desc}</span>
+            </button>
+          </li>`).join('');
+        repoList.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const found = all.find(x => x.id === btn.dataset.id);
+            switchTab('details');
+            renderDetails(found);
+          });
+        });
+        if (window.gsap && !reduced) {
+          gsap.fromTo('.repo-row', { autoAlpha: 0, x: -6 }, { autoAlpha: 1, x: 0, duration: 0.2, stagger: 0.015, ease: 'power2.out', overwrite: 'auto' });
+        }
+      };
+
+      const applyFilter = key => {
+        document.querySelectorAll('.chips .chip').forEach(c => c.classList.toggle('active', c.dataset.cmd === key));
+        if (key === 'all') return renderList(all);
+        if (key === 'lab') { switchTab('lab'); return appendLog('Opened particle_lab.js', 'ok'); }
+        const hits = all.filter(x => x.kind === key || x.title.toLowerCase().includes(key) || x.desc.toLowerCase().includes(key));
+        renderList(hits);
+        if (hits[0]) renderDetails(hits[0]);
+      };
+
+      const runCmd = raw => {
+        const cmd = raw.trim();
+        if (!cmd) return;
+        history.push(cmd);
+        histPos = history.length;
+        appendLog(`$ ${cmd}`, 'cmd');
+        const lower = cmd.toLowerCase();
+        if (lower === 'clear') { logEl.innerHTML = ''; return; }
+        if (lower === 'help') {
+          appendLog('Commands: ls | all | filter app|site|github|<word> | open <name> | lab | clear');
+          return;
+        }
+        if (lower === 'ls' || lower === 'all') { applyFilter('all'); appendLog(`Listed ${all.length} projects.`); return; }
+        if (lower === 'lab' || lower === 'open lab') { switchTab('lab'); appendLog('Switched to particle_lab.js', 'ok'); return; }
+        if (lower.startsWith('filter ')) {
+          const q = lower.slice(7).trim();
+          applyFilter(q);
+          appendLog(`Matched ${filtered.length} result(s) for "${q}".`, 'ok');
+          return;
+        }
+        if (lower.startsWith('open ') || lower.startsWith('cat ')) {
+          const q = lower.replace(/^(open|cat)\s+/, '').trim();
+          const hit = all.find(x => x.id.includes(q) || x.title.toLowerCase().includes(q));
+          if (hit) { switchTab('details'); renderDetails(hit); appendLog(`Inspecting ${hit.title}`, 'ok'); }
+          else appendLog(`No entry matching "${q}".`);
+          return;
+        }
+        const hit = all.filter(x => x.title.toLowerCase().includes(lower) || x.desc.toLowerCase().includes(lower));
+        if (hit.length) {
+          renderList(hit);
+          renderDetails(hit[0]);
+          appendLog(`Filtered ${hit.length} match(es).`, 'ok');
+        } else {
+          appendLog(`Unknown command "${cmd}". Try "help".`);
+        }
+      };
+
+      form.addEventListener('submit', e => { e.preventDefault(); runCmd(input.value); input.value = ''; });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'ArrowUp' && history.length) { histPos = Math.max(0, histPos - 1); input.value = history[histPos]; }
+        if (e.key === 'ArrowDown' && history.length) { histPos = Math.min(history.length, histPos + 1); input.value = history[histPos] || ''; }
+      });
+      document.querySelectorAll('.chips .chip').forEach(btn => {
+        btn.addEventListener('click', () => applyFilter(btn.dataset.cmd));
+      });
+
+      // Live Particle Sandbox
+      const canvas = document.getElementById('lab-canvas');
+      const ctx = canvas.getContext('2d');
+      const nodesIn = document.getElementById('lab-nodes');
+      const distIn = document.getElementById('lab-dist');
+      const speedIn = document.getElementById('lab-speed');
+      const modeBtn = document.getElementById('lab-mode');
+      let ptr = { x: -999, y: -999, attract: false };
+      let pts = [];
+
+      const seed = n => {
+        pts = Array.from({ length: n }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.4
+        }));
+      };
+      const resizeLab = () => {
+        const r = canvas.getBoundingClientRect();
+        if (!r.width) return;
+        canvas.width = Math.round(r.width * Math.min(2, devicePixelRatio || 1));
+        canvas.height = Math.round(r.height * Math.min(2, devicePixelRatio || 1));
+        seed(Number(nodesIn.value));
+      };
+      seed(Number(nodesIn.value));
+
+      nodesIn.addEventListener('input', () => { document.getElementById('lab-nodes-v').textContent = nodesIn.value; seed(Number(nodesIn.value)); });
+      distIn.addEventListener('input', () => { document.getElementById('lab-dist-v').textContent = distIn.value; });
+      speedIn.addEventListener('input', () => { document.getElementById('lab-speed-v').textContent = speedIn.value; });
+      modeBtn.addEventListener('click', () => { ptr.attract = !ptr.attract; modeBtn.textContent = `Pointer: ${ptr.attract ? 'attract' : 'repel'}`; });
+      canvas.addEventListener('pointermove', e => {
+        const r = canvas.getBoundingClientRect();
+        ptr.x = (e.clientX - r.left) * (canvas.width / r.width);
+        ptr.y = (e.clientY - r.top) * (canvas.height / r.height);
+      });
+      canvas.addEventListener('pointerleave', () => { ptr.x = -999; ptr.y = -999; });
+
+      const tick = () => {
+        if (!panelLab.classList.contains('hidden')) {
+          const W = canvas.width, H = canvas.height;
+          const spd = Number(speedIn.value);
+          const range = Number(distIn.value) * (W / 560);
+          ctx.fillStyle = '#080b0e';
+          ctx.fillRect(0, 0, W, H);
+          for (const p of pts) {
+            const dx = p.x - ptr.x, dy = p.y - ptr.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 130 && d > 1) {
+              const force = (ptr.attract ? -0.18 : 0.25) * (1 - d / 130);
+              p.vx += (dx / d) * force;
+              p.vy += (dy / d) * force;
+            }
+            p.vx *= 0.985; p.vy *= 0.985;
+            p.x += p.vx * spd; p.y += p.vy * spd;
+            if (p.x < 0 || p.x > W) p.vx *= -1;
+            if (p.y < 0 || p.y > H) p.vy *= -1;
+            p.x = Math.max(0, Math.min(W, p.x));
+            p.y = Math.max(0, Math.min(H, p.y));
+          }
+          for (let i = 0; i < pts.length; i++) {
+            for (let j = i + 1; j < pts.length; j++) {
+              const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+              const d = Math.hypot(dx, dy);
+              if (d < range) {
+                ctx.strokeStyle = `rgba(63,185,80,${(1 - d / range) * 0.55})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+              }
+            }
+          }
+          ctx.fillStyle = '#e6edf3';
+          for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill(); }
+        }
+        if (!reduced) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+
+      // Modal
+      const modal = document.getElementById('info-modal');
+      const infoBtn = document.getElementById('info-btn');
+      const infoClose = document.getElementById('info-close');
+      const closeModal = () => { modal.classList.remove('open'); infoBtn.focus(); };
+      infoBtn.addEventListener('click', () => { modal.classList.add('open'); infoClose.focus(); });
+      infoClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+      renderList(all);
+      renderDetails(all[0]);
     })();
   </script>
 </body>

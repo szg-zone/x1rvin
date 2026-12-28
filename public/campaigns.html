@@ -3,108 +3,501 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CAMPAIGNS &middot; Sharvin</title>
+  <title>Campaigns &middot; Sharvin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: #f8f9fa;
-      color: #0f172a;
-      font-family: "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.5;
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --ink: #111318;
+      --muted: #525866;
+      --rule: rgba(17, 19, 24, 0.12);
+      --accent: #d9480f;
+      --display: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+      --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
     }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding: 1.1rem clamp(1.2rem, 4vw, 3.5rem);
-      background: #f8f9fa;
-      border-bottom: 1px solid #47556933;
+      padding: 1rem clamp(1.25rem, 3.5vw, 3rem);
+      background: rgba(247, 247, 245, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule);
     }
-    .brand { font-weight: 800; font-size: 1rem; text-decoration: none; color: #0f172a; letter-spacing: -0.02em; }
-    .topbar nav { display: flex; gap: 1.4rem; font-size: 0.9rem; }
-    .topbar nav a { color: #475569; text-decoration: none; }
-    .topbar nav a:hover { color: #0f172a; }
-    .cta {
-      padding: 0.45rem 1rem;
-      border-radius: 999px;
-      background: #ff5a1f;
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-decoration: none;
+    .brand-mark { font-family: var(--display); font-weight: 800; font-size: 0.98rem; letter-spacing: -0.02em; }
+    .brand-mark:hover { color: var(--accent); }
+    .top-actions { display: flex; gap: 1.25rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); }
+    .top-actions button, .top-actions a {
+      background: none; border: 0; font: inherit; color: inherit; cursor: pointer;
+      min-height: 36px; display: inline-flex; align-items: center;
     }
-    main { max-width: 1320px; margin: 0 auto; padding: clamp(2.5rem, 6vw, 5rem) clamp(1.2rem, 4vw, 3.5rem) 5rem; }
-    .back { display: inline-block; margin-bottom: 1.8rem; font-size: 0.9rem; color: #475569; text-decoration: none; }
-    .back:hover { color: #0f172a; }
-    h1 { font-size: clamp(2.6rem, 7vw, 5.8rem); line-height: 0.94; letter-spacing: -0.04em; }
-    .blurb { margin-top: 1rem; max-width: 48ch; font-size: clamp(1rem, 1.5vw, 1.2rem); color: #475569; }
-    .accent-bar { width: 4.5rem; height: 4px; background: #ff5a1f; margin: 1.6rem 0 2.2rem; }
-    .cats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.8rem; }
-    .cats a {
-      padding: 0.4rem 0.85rem;
-      border-radius: 999px;
-      border: 1px solid #47556955;
-      color: #0f172a;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-decoration: none;
+    .top-actions button:hover, .top-actions a:hover { color: var(--ink); }
+
+    .board {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 3.5vw, 3rem) 5rem;
     }
-    .cats a[href="campaigns.html"], .cats a:hover { background: #ff5a1f; border-color: #ff5a1f; color: #fff; }
-    .grid {
-      list-style: none;
+    .hero-row {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-      gap: 2rem 1.5rem;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 2rem;
+      align-items: end;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--rule);
     }
-    .card {
-      background: #ffffff;
-      border: 1px solid rgba(15,23,42,.12);
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(15,23,42,.08);
+    .hero-row h1 {
+      font-family: var(--display);
+      font-size: clamp(2.8rem, 6.5vw, 5.2rem);
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+    .hero-row p { font-size: 1rem; color: var(--muted); max-width: 40ch; justify-self: end; }
+
+    /* Live multi-channel rollout previewer */
+    .war-room {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) 1fr;
+      gap: clamp(1.5rem, 3vw, 2.75rem);
+      margin-top: 2.25rem;
+      align-items: start;
+    }
+    .brief-panel {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .brief-panel h2 {
+      font-family: var(--display);
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+    }
+    .brief-panel p { font-size: 0.92rem; line-height: 1.55; color: var(--muted); }
+    .brief-source {
+      font-size: 0.8rem;
+      color: var(--ink);
+      font-weight: 600;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .format-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .fmt-btn {
+      min-height: 44px;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: background .16s ease, color .16s ease, border-color .16s ease;
+    }
+    .fmt-btn:hover { border-color: var(--ink); }
+    .fmt-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .safe-toggle {
+      min-height: 44px;
+      width: 100%;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 0.9rem;
+    }
+    .safe-toggle.active { border-color: var(--accent); color: var(--accent); }
+
+    /* Placement stage */
+    .stage-box {
+      background: #e9e9e5;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      min-height: 480px;
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
-      transition: transform .2s ease;
     }
-    .card:hover { transform: translateY(-4px); }
-    .card a { display: block; color: inherit; text-decoration: none; }
-    .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: rgba(128,128,128,.12); }
-    .card-body { padding: 1rem 1.1rem 1.2rem; }
-    .card h3 { font-size: 1.05rem; letter-spacing: -0.01em; }
-    .card p { margin-top: 0.3rem; font-size: 0.85rem; color: #475569; }
-    @media (max-width: 640px) { .topbar nav { display: none; } }
+    .mock-frame {
+      position: relative;
+      background: #111318;
+      overflow: hidden;
+      box-shadow: 0 22px 50px rgba(17, 19, 24, 0.22);
+      border-radius: 12px;
+      transition: width .35s cubic-bezier(.16,1,.3,1), aspect-ratio .35s cubic-bezier(.16,1,.3,1);
+      width: min(100%, 300px);
+      aspect-ratio: 9 / 16;
+    }
+    .stage-box[data-fmt="post"] .mock-frame {
+      width: min(100%, 380px);
+      aspect-ratio: 4 / 5;
+      border-radius: 8px;
+    }
+    .stage-box[data-fmt="wide"] .mock-frame {
+      width: min(100%, 680px);
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+    }
+    .mock-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .safe-zone {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s ease;
+    }
+    .stage-box.show-safe .safe-zone { opacity: 1; }
+    .safe-zone::before {
+      content: "";
+      position: absolute;
+      left: 8%; right: 8%; top: 14%; bottom: 20%;
+      border: 2px dashed rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 0 999px rgba(217, 72, 15, 0.26);
+    }
+    .safe-tag {
+      position: absolute;
+      top: 16%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111318;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .mock-caption {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 2rem 1rem 0.9rem;
+      background: linear-gradient(to top, rgba(17,19,24,0.88), transparent);
+      color: #fff;
+    }
+    .mock-caption strong { display: block; font-family: var(--display); font-size: 0.95rem; }
+    .mock-caption span { font-size: 0.78rem; color: rgba(255,255,255,0.82); }
+
+    /* Contact sheet mode */
+    .contact-grid {
+      display: none;
+      width: 100%;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .stage-box[data-fmt="sheet"] .mock-frame { display: none; }
+    .stage-box[data-fmt="sheet"] .contact-grid { display: grid; }
+    .contact-grid button {
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+      padding: 0;
+      cursor: pointer;
+    }
+    .contact-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+
+    /* Campaign rollout matrix */
+    .matrix-section { margin-top: 3.5rem; }
+    .matrix-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--ink);
+    }
+    .matrix-head h2 { font-family: var(--display); font-size: 1.35rem; font-weight: 700; }
+    .matrix-head span { font-size: 0.84rem; color: var(--muted); }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .matrix-table th, .matrix-table td {
+      text-align: left;
+      padding: 0.9rem 0.65rem;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.9rem;
+    }
+    .matrix-table th {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .matrix-table tbody tr { cursor: pointer; transition: background .15s ease; }
+    .matrix-table tbody tr:hover { background: rgba(17, 19, 24, 0.04); }
+    .matrix-table tbody tr.active { background: rgba(217, 72, 15, 0.09); }
+    .row-thumb { width: 64px; height: 42px; object-fit: cover; border-radius: 4px; display: block; }
+
+    /* Info modal */
+    .info-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(17, 19, 24, 0.6);
+      backdrop-filter: blur(6px);
+    }
+    .info-modal.open { display: flex; }
+    .info-card {
+      max-width: 440px;
+      width: 100%;
+      padding: 2rem;
+      background: var(--surface);
+      border-radius: 10px;
+      border: 1px solid var(--rule);
+    }
+    .info-card h2 { font-family: var(--display); font-size: 1.35rem; margin-bottom: 0.75rem; }
+    .info-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.55; margin-bottom: 1.25rem; }
+
+    @media (max-width: 960px) {
+      .hero-row { grid-template-columns: 1fr; gap: 0.75rem; }
+      .hero-row p { justify-self: start; }
+      .war-room { grid-template-columns: 1fr; }
+      .stage-box { min-height: 360px; padding: 1.25rem; }
+    }
+    @media (max-width: 640px) {
+      .matrix-table th:nth-child(3), .matrix-table td:nth-child(3),
+      .matrix-table th:nth-child(4), .matrix-table td:nth-child(4) { display: none; }
+      .contact-grid { grid-template-columns: repeat(2, 1fr); }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="index.html">Sharvin</a>
-    <nav aria-label="Primary">
-      <a href="selected-work.html">Start here</a>
-      <a href="index.html#index">All work</a>
-      <a href="index.html#contact">Contact</a>
-    </nav>
-    <a class="cta" href="mailto:mittalkshitiz13@gmail.com?subject=Loved%20your%20portfolio&body=Hi%20Sharvin%2C">Email me</a>
+    <a class="brand-mark" href="index.html#index">Sharvin</a>
+    <div class="top-actions">
+      <a href="index.html#index">&larr; Back</a>
+      <button type="button" id="info-btn">Info</button>
+    </div>
   </header>
-  <main>
-    <a class="back" href="index.html#index">&larr; Back to All the work</a>
-    <h1>CAMPAIGNS</h1>
-    <p class="blurb">Concepts turned into full rollouts across print and screen.</p>
-    <div class="accent-bar"></div>
-    <ul class="grid" id="grid"></ul>
+
+  <main class="board">
+    <section class="hero-row">
+      <h1>Campaigns</h1>
+      <p>Concepts turned into rollouts across social, print, and screen. Preview how each campaign asset crops across 9:16 Reels, 4:5 posts, and 16:9 banners.</p>
+    </section>
+
+    <section class="war-room" aria-label="Campaign format previewer">
+      <aside class="brief-panel">
+        <div>
+          <h2 id="camp-title">Loading campaign...</h2>
+          <p id="camp-desc" style="margin-top:0.5rem;"></p>
+        </div>
+        <div class="brief-source" id="camp-meta"></div>
+
+        <div>
+          <div style="font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:0.55rem;">Placement format</div>
+          <div class="format-group" role="group" aria-label="Select placement format">
+            <button type="button" class="fmt-btn active" data-fmt="reel">9:16 Reel</button>
+            <button type="button" class="fmt-btn" data-fmt="post">4:5 Post</button>
+            <button type="button" class="fmt-btn" data-fmt="wide">16:9 Wide</button>
+            <button type="button" class="fmt-btn" data-fmt="sheet">Contact sheet</button>
+          </div>
+        </div>
+
+        <button type="button" class="safe-toggle" id="safe-toggle" aria-pressed="false">
+          <span>Social safe-zone guide</span>
+          <span id="safe-state">Off</span>
+        </button>
+      </aside>
+
+      <div class="stage-box" id="stage-box" data-fmt="reel">
+        <div class="mock-frame" id="mock-frame">
+          <img id="mock-img" src="thumbs/sharpz-prelaunch.jpg" alt="">
+          <div class="mock-caption">
+            <strong id="cap-title"></strong>
+            <span id="cap-sub"></span>
+          </div>
+          <div class="safe-zone" aria-hidden="true">
+            <span class="safe-tag">Keep text inside frame</span>
+          </div>
+        </div>
+        <div class="contact-grid" id="contact-grid"></div>
+      </div>
+    </section>
+
+    <section class="matrix-section" aria-label="Campaign index">
+      <div class="matrix-head">
+        <h2>Rollout index</h2>
+        <span id="camp-count">0 campaigns</span>
+      </div>
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th>Preview</th>
+            <th>Campaign</th>
+            <th>Format</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+    </section>
   </main>
+
+  <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="info-card">
+      <h2 id="info-title">Campaign Rollout Board</h2>
+      <p>Select any row in the Rollout index to load it into the multi-channel previewer. Test 9:16 vertical, 4:5 feed, and 16:9 hero crops, or flip on the social safe-zone overlay to verify where platform UI sits.</p>
+      <button type="button" class="fmt-btn active" id="info-close" style="padding:0 1.2rem;">Close</button>
+    </div>
+  </div>
+
   <script src="data.js"></script>
+  <script src="vendor/gsap.min.js"></script>
   <script>
     (() => {
-      const byId = new Map((typeof S !== "undefined" ? S : []).map(([id, , items]) => [id, items || []]));
-      const items = ["sharpz","posts"].flatMap(id => byId.get(id) || []).filter(i => i && i[5]);
-      const grid = document.getElementById("grid");
-      grid.innerHTML = items.length ? items.map(i => {
-        const [, title, desc, , , thumb, via] = i;
-        return `<li class="card"><a href="index.html#index"><img src="thumbs/${thumb}.jpg" alt="${String(title || "").replace(/"/g, "&quot;")}" loading="lazy"><div class="card-body"><h3>${title || ""}</h3><p>${desc || via || ""}</p></div></a></li>`;
-      }).join("") : `<li><p class="blurb">More work coming soon.</p></li>`;
+      const VALID_THUMBS = new Set([
+        'sharpz-prelaunch','sharpz-brownbull','sharpz-barber-moe','sharpz-movember',
+        'fund-our-future','canopy-ig-video','canopy','russell-s-saloon-halloween',
+        'russells-saloon-event','christmas-market-photos','bearmount','hrzn-popup',
+        'tt-7688785373496970518','tt-7689213611679567126','dkit10k'
+      ]);
+      const byId = new Map((typeof S !== 'undefined' ? S : []).map(([id, , items]) => [id, items || []]));
+      const items = ['sharpz', 'video', 'brand', 'photo']
+        .flatMap(id => byId.get(id) || [])
+        .filter(i => i && i[5] && VALID_THUMBS.has(i[5]))
+        .map(i => ({
+          title: i[1],
+          desc: i[2],
+          marker: i[3] || 'Campaign',
+          via: i[6] || '',
+          thumb: `thumbs/${i[5]}.jpg`
+        }));
+
+      const stageBox = document.getElementById('stage-box');
+      const mockFrame = document.getElementById('mock-frame');
+      const mockImg = document.getElementById('mock-img');
+      const contactGrid = document.getElementById('contact-grid');
+      const matrixBody = document.getElementById('matrix-body');
+
+      let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (window.gsap) {
+        gsap.matchMedia().add('(prefers-reduced-motion: reduce)', () => { reduced = true; return () => { reduced = false; }; });
+      }
+
+      let activeIdx = 0;
+      const selectCampaign = (idx, scroll = false) => {
+        activeIdx = idx;
+        const it = items[idx];
+        if (!it) return;
+        document.getElementById('camp-title').textContent = it.title;
+        document.getElementById('camp-desc').textContent = it.desc;
+        document.getElementById('camp-meta').textContent = `${it.marker} · ${it.via}`;
+        document.getElementById('cap-title').textContent = it.title;
+        document.getElementById('cap-sub').textContent = it.via;
+        mockImg.src = it.thumb;
+        mockImg.alt = it.title;
+        matrixBody.querySelectorAll('tr').forEach((tr, k) => tr.classList.toggle('active', k === idx));
+        if (window.gsap && !reduced) {
+          gsap.fromTo(mockFrame, { scale: 0.96, autoAlpha: 0.75 }, { scale: 1, autoAlpha: 1, duration: 0.34, ease: 'power3.out', overwrite: 'auto' });
+        }
+        if (scroll && window.innerWidth < 960) stageBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      };
+
+      document.getElementById('camp-count').textContent = `${items.length} campaigns`;
+      matrixBody.innerHTML = items.map((it, idx) => `
+        <tr data-idx="${idx}" tabindex="0" class="${idx === 0 ? 'active' : ''}">
+          <td><img class="row-thumb" src="${it.thumb}" alt="" loading="lazy"></td>
+          <td><strong>${it.title}</strong></td>
+          <td>${it.marker}</td>
+          <td style="color:var(--muted);">${it.via}</td>
+        </tr>`).join('');
+      matrixBody.querySelectorAll('tr').forEach(tr => {
+        const open = () => selectCampaign(Number(tr.dataset.idx), true);
+        tr.addEventListener('click', open);
+        tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      });
+
+      contactGrid.innerHTML = items.slice(0, 9).map((it, idx) => `
+        <button type="button" data-idx="${idx}" aria-label="Preview ${it.title.replace(/"/g, '&quot;')}">
+          <img src="${it.thumb}" alt="${it.title.replace(/"/g, '&quot;')}" loading="lazy">
+        </button>`).join('');
+      contactGrid.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectCampaign(Number(btn.dataset.idx));
+          document.querySelector('[data-fmt="reel"]').click();
+        });
+      });
+
+      document.querySelectorAll('[data-fmt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-fmt]').forEach(b => b.classList.toggle('active', b === btn));
+          stageBox.dataset.fmt = btn.dataset.fmt;
+          if (window.gsap && !reduced && btn.dataset.fmt !== 'sheet') {
+            gsap.fromTo(mockFrame, { scale: 0.94 }, { scale: 1, duration: 0.32, ease: 'power3.out', overwrite: 'auto' });
+          }
+        });
+      });
+
+      const safeToggle = document.getElementById('safe-toggle');
+      const safeState = document.getElementById('safe-state');
+      safeToggle.addEventListener('click', () => {
+        const on = stageBox.classList.toggle('show-safe');
+        safeToggle.classList.toggle('active', on);
+        safeToggle.setAttribute('aria-pressed', String(on));
+        safeState.textContent = on ? 'On' : 'Off';
+      });
+
+      const modal = document.getElementById('info-modal');
+      const infoBtn = document.getElementById('info-btn');
+      const infoClose = document.getElementById('info-close');
+      const closeModal = () => { modal.classList.remove('open'); infoBtn.focus(); };
+      infoBtn.addEventListener('click', () => { modal.classList.add('open'); infoClose.focus(); });
+      infoClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+      selectCampaign(0);
+      if (window.gsap && !reduced) {
+        gsap.from('.hero-row > *, .brief-panel, .stage-box', { y: 16, autoAlpha: 0, duration: 0.48, stagger: 0.07, ease: 'power3.out' });
+      }
     })();
   </script>
 </body>

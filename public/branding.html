@@ -3,108 +3,795 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BRANDING &middot; Sharvin</title>
+  <title>Branding &middot; Sharvin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: #f5f1ea;
-      color: #1a1410;
-      font-family: Georgia, "Times New Roman", serif;
-      line-height: 1.5;
+    :root {
+      --paper: #f2eee6;
+      --paper-elev: #faf7f1;
+      --ink: #191614;
+      --muted: #5a5147;
+      --rule: rgba(25, 22, 20, 0.14);
+      --accent: #9c3d22;
+      --serif: "Newsreader", Georgia, serif;
+      --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+      --geo: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+      --spec-font: var(--serif);
+      --spec-track: -0.025em;
     }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Minimal top bar */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding: 1.1rem clamp(1.2rem, 4vw, 3.5rem);
-      background: #f5f1ea;
-      border-bottom: 1px solid #6b5d5233;
+      padding: 1.1rem clamp(1.25rem, 3.5vw, 3rem);
+      background: rgba(242, 238, 230, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
     }
-    .brand { font-weight: 800; font-size: 1rem; text-decoration: none; color: #1a1410; letter-spacing: -0.02em; }
-    .topbar nav { display: flex; gap: 1.4rem; font-size: 0.9rem; }
-    .topbar nav a { color: #6b5d52; text-decoration: none; }
-    .topbar nav a:hover { color: #1a1410; }
-    .cta {
-      padding: 0.45rem 1rem;
-      border-radius: 999px;
-      background: #b84a27;
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-decoration: none;
+    .brand-mark {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
     }
-    main { max-width: 1320px; margin: 0 auto; padding: clamp(2.5rem, 6vw, 5rem) clamp(1.2rem, 4vw, 3.5rem) 5rem; }
-    .back { display: inline-block; margin-bottom: 1.8rem; font-size: 0.9rem; color: #6b5d52; text-decoration: none; }
-    .back:hover { color: #1a1410; }
-    h1 { font-size: clamp(2.6rem, 7vw, 5.8rem); line-height: 0.94; letter-spacing: -0.04em; }
-    .blurb { margin-top: 1rem; max-width: 48ch; font-size: clamp(1rem, 1.5vw, 1.2rem); color: #6b5d52; }
-    .accent-bar { width: 4.5rem; height: 4px; background: #b84a27; margin: 1.6rem 0 2.2rem; }
-    .cats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.8rem; }
-    .cats a {
-      padding: 0.4rem 0.85rem;
-      border-radius: 999px;
-      border: 1px solid #6b5d5255;
-      color: #1a1410;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-decoration: none;
+    .brand-mark:hover { opacity: 0.7; }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      font-size: 0.875rem;
+      color: var(--muted);
     }
-    .cats a[href="branding.html"], .cats a:hover { background: #b84a27; border-color: #b84a27; color: #fff; }
-    .grid {
-      list-style: none;
+    .top-actions button, .top-actions a {
+      background: none;
+      border: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .top-actions button:hover, .top-actions a:hover { color: var(--ink); }
+
+    /* Asymmetric manual spread */
+    .manual {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3.5vw, 3rem) 4rem;
+    }
+    .opening {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-      gap: 2rem 1.5rem;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 2rem;
+      align-items: end;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--rule);
     }
-    .card {
-      background: #ebe4d8;
-      border: 1px solid rgba(26,20,16,.16);
-      border-radius: 2px;
-      box-shadow: none;
+    .opening h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.8rem, 6vw, 4.75rem);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+      line-height: 0.92;
+    }
+    .opening p {
+      font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+      color: var(--muted);
+      max-width: 42ch;
+      justify-self: end;
+    }
+
+    /* Interactive brand book bench */
+    .desk {
+      display: grid;
+      grid-template-columns: minmax(290px, 340px) 1fr;
+      gap: clamp(1.5rem, 3.5vw, 3.25rem);
+      margin-top: 2.5rem;
+      align-items: start;
+    }
+
+    .controls {
+      position: sticky;
+      top: 5.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      padding-right: 0.5rem;
+    }
+    .ctrl-block {
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .ctrl-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ctrl-label span.val {
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: 0.45rem 0.4rem;
+      border: 1px solid var(--rule);
+      background: var(--paper-elev);
+      color: var(--ink);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .seg-btn[data-type="serif"] { font-family: var(--serif); font-size: 0.88rem; }
+    .seg-btn[data-type="geo"] { font-family: var(--geo); font-weight: 600; }
+    .seg-btn[data-type="sans"] { font-family: var(--sans); font-weight: 500; }
+    .seg-btn.active {
+      background: var(--ink);
+      color: var(--paper-elev);
+      border-color: var(--ink);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      width: 100%;
+      padding: 0 0.9rem;
+      border: 1px solid var(--rule);
+      background: var(--paper-elev);
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .toggle-row.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Live specimen sheet */
+    .specimen-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+    .sheet {
+      position: relative;
+      border: 1px solid var(--rule);
+      background: var(--sheet-bg, #faf7f1);
+      color: var(--sheet-ink, #191614);
+      padding: clamp(1.35rem, 2.5vw, 2.25rem);
       overflow: hidden;
-      transition: transform .2s ease;
+      transition: background .28s ease, color .28s ease;
     }
-    .card:hover { transform: translateY(-4px); }
-    .card a { display: block; color: inherit; text-decoration: none; }
-    .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: rgba(128,128,128,.12); }
-    .card-body { padding: 1rem 1.1rem 1.2rem; }
-    .card h3 { font-size: 1.05rem; letter-spacing: -0.01em; }
-    .card p { margin-top: 0.3rem; font-size: 0.85rem; color: #6b5d52; }
-    @media (max-width: 640px) { .topbar nav { display: none; } }
+    .sheet.is-dark {
+      --sheet-bg: #171513;
+      --sheet-ink: #f3eee5;
+      --sheet-rule: rgba(243, 238, 229, 0.16);
+    }
+    .sheet.is-accent {
+      --sheet-bg: var(--brand-accent, #9c3d22);
+      --sheet-ink: #faf7f1;
+      --sheet-rule: rgba(250, 247, 241, 0.28);
+    }
+    .sheet-grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background-image:
+        linear-gradient(to right, rgba(156, 61, 34, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(156, 61, 34, 0.16) 1px, transparent 1px);
+      background-size: 12.5% 48px;
+      transition: opacity .22s ease;
+    }
+    .sheet.show-grid .sheet-grid-overlay { opacity: 1; }
+    .sheet.show-grid::before,
+    .sheet.show-grid::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      border-color: rgba(156, 61, 34, 0.45);
+      border-style: dashed;
+      inset: clamp(1.5rem, 3.5vw, 3rem);
+      border-width: 1px;
+    }
+    .sheet.show-grid::after { border-style: solid; border-color: rgba(156, 61, 34, 0.2); inset: 0; border-width: 0; }
+
+    .sheet-top {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+    .wordmark-block {
+      min-width: 0;
+    }
+    .spec-meta {
+      font-size: 0.82rem;
+      opacity: 0.72;
+      margin-bottom: 0.9rem;
+    }
+    .spec-wordmark {
+      font-family: var(--spec-font);
+      font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+      font-weight: 500;
+      line-height: 0.96;
+      letter-spacing: var(--spec-track);
+      word-break: break-word;
+    }
+    .spec-desc {
+      margin-top: 1.1rem;
+      font-size: 0.98rem;
+      opacity: 0.82;
+      max-width: 40ch;
+    }
+    .spec-media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      max-height: 310px;
+      overflow: hidden;
+      background: rgba(128,128,128,0.14);
+    }
+    .spec-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Live extracted color system bar */
+    .palette-strip {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--sheet-rule, rgba(25,22,20,0.14));
+    }
+    .swatch-btn {
+      text-align: left;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .swatch-chip {
+      height: 54px;
+      border: 1px solid rgba(25, 22, 20, 0.14);
+      margin-bottom: 0.45rem;
+      transition: transform .18s ease;
+    }
+    .swatch-btn:hover .swatch-chip { transform: translateY(-2px); }
+    .swatch-role {
+      display: block;
+      font-size: 0.72rem;
+      opacity: 0.68;
+    }
+    .swatch-hex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.1rem;
+    }
+    .contrast-note {
+      position: relative;
+      z-index: 2;
+      margin-top: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      opacity: 0.78;
+    }
+    .copy-toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: var(--paper-elev);
+      padding: 0.55rem 1rem;
+      font-size: 0.82rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Project index list below */
+    .index-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--ink);
+    }
+    .index-head h2 {
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      font-weight: 500;
+    }
+    .index-head span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .brand-list {
+      list-style: none;
+    }
+    .brand-row {
+      border-bottom: 1px solid var(--rule);
+    }
+    .brand-row button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 64px 1.2fr 1.6fr auto;
+      gap: 1.25rem;
+      align-items: center;
+      padding: 0.9rem 0.5rem;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      min-height: 76px;
+      transition: background .18s ease;
+    }
+    .brand-row button:hover { background: rgba(25, 22, 20, 0.04); }
+    .brand-row button[aria-current="true"] {
+      background: rgba(156, 61, 34, 0.08);
+    }
+    .row-thumb {
+      width: 64px;
+      height: 48px;
+      object-fit: cover;
+      display: block;
+      background: rgba(25,22,20,0.08);
+    }
+    .row-title {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 500;
+    }
+    .row-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .row-swatches {
+      display: flex;
+      gap: 3px;
+    }
+    .row-swatches i {
+      width: 14px;
+      height: 14px;
+      display: block;
+      border: 1px solid rgba(25,22,20,0.14);
+    }
+
+    /* Info modal */
+    .info-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(25, 22, 20, 0.55);
+      backdrop-filter: blur(6px);
+    }
+    .info-modal.open { display: flex; }
+    .info-card {
+      max-width: 440px;
+      width: 100%;
+      padding: 2rem;
+      background: var(--paper-elev);
+      border: 1px solid var(--rule);
+    }
+    .info-card h2 { font-family: var(--serif); font-size: 1.4rem; font-weight: 500; margin-bottom: 0.75rem; }
+    .info-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .info-card button {
+      min-height: 40px;
+      padding: 0 1.1rem;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper-elev);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 960px) {
+      .opening { grid-template-columns: 1fr; gap: 1rem; }
+      .opening p { justify-self: start; }
+      .desk { grid-template-columns: 1fr; }
+      .controls { position: static; }
+      .sheet-top { grid-template-columns: 1fr; }
+      .spec-media { aspect-ratio: 4 / 3; }
+    }
+    @media (max-width: 640px) {
+      .palette-strip { grid-template-columns: repeat(2, 1fr); }
+      .brand-row button { grid-template-columns: 52px 1fr; gap: 0.85rem; }
+      .row-desc, .row-swatches { display: none; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="index.html">Sharvin</a>
-    <nav aria-label="Primary">
-      <a href="selected-work.html">Start here</a>
-      <a href="index.html#index">All work</a>
-      <a href="index.html#contact">Contact</a>
-    </nav>
-    <a class="cta" href="mailto:mittalkshitiz13@gmail.com?subject=Loved%20your%20portfolio&body=Hi%20Sharvin%2C">Email me</a>
+    <a class="brand-mark" href="index.html#index">Sharvin</a>
+    <div class="top-actions">
+      <a href="index.html#index">&larr; Back</a>
+      <button type="button" id="info-btn">Info</button>
+    </div>
   </header>
-  <main>
-    <a class="back" href="index.html#index">&larr; Back to All the work</a>
-    <h1>BRANDING</h1>
-    <p class="blurb">Identities, systems, and the rules that hold them together.</p>
-    <div class="accent-bar"></div>
-    <ul class="grid" id="grid"></ul>
+
+  <main class="manual">
+    <section class="opening">
+      <h1>Branding</h1>
+      <p>Identities, visual systems, and the rules that hold them together. Select a project to inspect its sampled palette, type voice, and clearspace live.</p>
+    </section>
+
+    <div class="desk">
+      <aside class="controls" aria-label="Identity specimen controls">
+        <div class="ctrl-block">
+          <div class="ctrl-label">Typeface voice</div>
+          <div class="seg-group" role="group" aria-label="Select typeface voice">
+            <button type="button" class="seg-btn active" data-type="serif">Editorial</button>
+            <button type="button" class="seg-btn" data-type="geo">Geometric</button>
+            <button type="button" class="seg-btn" data-type="sans">Neutral</button>
+          </div>
+        </div>
+
+        <div class="ctrl-block">
+          <div class="ctrl-label">Surface polarity</div>
+          <div class="seg-group" role="group" aria-label="Select surface polarity">
+            <button type="button" class="seg-btn active" data-surface="paper">Paper</button>
+            <button type="button" class="seg-btn" data-surface="dark">Ink</button>
+            <button type="button" class="seg-btn" data-surface="accent">Accent</button>
+          </div>
+        </div>
+
+        <div class="ctrl-block">
+          <label class="ctrl-label" for="track-range">
+            Wordmark tracking
+            <span class="val" id="track-val">-0.025em</span>
+          </label>
+          <input type="range" id="track-range" min="-0.06" max="0.14" step="0.005" value="-0.025">
+        </div>
+
+        <div class="ctrl-block" style="border-bottom:0; padding-bottom:0;">
+          <button type="button" class="toggle-row" id="grid-toggle" aria-pressed="false">
+            <span>Construction gridlines</span>
+            <span id="grid-state">Off</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="specimen-wrap">
+        <article class="sheet" id="sheet" aria-live="polite">
+          <div class="sheet-grid-overlay" aria-hidden="true"></div>
+          <div class="sheet-top">
+            <div class="wordmark-block">
+              <div class="spec-meta" id="spec-meta">Brand system &middot; Specimen</div>
+              <h2 class="spec-wordmark" id="spec-title">Canopy Coffee</h2>
+              <p class="spec-desc" id="spec-desc">Content for the coffee trailer I co-founded in Newry.</p>
+            </div>
+            <div class="spec-media">
+              <img id="spec-img" src="thumbs/canopy.jpg" alt="Canopy Coffee brand work">
+            </div>
+          </div>
+
+          <div class="palette-strip" id="palette-strip"></div>
+          <div class="contrast-note">
+            <span id="contrast-readout">Surface contrast ratio: calculating...</span>
+            <span>Click any swatch to copy its hex value.</span>
+          </div>
+        </article>
+
+        <section aria-label="Identity archive">
+          <div class="index-head">
+            <h2>Identity index</h2>
+            <span id="index-count">0 projects</span>
+          </div>
+          <ul class="brand-list" id="brand-list"></ul>
+        </section>
+      </div>
+    </div>
   </main>
+
+  <div class="copy-toast" id="copy-toast" role="status" aria-live="polite"></div>
+
+  <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="info-card">
+      <h2 id="info-title">Branding Manual</h2>
+      <p>Each project's four-token palette is sampled directly from its photography on load. Test different typeface voices, surface polarities, tracking, and construction gridlines without leaving the sheet.</p>
+      <button type="button" id="info-close">Close</button>
+    </div>
+  </div>
+
   <script src="data.js"></script>
+  <script src="vendor/gsap.min.js"></script>
   <script>
     (() => {
-      const byId = new Map((typeof S !== "undefined" ? S : []).map(([id, , items]) => [id, items || []]));
-      const items = ["brand","sharpz"].flatMap(id => byId.get(id) || []).filter(i => i && i[5]);
-      const grid = document.getElementById("grid");
-      grid.innerHTML = items.length ? items.map(i => {
-        const [, title, desc, , , thumb, via] = i;
-        return `<li class="card"><a href="index.html#index"><img src="thumbs/${thumb}.jpg" alt="${String(title || "").replace(/"/g, "&quot;")}" loading="lazy"><div class="card-body"><h3>${title || ""}</h3><p>${desc || via || ""}</p></div></a></li>`;
-      }).join("") : `<li><p class="blurb">More work coming soon.</p></li>`;
+      const VALID_THUMBS = new Set([
+        'canopy','park-street-bistro','betmaster','bearmount','hrzn-popup',
+        'sharpz-prelaunch','sharpz-brownbull','sharpz-barber-moe','sharpz-movember'
+      ]);
+      const byId = new Map((typeof S !== 'undefined' ? S : []).map(([id, , items]) => [id, items || []]));
+      const items = ['brand', 'sharpz']
+        .flatMap(id => byId.get(id) || [])
+        .filter(i => i && i[5] && VALID_THUMBS.has(i[5]))
+        .map(i => ({
+          id: i[0],
+          title: i[1],
+          desc: i[2],
+          marker: i[3],
+          via: i[6] || '',
+          thumb: `thumbs/${i[5]}.jpg`,
+          palette: ['#faf7f1', '#191614', '#9c3d22', '#c8bcae']
+        }));
+
+      const sheet = document.getElementById('sheet');
+      const specMeta = document.getElementById('spec-meta');
+      const specTitle = document.getElementById('spec-title');
+      const specDesc = document.getElementById('spec-desc');
+      const specImg = document.getElementById('spec-img');
+      const paletteStrip = document.getElementById('palette-strip');
+      const contrastEl = document.getElementById('contrast-readout');
+      const brandList = document.getElementById('brand-list');
+      const indexCount = document.getElementById('index-count');
+      const toast = document.getElementById('copy-toast');
+
+      const mm = window.gsap ? gsap.matchMedia() : null;
+      let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (mm) {
+        mm.add('(prefers-reduced-motion: reduce)', () => { reducedMotion = true; return () => { reducedMotion = false; }; });
+      }
+
+      const toHex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+      const luminance = hex => {
+        const c = hex.replace('#', '');
+        const rgb = [0, 2, 4].map(k => {
+          const s = parseInt(c.slice(k, k + 2), 16) / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+      };
+      const contrastRatio = (a, b) => {
+        const l1 = luminance(a), l2 = luminance(b);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+
+      const extractFour = img => {
+        const c = document.createElement('canvas');
+        c.width = 24; c.height = 24;
+        const g = c.getContext('2d');
+        g.drawImage(img, 0, 0, 24, 24);
+        const data = g.getImageData(0, 0, 24, 24).data;
+        const pts = [];
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], gr = data[i + 1], b = data[i + 2];
+          const max = Math.max(r, gr, b), min = Math.min(r, gr, b);
+          const lum = 0.2126 * r + 0.7152 * gr + 0.0722 * b;
+          const sat = max === 0 ? 0 : (max - min) / max;
+          pts.push({ r, gr, b, lum, sat, hex: toHex(r, gr, b) });
+        }
+        pts.sort((a, b) => a.lum - b.lum);
+        const dark = pts[Math.floor(pts.length * 0.1)].hex;
+        const light = pts[Math.floor(pts.length * 0.9)].hex;
+        const mid = pts[Math.floor(pts.length * 0.55)].hex;
+        const satSorted = [...pts].filter(p => p.lum > 45 && p.lum < 215).sort((a, b) => b.sat - a.sat);
+        const accent = (satSorted[0] || pts[Math.floor(pts.length * 0.35)]).hex;
+        return [light, dark, accent, mid];
+      };
+
+      let activeIdx = 0;
+      const roles = ['Surface', 'Primary ink', 'Accent', 'Secondary'];
+
+      const showToast = msg => {
+        toast.textContent = msg;
+        if (window.gsap && !reducedMotion) {
+          gsap.killTweensOf(toast);
+          gsap.fromTo(toast, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.22, ease: 'power2.out' });
+          gsap.to(toast, { autoAlpha: 0, y: 8, duration: 0.25, delay: 1.4, ease: 'power2.in' });
+        } else {
+          toast.style.opacity = '1'; toast.style.visibility = 'visible';
+          setTimeout(() => { toast.style.opacity = '0'; toast.style.visibility = 'hidden'; }, 1400);
+        }
+      };
+
+      const renderContrast = () => {
+        const bg = getComputedStyle(sheet).getPropertyValue('--sheet-bg').trim() || '#faf7f1';
+        const fg = getComputedStyle(sheet).getPropertyValue('--sheet-ink').trim() || '#191614';
+        if (/^#[0-9a-f]{6}$/i.test(bg) && /^#[0-9a-f]{6}$/i.test(fg)) {
+          const r = contrastRatio(bg, fg);
+          const grade = r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA Large' : 'Low';
+          contrastEl.textContent = `Specimen contrast ratio: ${r.toFixed(2)}:1 (${grade})`;
+        } else {
+          contrastEl.textContent = 'Specimen contrast ratio updated';
+        }
+      };
+
+      const renderSwatches = item => {
+        sheet.style.setProperty('--brand-accent', item.palette[2]);
+        paletteStrip.innerHTML = item.palette.map((hex, i) => `
+          <button type="button" class="swatch-btn" data-hex="${hex}" aria-label="Copy ${roles[i]} color ${hex}">
+            <div class="swatch-chip" style="background:${hex}"></div>
+            <span class="swatch-role">${roles[i]}</span>
+            <span class="swatch-hex"><span>${hex.toUpperCase()}</span></span>
+          </button>`).join('');
+        paletteStrip.querySelectorAll('.swatch-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            navigator.clipboard?.writeText(btn.dataset.hex).catch(() => {});
+            showToast(`Copied ${btn.dataset.hex.toUpperCase()}`);
+          });
+        });
+        requestAnimationFrame(renderContrast);
+      };
+
+      const selectItem = (idx, animate = true) => {
+        activeIdx = idx;
+        const item = items[idx];
+        if (!item) return;
+
+        brandList.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === idx ? 'true' : 'false'));
+
+        const swap = () => {
+          specMeta.textContent = `${item.marker || 'Brand'} · ${item.via || 'Archive'}`;
+          specTitle.textContent = item.title;
+          specDesc.textContent = item.desc;
+          specImg.src = item.thumb;
+          specImg.alt = item.title;
+          renderSwatches(item);
+        };
+
+        if (animate && window.gsap && !reducedMotion) {
+          gsap.to('.sheet-top', {
+            autoAlpha: 0, y: 8, duration: 0.16, ease: 'power2.in', overwrite: 'auto',
+            onComplete: () => {
+              swap();
+              gsap.fromTo('.sheet-top', { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: 0.34, ease: 'power3.out' });
+              gsap.fromTo('.swatch-btn', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.28, stagger: 0.04, ease: 'power2.out' });
+            }
+          });
+        } else {
+          swap();
+        }
+      };
+
+      // Build list
+      indexCount.textContent = `${items.length} projects`;
+      brandList.innerHTML = items.map((item, idx) => `
+        <li class="brand-row">
+          <button type="button" data-idx="${idx}" aria-current="${idx === 0 ? 'true' : 'false'}">
+            <img class="row-thumb" src="${item.thumb}" alt="" loading="lazy">
+            <span class="row-title">${item.title}</span>
+            <span class="row-desc">${item.desc}</span>
+            <span class="row-swatches" id="rs-${idx}">${item.palette.map(h => `<i style="background:${h}"></i>`).join('')}</span>
+          </button>
+        </li>`).join('');
+
+      brandList.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectItem(Number(btn.dataset.idx), true);
+          if (window.innerWidth < 960) sheet.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        });
+      });
+
+      // Extract real colors for every brand thumb
+      items.forEach((item, idx) => {
+        const probe = new Image();
+        probe.onload = () => {
+          try {
+            item.palette = extractFour(probe);
+            const strip = document.getElementById(`rs-${idx}`);
+            if (strip) strip.innerHTML = item.palette.map(h => `<i style="background:${h}"></i>`).join('');
+            if (idx === activeIdx) renderSwatches(item);
+          } catch {}
+        };
+        probe.src = item.thumb;
+      });
+
+      // Controls
+      document.querySelectorAll('[data-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('active', b === btn));
+          const map = { serif: 'var(--serif)', geo: 'var(--geo)', sans: 'var(--sans)' };
+          document.documentElement.style.setProperty('--spec-font', map[btn.dataset.type]);
+          if (window.gsap && !reducedMotion) {
+            gsap.fromTo(specTitle, { y: 6, autoAlpha: 0.7 }, { y: 0, autoAlpha: 1, duration: 0.28, ease: 'power2.out', overwrite: 'auto' });
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-surface]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-surface]').forEach(b => b.classList.toggle('active', b === btn));
+          sheet.classList.toggle('is-dark', btn.dataset.surface === 'dark');
+          sheet.classList.toggle('is-accent', btn.dataset.surface === 'accent');
+          setTimeout(renderContrast, 40);
+        });
+      });
+
+      const trackRange = document.getElementById('track-range');
+      const trackVal = document.getElementById('track-val');
+      trackRange.addEventListener('input', () => {
+        const v = Number(trackRange.value).toFixed(3) + 'em';
+        trackVal.textContent = v;
+        document.documentElement.style.setProperty('--spec-track', v);
+      });
+
+      const gridToggle = document.getElementById('grid-toggle');
+      const gridState = document.getElementById('grid-state');
+      gridToggle.addEventListener('click', () => {
+        const on = sheet.classList.toggle('show-grid');
+        gridToggle.classList.toggle('active', on);
+        gridToggle.setAttribute('aria-pressed', String(on));
+        gridState.textContent = on ? 'On' : 'Off';
+      });
+
+      // Info modal
+      const modal = document.getElementById('info-modal');
+      const infoBtn = document.getElementById('info-btn');
+      const infoClose = document.getElementById('info-close');
+      const closeModal = () => { modal.classList.remove('open'); infoBtn.focus(); };
+      infoBtn.addEventListener('click', () => { modal.classList.add('open'); infoClose.focus(); });
+      infoClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+      selectItem(0, false);
+
+      // GSAP entrance
+      if (window.gsap && !reducedMotion) {
+        gsap.from('.opening h1, .opening p', { y: 18, autoAlpha: 0, duration: 0.55, stagger: 0.08, ease: 'power3.out' });
+        gsap.from('.ctrl-block', { x: -12, autoAlpha: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out', delay: 0.1 });
+        gsap.from(sheet, { y: 20, autoAlpha: 0, duration: 0.6, ease: 'power3.out', delay: 0.15 });
+        gsap.from('.brand-row', { y: 10, autoAlpha: 0, duration: 0.35, stagger: 0.035, ease: 'power2.out', delay: 0.25 });
+      }
     })();
   </script>
 </body>
