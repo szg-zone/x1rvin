@@ -9,76 +9,63 @@
     <link rel="stylesheet" crossorigin href="/assets/index-CEM0i_R_.css">
     <style>
       /*
-       * The poster and stickers live in separate stacking contexts. Keep this
-       * overlay as a sibling of #root, then position it from the real poster
-       * bounds at runtime. It must never participate in hit testing.
+       * Keep the sheen OUTSIDE #root/.sign-stage so it cannot be trapped by
+       * the poster's 3D stacking context. Its circle is sized from .sign-wrap.
        */
       #composition-shimmer {
+        --shine-size: min(91.373vw, 79.036dvh);
         position: fixed;
-        inset: 0;
-        z-index: 2147483000;
+        left: 50%;
+        top: 50%;
+        width: var(--shine-size);
+        height: var(--shine-size);
+        transform: translate3d(-50%, -50%, 0);
+        border-radius: 50%;
         overflow: hidden;
         pointer-events: none !important;
-        opacity: 1;
-        contain: layout paint;
+        z-index: 2147483647;
+        isolation: isolate;
       }
 
-      #composition-shimmer::before,
-      #composition-shimmer::after {
-        content: "";
+      #composition-shimmer .shimmer-line {
         position: absolute;
-        left: var(--composition-left, 0px);
-        top: var(--composition-top, 0px);
-        width: var(--composition-width, 0px);
-        height: var(--composition-height, 0px);
+        top: -28%;
+        left: 0;
+        width: 22%;
+        height: 156%;
+        display: block;
+        border: 0;
         border-radius: 50%;
         pointer-events: none !important;
-        transform: translate3d(0, 0, 0);
-        will-change: background-position;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255, 160, 220, .12) 27%,
+          rgba(255, 255, 255, .68) 40%,
+          rgba(255, 255, 255, 1) 49%,
+          rgba(255, 255, 255, .96) 53%,
+          rgba(170, 240, 255, .62) 64%,
+          rgba(255, 190, 235, .18) 76%,
+          transparent 100%
+        );
+        opacity: .96;
+        filter: blur(.7px) drop-shadow(0 0 7px rgba(255,255,255,.7));
         mix-blend-mode: screen;
-        background-repeat: no-repeat;
-        background-size: 320% 100%;
-        animation: composition-shimmer-sweep 3.1s linear infinite;
+        will-change: transform;
+        transform: translate3d(-250%, 0, 0) rotate(17deg);
+        animation: sign-shimmer-cross 2.8s linear infinite;
       }
 
-      /* Two separate, crisp holographic reflection bands. */
-      #composition-shimmer::before {
-        background-image: linear-gradient(
-          112deg,
-          transparent 0%,
-          transparent 34%,
-          rgba(255, 150, 220, .10) 37%,
-          rgba(255, 255, 255, .92) 39%,
-          rgba(255, 255, 255, .98) 40%,
-          rgba(170, 238, 255, .48) 42%,
-          rgba(255, 255, 255, .10) 44%,
-          transparent 47%,
-          transparent 100%
-        );
-        animation-delay: 0s;
-        opacity: .95;
+      #composition-shimmer .shimmer-line--second {
+        width: 17%;
+        opacity: .9;
+        animation-delay: -0.24s;
+        filter: blur(.5px) drop-shadow(0 0 5px rgba(190,235,255,.7));
       }
 
-      #composition-shimmer::after {
-        background-image: linear-gradient(
-          112deg,
-          transparent 0%,
-          transparent 48%,
-          rgba(180, 235, 255, .10) 51%,
-          rgba(255, 255, 255, .78) 53%,
-          rgba(255, 255, 255, .92) 54%,
-          rgba(255, 170, 225, .42) 56%,
-          rgba(255, 255, 255, .08) 58%,
-          transparent 61%,
-          transparent 100%
-        );
-        animation-delay: -1.55s;
-        opacity: .88;
-      }
-
-      @keyframes composition-shimmer-sweep {
-        from { background-position: -180% 50%; }
-        to   { background-position: 180% 50%; }
+      @keyframes sign-shimmer-cross {
+        from { transform: translate3d(-250%, 0, 0) rotate(17deg); }
+        to   { transform: translate3d(700%, 0, 0) rotate(17deg); }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -88,78 +75,56 @@
   </head>
   <body>
     <div id="root"></div>
-    <div id="composition-shimmer" aria-hidden="true"></div>
+    <div id="composition-shimmer" aria-hidden="true">
+      <span class="shimmer-line"></span>
+      <span class="shimmer-line shimmer-line--second"></span>
+    </div>
 
     <script>
       (() => {
-        const overlay = document.getElementById("composition-shimmer");
         const root = document.getElementById("root");
-        if (!overlay || !root) return;
+        const overlay = document.getElementById("composition-shimmer");
+        if (!root || !overlay) return;
 
         let frame = 0;
-        let last = "";
+        let resizeObserver;
 
-        const update = () => {
+        const syncToSign = () => {
           frame = 0;
-          const poster = root.querySelector(".sign-wrap .poster");
-          const stickers = root.querySelector(".projects");
-          if (!poster || !stickers) {
-            overlay.style.display = "none";
+          const sign = root.querySelector(".sign-wrap");
+          if (!sign) {
+            overlay.style.visibility = "hidden";
             return;
           }
 
-          const sign = poster.getBoundingClientRect();
-          if (!sign.width || !sign.height) {
-            overlay.style.display = "none";
+          // .sign-wrap's width is the circular sign-face diameter. Its CSS
+          // layout is centered in the viewport; the pole extends below it.
+          const diameter = sign.offsetWidth;
+          if (!diameter) {
+            overlay.style.visibility = "hidden";
             return;
           }
 
-          /*
-           * Use the poster's actual rendered bounds (not viewport guesses).
-           * The poster image is the circular sign plus pole. Its sign face
-           * occupies the upper portion, while the stickers are positioned
-           * around that face. Use the actual sign circle bounds.
-           */
-          const diameter = sign.width;
-          const faceHeight = diameter;
-          const left = sign.left;
-          const top = sign.top;
-          const values = [
-            left + "px",
-            top + "px",
-            diameter + "px",
-            faceHeight + "px"
-          ];
-          const signature = values.join("|");
+          overlay.style.setProperty("--shine-size", diameter + "px");
+          overlay.style.visibility = "visible";
 
-          if (signature !== last) {
-            last = signature;
-            overlay.style.setProperty("--composition-left", values[0]);
-            overlay.style.setProperty("--composition-top", values[1]);
-            overlay.style.setProperty("--composition-width", values[2]);
-            overlay.style.setProperty("--composition-height", values[3]);
+          if (resizeObserver && resizeObserver._observed !== sign) {
+            if (resizeObserver._observed) resizeObserver.unobserve(resizeObserver._observed);
+            resizeObserver.observe(sign);
+            resizeObserver._observed = sign;
           }
-          overlay.style.display = "block";
         };
 
         const schedule = () => {
-          if (!frame) frame = requestAnimationFrame(update);
+          if (!frame) frame = requestAnimationFrame(syncToSign);
         };
 
-        const observer = new ResizeObserver(schedule);
-        observer.observe(root);
-        window.addEventListener("resize", schedule, { passive: true });
-        window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("pointermove", schedule, { passive: true });
-        window.addEventListener("orientationchange", schedule, { passive: true });
-
+        resizeObserver = new ResizeObserver(schedule);
         const mutationObserver = new MutationObserver(schedule);
         mutationObserver.observe(root, { childList: true, subtree: true });
 
-        if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(schedule);
-        }
-
+        window.addEventListener("resize", schedule, { passive: true });
+        window.addEventListener("orientationchange", schedule, { passive: true });
         schedule();
       })();
     </script>
