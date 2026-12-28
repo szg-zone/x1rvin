@@ -1,103 +1,85 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Work Â· Sharvin</title>
-  <link rel="stylesheet" href="scrollcraft.css">
-  <link rel="stylesheet" href="style.css">
+  <title>MOTION/3D &middot; Sharvin</title>
   <style>
-    .work-page {
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
       min-height: 100vh;
-      min-height: 100svh;
-      padding: calc(6rem + 3vh) var(--pad) 6rem;
-      background: #fff;
-      color: #000;
+      background: #070916;
+      color: #eef2ff;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
     }
-    .back-link {
-      display: inline-block;
-      margin-bottom: 2rem;
-      font-size: 0.9rem;
-      color: #555;
-      text-decoration: none;
-    }
-    .back-link:hover { color: #000; }
-    .work-head h1 {
-      font-size: clamp(2.2rem, 6vw, 4.5rem);
-      letter-spacing: -0.04em;
-      line-height: 0.98;
-      text-transform: uppercase;
-    }
-    .work-head p {
-      margin-top: 0.9rem;
-      color: #555;
-      max-width: 48ch;
-      font-size: 1.05rem;
-    }
-    .cat-tabs {
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin: 2rem 0 2.5rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.1rem clamp(1.2rem, 4vw, 3.5rem);
+      background: #070916;
+      border-bottom: 1px solid #94a3b833;
     }
-    .cat-tabs a {
-      padding: 0.45rem 0.9rem;
+    .brand { font-weight: 800; font-size: 1rem; text-decoration: none; color: #eef2ff; letter-spacing: -0.02em; }
+    .topbar nav { display: flex; gap: 1.4rem; font-size: 0.9rem; }
+    .topbar nav a { color: #94a3b8; text-decoration: none; }
+    .topbar nav a:hover { color: #eef2ff; }
+    .cta {
+      padding: 0.45rem 1rem;
       border-radius: 999px;
-      border: 1px solid rgba(0,0,0,0.16);
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-decoration: none;
-      color: #000;
-    }
-    .cat-tabs a.active,
-    .cat-tabs a:hover {
-      background: #000;
+      background: #7c3aed;
       color: #fff;
-      border-color: #000;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
     }
-    .work-grid {
+    main { max-width: 1320px; margin: 0 auto; padding: clamp(2.5rem, 6vw, 5rem) clamp(1.2rem, 4vw, 3.5rem) 5rem; }
+    .back { display: inline-block; margin-bottom: 1.8rem; font-size: 0.9rem; color: #94a3b8; text-decoration: none; }
+    .back:hover { color: #eef2ff; }
+    h1 { font-size: clamp(2.6rem, 7vw, 5.8rem); line-height: 0.94; letter-spacing: -0.04em; }
+    .blurb { margin-top: 1rem; max-width: 48ch; font-size: clamp(1rem, 1.5vw, 1.2rem); color: #94a3b8; }
+    .accent-bar { width: 4.5rem; height: 4px; background: #7c3aed; margin: 1.6rem 0 2.2rem; }
+    .cats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.8rem; }
+    .cats a {
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid #94a3b855;
+      color: #eef2ff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .cats a[href="motion-3d.html"], .cats a:hover { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+    .grid {
+      list-style: none;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
       gap: 2rem 1.5rem;
-      list-style: none;
-      padding: 0;
-      margin: 0;
     }
-    .work-grid a {
-      display: block;
-      text-decoration: none;
-      color: inherit;
+    .card {
+      background: #11162a;
+      border: 1px solid rgba(124,58,237,.35);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      overflow: hidden;
+      transition: transform .2s ease;
     }
-    .work-grid img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      display: block;
-      background: #f0f0f0;
-    }
-    .work-grid h3 {
-      margin-top: 0.7rem;
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .work-grid small {
-      display: block;
-      margin-top: 0.2rem;
-      color: #666;
-      font-size: 0.85rem;
-    }
-    .bar {
-      background: #fff;
-      color: #000;
-      border-bottom: 1px solid rgba(0,0,0,0.08);
-    }
-    .bar .brand, .bar nav a { color: #000; }
-    .bar .cta { background: #000; color: #fff; }
+    .card:hover { transform: translateY(-4px); }
+    .card a { display: block; color: inherit; text-decoration: none; }
+    .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: rgba(128,128,128,.12); }
+    .card-body { padding: 1rem 1.1rem 1.2rem; }
+    .card h3 { font-size: 1.05rem; letter-spacing: -0.01em; }
+    .card p { margin-top: 0.3rem; font-size: 0.85rem; color: #94a3b8; }
+    @media (max-width: 640px) { .topbar nav { display: none; } }
   </style>
 </head>
 <body>
-  <header class="bar">
+  <header class="topbar">
     <a class="brand" href="index.html">Sharvin</a>
     <nav aria-label="Primary">
       <a href="selected-work.html">Start here</a>
@@ -106,60 +88,25 @@
     </nav>
     <a class="cta" href="mailto:mittalkshitiz13@gmail.com?subject=Loved%20your%20portfolio&body=Hi%20Sharvin%2C">Email me</a>
   </header>
-
-  <main class="work-page">
-    <a class="back-link" href="index.html#index">â† Back to All the work</a>
-    <div class="work-head">
-      <h1 id="cat-title">Work</h1>
-      <p id="cat-blurb"></p>
-    </div>
-    <nav class="cat-tabs" id="cat-tabs" aria-label="Categories"></nav>
-    <ul class="work-grid" id="work-grid"></ul>
+  <main>
+    <a class="back" href="index.html#index">&larr; Back to All the work</a>
+    <h1>MOTION/3D</h1>
+    <p class="blurb">Moving type, looping renders, and depth on a flat screen.</p>
+    <div class="accent-bar"></div>
+    <nav class="cats" aria-label="Categories"><a href="branding.html">BRANDING</a><a href="graphic-design.html">GRAPHIC DESIGN</a><a href="media-photography.html">MEDIA & PHOTOGRAPHY</a><a href="motion-3d.html">MOTION/3D</a><a href="coding-work.html">CODING WORK</a><a href="creative-experiments.html">CREATIVE EXPERIMENTS</a><a href="illustration-sketchbook.html">ILLUSTRATION & SKETCHBOOK</a><a href="campaigns.html">CAMPAIGNS</a></nav>
+    <ul class="grid" id="grid"></ul>
   </main>
-
   <script src="data.js"></script>
   <script>
     (() => {
-      const D = window.KW || {};
-      const S = D.sections || [];
-      const byId = new Map(S.map(([id, , items]) => [id, items || []]));
-      const pickAll = ids => ids.flatMap(id => byId.get(id) || []).filter(i => i && i[4]);
-
-      const CATEGORIES = [
-        { id: 'branding', name: 'BRANDING', blurb: 'Identities, systems, and the rules that hold them together.', sources: ['brand', 'sharpz'] },
-        { id: 'graphic-design', name: 'GRAPHIC DESIGN', blurb: 'Posters, layouts, type, and visuals built to stop a scroll.', sources: ['creative', 'brand'] },
-        { id: 'media-photography', name: 'MEDIA & PHOTOGRAPHY', blurb: 'Frames, reels, and edits shot on the spot.', sources: ['photo', 'video'] },
-        { id: 'motion-3d', name: 'MOTION/3D', blurb: 'Moving type, looping renders, and depth on a flat screen.', sources: ['video', 'interviews'] },
-        { id: 'coding-work', name: 'CODING WORK', blurb: "Things I build with code when I'm not designing.", sources: ['code'] },
-        { id: 'creative-experiments', name: 'CREATIVE EXPERIMENTS', blurb: 'Side quests, weird prototypes, and ideas tested fast.', sources: ['creative', 'code'] },
-        { id: 'illustration-sketchbook', name: 'ILLUSTRATION & SKETCHBOOK', blurb: 'Rough lines, doodles, and work before it gets polished.', sources: ['creative', 'photo'] },
-        { id: 'campaigns', name: 'CAMPAIGNS', blurb: 'Concepts turned into full rollouts across print and screen.', sources: ['sharpz', 'posts'] },
-      ];
-
-      const params = new URLSearchParams(location.search);
-      const activeId = 'motion-3d';
-      const active = CATEGORIES.find(c => c.id === activeId) || CATEGORIES[0];
-
-      document.title = `${active.name} Â· Sharvin`;
-      document.getElementById('cat-title').textContent = active.name;
-      document.getElementById('cat-blurb').textContent = active.blurb;
-
-      document.getElementById('cat-tabs').innerHTML = CATEGORIES.map(c =>
-        `<a href="${c.id}.html" class="${c.id === active.id ? 'active' : ''}">${c.name}</a>`
-      ).join('');
-
-      const items = pickAll(active.sources);
-      const grid = document.getElementById('work-grid');
-      if (!items.length) {
-        grid.innerHTML = '<li><p style="color:#666;">More work coming soon.</p></li>';
-      } else {
-        grid.innerHTML = items.map(i => {
-          const [, title, desc, , thumb, , via] = i;
-          return `<li><a href="index.html#index"><img src="thumbs/${thumb}.jpg" alt="${String(title || '').replace(/"/g, '&quot;')}" loading="lazy"><h3>${title || ''}</h3>${desc || via ? `<small>${desc || via}</small>` : ''}</a></li>`;
-        }).join('');
-      }
+      const byId = new Map((typeof S !== "undefined" ? S : []).map(([id, , items]) => [id, items || []]));
+      const items = ["video","interviews"].flatMap(id => byId.get(id) || []).filter(i => i && i[5]);
+      const grid = document.getElementById("grid");
+      grid.innerHTML = items.length ? items.map(i => {
+        const [, title, desc, , , thumb, via] = i;
+        return `<li class="card"><a href="index.html#index"><img src="thumbs/${thumb}.jpg" alt="${String(title || "").replace(/"/g, "&quot;")}" loading="lazy"><div class="card-body"><h3>${title || ""}</h3><p>${desc || via || ""}</p></div></a></li>`;
+      }).join("") : `<li><p class="blurb">More work coming soon.</p></li>`;
     })();
   </script>
 </body>
 </html>
-
