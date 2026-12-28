@@ -61,6 +61,17 @@
       .site-header h1:hover {
         opacity: .72;
       }
+
+      /* Prevent accidental blue selection highlight on sign, stickers, and header */
+      .sign-stage,
+      .sign-wrap,
+      .sign-wrap img,
+      .projects,
+      .site-header {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
     </style>
   </head>
   <body>
