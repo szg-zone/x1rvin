@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharvin: video, photography, design and code</title>
+<meta name="description" content="Portfolio of Kshitiz 'Sharvin' Mittal, a creative working across video, photography, design and code in Ireland.">
+<meta property="og:title" content="Sharvin · Work">
+<meta property="og:description" content="A creative working in PR and marketing. Video, street interviews, photography, posters and code.">
+<meta property="og:image" content="https://kayzee-work.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M9 7v18M9 17l13-10M14 14l9 11' fill='none' stroke='%23fff' stroke-width='3.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scrollcraft.css">
+<link rel="stylesheet" href="vendor/driver.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="dust" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#top" data-jump>Sharvin</a>
+  <nav aria-label="Main">
+    <a href="#start" data-jump>Start here</a>
+    <a href="#index" data-jump>All work</a>
+    <a href="#contact" data-jump>Contact</a>
+  </nav>
+  <a class="btn solid small" data-mail>Email me</a>
+</header>
+
+<canvas id="fly" aria-hidden="true"></canvas>
+
+<main id="top">
+
+  <section class="hero">
+    <h1>Sharvin</h1>
+    <div class="hero-foot">
+      <p>Sharvin Tejasvi. A Creative Technologist + Multidisciplinary Designer,<br>from Jaipur.</p>
+      <div class="actions">
+        <a class="btn solid" href="#start" data-jump>See the work</a>
+        <a class="btn" data-mail>Email me</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tape" aria-label="What I do">
+    <div class="marquee words" data-marquee="80" aria-hidden="true">
+      <ul class="track"><li>Video</li><li>Photography</li><li>Design</li><li>Code</li><li>Events</li><li>Campaigns</li></ul>
+    </div>
+    <div class="marquee film" data-marquee="-45"><ul class="track" id="film"></ul></div>
+    <p class="film-hint">Drag or swipe the pictures to push them either way.</p>
+  </section>
+
+  <section data-sc-act="pin" data-sc-span="2.6" data-act="why">
+    <div data-sc-stage class="why">
+      <p data-words>I'm a creative before anything else. I chose PR and marketing because it brings everything I'm into under one roof. My best work comes from collaborating, and I taught myself to edit videos.</p>
+    </div>
+  </section>
+
+  <section data-sc-act="pin" data-sc-span="3.6" data-act="punch">
+    <div data-sc-stage class="punch">
+      <h2 aria-label="And I'm a marketer that loves tech"><span>And I’m a</span><span>marketer</span><span>that loves</span><span>tech</span></h2>
+    </div>
+  </section>
+
+  <section id="start" data-sc-act="pan" data-sc-span="5">
+    <div data-sc-stage class="start">
+      <div class="rail" data-sc-pan="0" id="rail">
+        <div class="rail-intro">
+          <h2>Start here</h2>
+          <p>The pieces I'd show first. Click any one to open it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wall" aria-label="Photography and creative work">
+    <div class="cols" id="wall"></div>
+    <h2>Shot,<br>not stock</h2>
+  </section>
+
+  <section id="index" class="index">
+    <h2>All the work</h2>
+    <p class="index-lede">Open a row. Everything is in here.</p>
+    <ul id="rows"></ul>
+    <img class="peek" alt="" aria-hidden="true">
+  </section>
+
+  <section class="numbers" id="numbers">
+    <!-- fallback only: the live values come from the admin page -->
+    <div><strong data-sc-count="0 2,500">0</strong><p>Tickets sold for DkIT SU events</p><small>Freshers 1,000 · Refreshers 500 · Christmas party 1,000</small></div>
+  </section>
+
+  <section id="contact" class="close">
+    <div class="close-copy">
+      <h2>Let's make<br>something</h2>
+      <a class="btn solid" data-mail>Email me</a>
+      <ul class="links">
+        <li><a href="https://www.linkedin.com/in/lefotugrapher" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://www.instagram.com/lefotugrapher/" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://github.com/lefotugrapher" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://kayzee-room.vercel.app/room" target="_blank" rel="noopener">3D portfolio</a></li>
+      </ul>
+    </div>
+    <div class="marquee words outline" data-marquee="120" aria-hidden="true">
+      <ul class="track"><li>Say hello</li><li>Say hello</li><li>Say hello</li></ul>
+    </div>
+    <footer><span>Made in Dundalk, Ireland. Keep scrolling and it starts again.</span><span>Visits are logged (IP address, referrer, device, and errors or clicks that went wrong) and kept 90 days. No cookies.</span><a href="#top" data-jump>Back to top</a></footer>
+  </section>
+
+  <div class="seam" aria-hidden="true" inert></div>
+</main>
+
+<dialog class="viewer" aria-labelledby="v-title">
+  <div class="v-bar">
+    <div><h2 id="v-title"></h2><p id="v-via"></p></div>
+    <button type="button" class="btn small" data-close>Close</button>
+  </div>
+  <div class="v-stage"></div>
+  <p id="v-line"></p>
+  <div class="v-foot">
+    <button type="button" class="btn small" data-step="-1">Previous</button>
+    <a class="btn small" id="v-link" target="_blank" rel="noopener">Open original</a>
+    <button type="button" class="btn small solid" data-step="1">Next</button>
+  </div>
+</dialog>
+
+<script src="scrollcraft.js"></script>
+<!-- work list, thumbnails and videos all come from the live portfolio -->
+<script src="data.js"></script>
+
+<script src="page.js"></script>
+<script src="vendor/driver.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>
