@@ -1,0 +1,165 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work Â· Sharvin</title>
+  <link rel="stylesheet" href="scrollcraft.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .work-page {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: calc(6rem + 3vh) var(--pad) 6rem;
+      background: #fff;
+      color: #000;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+      color: #555;
+      text-decoration: none;
+    }
+    .back-link:hover { color: #000; }
+    .work-head h1 {
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      letter-spacing: -0.04em;
+      line-height: 0.98;
+      text-transform: uppercase;
+    }
+    .work-head p {
+      margin-top: 0.9rem;
+      color: #555;
+      max-width: 48ch;
+      font-size: 1.05rem;
+    }
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 2rem 0 2.5rem;
+    }
+    .cat-tabs a {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,0.16);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #000;
+    }
+    .cat-tabs a.active,
+    .cat-tabs a:hover {
+      background: #000;
+      color: #fff;
+      border-color: #000;
+    }
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+      gap: 2rem 1.5rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .work-grid a {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+    .work-grid img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #f0f0f0;
+    }
+    .work-grid h3 {
+      margin-top: 0.7rem;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .work-grid small {
+      display: block;
+      margin-top: 0.2rem;
+      color: #666;
+      font-size: 0.85rem;
+    }
+    .bar {
+      background: #fff;
+      color: #000;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+    }
+    .bar .brand, .bar nav a { color: #000; }
+    .bar .cta { background: #000; color: #fff; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html">Sharvin</a>
+    <nav aria-label="Primary">
+      <a href="selected-work.html">Start here</a>
+      <a href="index.html#index">All work</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <a class="cta" href="mailto:mittalkshitiz13@gmail.com?subject=Loved%20your%20portfolio&body=Hi%20Sharvin%2C">Email me</a>
+  </header>
+
+  <main class="work-page">
+    <a class="back-link" href="index.html#index">â† Back to All the work</a>
+    <div class="work-head">
+      <h1 id="cat-title">Work</h1>
+      <p id="cat-blurb"></p>
+    </div>
+    <nav class="cat-tabs" id="cat-tabs" aria-label="Categories"></nav>
+    <ul class="work-grid" id="work-grid"></ul>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    (() => {
+      const D = window.KW || {};
+      const S = D.sections || [];
+      const byId = new Map(S.map(([id, , items]) => [id, items || []]));
+      const pickAll = ids => ids.flatMap(id => byId.get(id) || []).filter(i => i && i[4]);
+
+      const CATEGORIES = [
+        { id: 'branding', name: 'BRANDING', blurb: 'Identities, systems, and the rules that hold them together.', sources: ['brand', 'sharpz'] },
+        { id: 'graphic-design', name: 'GRAPHIC DESIGN', blurb: 'Posters, layouts, type, and visuals built to stop a scroll.', sources: ['creative', 'brand'] },
+        { id: 'media-photography', name: 'MEDIA & PHOTOGRAPHY', blurb: 'Frames, reels, and edits shot on the spot.', sources: ['photo', 'video'] },
+        { id: 'motion-3d', name: 'MOTION/3D', blurb: 'Moving type, looping renders, and depth on a flat screen.', sources: ['video', 'interviews'] },
+        { id: 'coding-work', name: 'CODING WORK', blurb: "Things I build with code when I'm not designing.", sources: ['code'] },
+        { id: 'creative-experiments', name: 'CREATIVE EXPERIMENTS', blurb: 'Side quests, weird prototypes, and ideas tested fast.', sources: ['creative', 'code'] },
+        { id: 'illustration-sketchbook', name: 'ILLUSTRATION & SKETCHBOOK', blurb: 'Rough lines, doodles, and work before it gets polished.', sources: ['creative', 'photo'] },
+        { id: 'campaigns', name: 'CAMPAIGNS', blurb: 'Concepts turned into full rollouts across print and screen.', sources: ['sharpz', 'posts'] },
+      ];
+
+      const params = new URLSearchParams(location.search);
+      const activeId = 'motion-3d';
+      const active = CATEGORIES.find(c => c.id === activeId) || CATEGORIES[0];
+
+      document.title = `${active.name} Â· Sharvin`;
+      document.getElementById('cat-title').textContent = active.name;
+      document.getElementById('cat-blurb').textContent = active.blurb;
+
+      document.getElementById('cat-tabs').innerHTML = CATEGORIES.map(c =>
+        `<a href="${c.id}.html" class="${c.id === active.id ? 'active' : ''}">${c.name}</a>`
+      ).join('');
+
+      const items = pickAll(active.sources);
+      const grid = document.getElementById('work-grid');
+      if (!items.length) {
+        grid.innerHTML = '<li><p style="color:#666;">More work coming soon.</p></li>';
+      } else {
+        grid.innerHTML = items.map(i => {
+          const [, title, desc, , thumb, , via] = i;
+          return `<li><a href="index.html#index"><img src="thumbs/${thumb}.jpg" alt="${String(title || '').replace(/"/g, '&quot;')}" loading="lazy"><h3>${title || ''}</h3>${desc || via ? `<small>${desc || via}</small>` : ''}</a></li>`;
+        }).join('');
+      }
+    })();
+  </script>
+</body>
+</html>
+

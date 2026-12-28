@@ -162,7 +162,7 @@
           (i.thumb ? img(i) : `<div class="textcard">${esc(i.title)}</div>`) +
           `<h3>${esc(i.title)}</h3>` + (/concept|unofficial/i.test(i.via || '') ? `<small>${esc(i.via)}</small>` : ''))}</li>`).join('') + '</ul>' +
           '<div class="slide-btns"><button type="button" data-slide="-1" disabled>Previous</button><button type="button" data-slide="1">Next</button></div>' +
-          '<a class="more-link" href="work.html?category=' + encodeURIComponent(s.id) + '" style="display:inline-block;margin-top:1.25rem;padding:.55rem 1.2rem;border:1.5px solid #000;border-radius:999px;font-size:.9rem;font-weight:700;text-decoration:none;color:#000;">More →</a>';
+          '<a class="more-link" href="' + encodeURIComponent(s.id) + '.html" style="display:inline-block;margin-top:1.25rem;padding:.55rem 1.2rem;border:1.5px solid #000;border-radius:999px;font-size:.9rem;font-weight:700;text-decoration:none;color:#000;">More →</a>';
         sideways(panel);
       }
       measure();
