@@ -79,15 +79,16 @@
   });
 
   // index rows
+  const pick = (ids, n = 4) => withThumb(ids).slice(0, n);
   const CATEGORIES = [
-    { id: 'branding', name: 'BRANDING', items: [], blurb: 'Identities, systems, and the rules that hold them together.' },
-    { id: 'graphic-design', name: 'GRAPHIC DESIGN', items: [], blurb: 'Posters, layouts, type, and visuals built to stop a scroll.' },
-    { id: 'media-photography', name: 'MEDIA & PHOTOGRAPHY', items: [], blurb: 'Frames, reels, and edits shot on the spot.' },
-    { id: 'motion-3d', name: 'MOTION/3D', items: [], blurb: 'Moving type, looping renders, and depth on a flat screen.' },
-    { id: 'coding-work', name: 'CODING WORK', items: [], blurb: "Things I build with code when I'm not designing." },
-    { id: 'creative-experiments', name: 'CREATIVE EXPERIMENTS', items: [], blurb: 'Side quests, weird prototypes, and ideas tested fast.' },
-    { id: 'illustration-sketchbook', name: 'ILLUSTRATION & SKETCHBOOK', items: [], blurb: 'Rough lines, doodles, and work before it gets polished.' },
-    { id: 'campaigns', name: 'CAMPAIGNS', items: [], blurb: 'Concepts turned into full rollouts across print and screen.' },
+    { id: 'branding', name: 'BRANDING', items: pick(['brand', 'sharpz'], 4), blurb: 'Identities, systems, and the rules that hold them together.' },
+    { id: 'graphic-design', name: 'GRAPHIC DESIGN', items: pick(['creative', 'brand'], 4), blurb: 'Posters, layouts, type, and visuals built to stop a scroll.' },
+    { id: 'media-photography', name: 'MEDIA & PHOTOGRAPHY', items: pick(['photo', 'video'], 4), blurb: 'Frames, reels, and edits shot on the spot.' },
+    { id: 'motion-3d', name: 'MOTION/3D', items: pick(['video', 'interviews'], 4), blurb: 'Moving type, looping renders, and depth on a flat screen.' },
+    { id: 'coding-work', name: 'CODING WORK', items: pick(['code'], 4), blurb: "Things I build with code when I'm not designing." },
+    { id: 'creative-experiments', name: 'CREATIVE EXPERIMENTS', items: pick(['creative', 'code'], 4), blurb: 'Side quests, weird prototypes, and ideas tested fast.' },
+    { id: 'illustration-sketchbook', name: 'ILLUSTRATION & SKETCHBOOK', items: pick(['creative', 'photo'], 4), blurb: 'Rough lines, doodles, and work before it gets polished.' },
+    { id: 'campaigns', name: 'CAMPAIGNS', items: pick(['sharpz', 'posts'], 4), blurb: 'Concepts turned into full rollouts across print and screen.' },
   ];
   const rows = $('#rows');
   rows.innerHTML = CATEGORIES.map(s => `
@@ -160,7 +161,7 @@
         panel.innerHTML = (s.blurb ? `<p>${esc(s.blurb)}</p>` : '') + '<ul class="grid">' + s.items.map(i => `<li style="--r:${i.thumb ? (wh(i.thumb)[0] / wh(i.thumb)[1]).toFixed(3) : 1.6}">${link(i,
           (i.thumb ? img(i) : `<div class="textcard">${esc(i.title)}</div>`) +
           `<h3>${esc(i.title)}</h3>` + (/concept|unofficial/i.test(i.via || '') ? `<small>${esc(i.via)}</small>` : ''))}</li>`).join('') + '</ul>' +
-          '<div class="slide-btns"><button type="button" data-slide="-1" disabled>Previous</button><button type="button" data-slide="1">Next</button></div>';
+          '<div class="slide-btns"><button type="button" data-slide="-1" disabled>Previous</button><button type="button" data-slide="1">Next</button><a class="more-link" href="work.html?category=' + encodeURIComponent(s.id) + '" style="margin-left:auto;align-self:center;font-weight:600;text-decoration:none;color:inherit;">More →</a></div>';
         sideways(panel);
       }
       measure();
