@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selected Work · Sharvin</title>
+  <link rel="stylesheet" href="scrollcraft.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .selected-page {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: calc(6rem + 4vh) var(--pad) 6rem;
+      background: #000;
+      color: #fff;
+    }
+    .selected-head {
+      max-width: 44rem;
+      margin-bottom: 3.5rem;
+    }
+    .selected-head h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+    }
+    .selected-head p {
+      margin-top: 1rem;
+      color: var(--sc-ink-soft);
+      max-width: 40ch;
+    }
+    .selected-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+      gap: 2rem;
+    }
+    .selected-empty {
+      padding: 3rem 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--sc-ink-soft);
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+      color: var(--sc-ink-soft);
+      text-decoration: none;
+    }
+    .back-link:hover {
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html">Sharvin</a>
+    <nav aria-label="Primary">
+      <a href="selected-work.html">Selected Work</a>
+      <a href="index.html#index">All work</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <a class="cta" href="mailto:mittalkshitiz13@gmail.com?subject=Loved%20your%20portfolio&body=Hi%20Sharvin%2C">Email me</a>
+  </header>
+
+  <main class="selected-page">
+    <a class="back-link" href="index.html#start">← Back</a>
+    <div class="selected-head">
+      <h1>Selected Work</h1>
+      <p>The pieces I'd show first.</p>
+    </div>
+    <div class="selected-grid" id="selected-grid">
+      <p class="selected-empty">Selected work will be added here.</p>
+    </div>
+  </main>
+</body>
+</html>
