@@ -42,17 +42,13 @@
     .mark {
       display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      transition: opacity .2s ease;
     }
-    .mark-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: conic-gradient(#a30a0a 0deg 270deg, #dc1c13 270deg 360deg);
-      display: block;
-      transition: transform .25s ease;
-    }
-    .mark:hover .mark-dot { transform: rotate(90deg); }
+    .mark:hover { opacity: 0.72; }
     .top-actions {
       display: flex;
       align-items: center;
@@ -282,9 +278,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="mark" href="index.html#index" aria-label="Back to portfolio">
-      <span class="mark-dot"></span>
-    </a>
+    <a class="mark" href="index.html#index" aria-label="Back to portfolio">Sharvin</a>
     <div class="top-actions">
       <a href="index.html#index">&larr; Back</a>
       <button type="button" id="info-btn">Info</button>
