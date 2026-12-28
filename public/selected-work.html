@@ -8,38 +8,130 @@
     <script type="module" crossorigin src="/assets/index-CJ0S4AQC.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-CEM0i_R_.css">
     <style>
-      @keyframes sign-shimmer {
-        0% {
-          background-position: -120% 0;
-        }
-        100% {
-          background-position: 220% 0;
-        }
-      }
-      .sign-glint {
-        z-index: 2;
-        opacity: 0.7;
-        background: linear-gradient(
-          110deg,
-          transparent 32%,
-          rgba(255, 255, 255, 0.22) 44%,
-          rgba(255, 255, 255, 0.85) 50%,
-          rgba(255, 255, 255, 0.22) 56%,
-          transparent 68%
-        );
-        background-size: 200% 100%;
-        background-repeat: no-repeat;
+      /*
+       * Pointer-driven surface reflection.
+       * The app bundle already eases --glint-x from pointer coordinates.
+       * No CSS keyframes: the highlight only changes position as the cursor moves.
+       */
+      .stage-glint {
+        position: absolute;
+        z-index: 9999;
+        pointer-events: none !important;
+        border-radius: 50%;
+        overflow: hidden;
         mix-blend-mode: screen;
-        animation: sign-shimmer 3.2s ease-in-out infinite;
+        opacity: .78;
+        background: linear-gradient(
+          105deg,
+          transparent calc(var(--glint-x, 50%) - 11%),
+          rgba(255, 150, 215, .14) calc(var(--glint-x, 50%) - 7%),
+          rgba(255, 255, 255, .48) calc(var(--glint-x, 50%) - 3%),
+          rgba(255, 255, 255, .96) var(--glint-x, 50%),
+          rgba(255, 255, 255, .62) calc(var(--glint-x, 50%) + 2%),
+          rgba(155, 230, 255, .32) calc(var(--glint-x, 50%) + 5%),
+          transparent calc(var(--glint-x, 50%) + 11%)
+        );
+        transform: translateZ(2px);
+        will-change: background;
       }
-      @media (prefers-reduced-motion: reduce) {
-        .sign-glint {
-          animation: none;
-        }
+
+      /* Keep the original image-masked glint from doubling the stage glint. */
+      .sign-glint {
+        opacity: 0 !important;
+        animation: none !important;
       }
     </style>
   </head>
   <body>
     <div id="root"></div>
+
+    <script>
+      (() => {
+        const root = document.getElementById("root");
+        if (!root) return;
+
+        let stageObserver;
+        let resizeObserver;
+        let scheduled = false;
+
+        const updateGlintPosition = () => {
+          scheduled = false;
+
+          const stage = root.querySelector(".sign-stage");
+          const signWrap = stage && stage.querySelector(".sign-wrap");
+          const poster = signWrap && signWrap.querySelector(".poster");
+
+          if (!stage || !signWrap || !poster || !poster.complete || !poster.naturalWidth) {
+            return;
+          }
+
+          let glint = stage.querySelector(":scope > .stage-glint");
+          if (!glint) {
+            glint = document.createElement("span");
+            glint.className = "stage-glint";
+            glint.setAttribute("aria-hidden", "true");
+            stage.appendChild(glint);
+          }
+
+          /*
+           * Match the sign's circular face inside first.webp.
+           * The poster is a tall 2:1 image: the circular face is the top,
+           * nearly full-width portion. Use the same layout measurements as
+           * .sign-wrap so the glint shares the stage's 3D pointer tilt.
+           */
+          const stageWidth = stage.clientWidth;
+          const stageHeight = stage.clientHeight;
+          const posterWidth = signWrap.offsetWidth;
+          const posterHeight = signWrap.offsetHeight;
+
+          if (!stageWidth || !stageHeight || !posterWidth || !posterHeight) return;
+
+          const faceInsetX = posterWidth * 0.021;
+          const faceInsetY = posterWidth * 0.018;
+          const faceDiameter = posterWidth * 0.958;
+
+          const left = (stageWidth - posterWidth) / 2 + faceInsetX;
+          const top = stageHeight / 2 - posterHeight * 0.207207 + faceInsetY;
+
+          glint.style.left = left + "px";
+          glint.style.top = top + "px";
+          glint.style.width = faceDiameter + "px";
+          glint.style.height = faceDiameter + "px";
+        };
+
+        const scheduleUpdate = () => {
+          if (scheduled) return;
+          scheduled = true;
+          requestAnimationFrame(updateGlintPosition);
+        };
+
+        const attachObservers = () => {
+          const stage = root.querySelector(".sign-stage");
+          const signWrap = stage && stage.querySelector(".sign-wrap");
+          const poster = signWrap && signWrap.querySelector(".poster");
+
+          if (resizeObserver) resizeObserver.disconnect();
+          if (stage && signWrap) {
+            resizeObserver = new ResizeObserver(scheduleUpdate);
+            resizeObserver.observe(stage);
+            resizeObserver.observe(signWrap);
+          }
+          if (poster && !poster.complete) {
+            poster.addEventListener("load", scheduleUpdate, { once: true });
+          }
+          scheduleUpdate();
+        };
+
+        const mutationObserver = new MutationObserver(() => {
+          attachObservers();
+        });
+        mutationObserver.observe(root, { childList: true, subtree: true });
+
+        window.addEventListener("resize", scheduleUpdate, { passive: true });
+        window.addEventListener("orientationchange", scheduleUpdate, { passive: true });
+
+        attachObservers();
+      })();
+    </script>
   </body>
 </html>
