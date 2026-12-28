@@ -8,51 +8,72 @@
     <script type="module" crossorigin src="/assets/index-CJ0S4AQC.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-CEM0i_R_.css">
     <style>
-      @keyframes sign-shimmer {
-        0% {
-          background-position: -120% 0;
-        }
-        100% {
-          background-position: 220% 0;
-        }
-      }
+      /* Cursor-reactive shimmer reflection over the circular sign face (not the pole) */
       .sign-stage::after {
         content: "";
         position: absolute;
-        inset: 0;
-        z-index: 50;
+        left: 50%;
+        top: 50%;
+        width: min(91.373vw, 79.036dvh);
+        height: min(91.373vw, 79.036dvh);
+        transform: translate(-50%, -20.7207%);
+        border-radius: 50%;
         pointer-events: none;
+        z-index: 50;
         background: linear-gradient(
-          112deg,
-          transparent 26%,
-          rgba(255, 255, 255, 0.12) 33%,
-          rgba(255, 195, 230, 0.30) 39%,
-          rgba(255, 255, 255, 0.42) 45%,
-          rgba(185, 240, 255, 0.30) 51%,
-          rgba(255, 255, 255, 0.12) 57%,
-          transparent 64%
+          calc(115deg + var(--shine-angle, 20deg)),
+          transparent 28%,
+          rgba(255, 255, 255, 0.04) 38%,
+          rgba(255, 255, 255, 0.38) 48%,
+          rgba(255, 255, 255, 0.12) 52%,
+          transparent 65%
         );
-        background-size: 240% 100%;
+        background-size: 200% 200%;
+        background-position: var(--shine-x, 50%) var(--shine-y, 50%);
         background-repeat: no-repeat;
+        opacity: var(--shine-opacity, 0);
         mix-blend-mode: screen;
-        -webkit-mask-image: url(/assets/first.webp);
-        mask-image: url(/assets/first.webp);
-        -webkit-mask-size: min(91.373vw, 79.036dvh) auto;
-        mask-size: min(91.373vw, 79.036dvh) auto;
-        -webkit-mask-position: 50% calc(50% + min(91.373vw, 79.036dvh) * 0.292793);
-        mask-position: 50% calc(50% + min(91.373vw, 79.036dvh) * 0.292793);
-        -webkit-mask-repeat: no-repeat;
-        mask-repeat: no-repeat;
-        animation: sign-shimmer 4s ease-in-out infinite;
+        transition: opacity 250ms ease;
+        will-change: background-position, opacity;
       }
       @media (prefers-reduced-motion: reduce) {
         .sign-stage::after {
-          animation: none;
+          opacity: 0 !important;
         }
       }
     </style>
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      (() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (reduced.matches) return;
+
+        window.addEventListener('pointermove', (e) => {
+          const x = e.clientX / window.innerWidth;
+          const y = e.clientY / window.innerHeight;
+          const rotateX = (0.5 - y) * 15;
+          const rotateY = (x - 0.5) * 15;
+
+          const root = document.documentElement;
+          // Move shimmer opposite to cursor
+          root.style.setProperty('--shine-x', `${50 + (x - 0.5) * -100}%`);
+          root.style.setProperty('--shine-y', `${50 + (y - 0.5) * -100}%`);
+          // Adjust shimmer angle with tilt
+          root.style.setProperty('--shine-angle', `${20 + rotateY * 2}deg`);
+          // Stronger reflection with more movement
+          const intensity = Math.min(0.65, Math.sqrt(rotateX ** 2 + rotateY ** 2) / 14);
+          root.style.setProperty('--shine-opacity', intensity.toFixed(3));
+        }, { passive: true });
+
+        document.documentElement.addEventListener('pointerleave', () => {
+          const root = document.documentElement;
+          root.style.setProperty('--shine-opacity', '0');
+          root.style.setProperty('--shine-x', '50%');
+          root.style.setProperty('--shine-y', '50%');
+        });
+      })();
+    </script>
   </body>
 </html>
