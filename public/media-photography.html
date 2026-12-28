@@ -3,108 +3,513 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MEDIA & PHOTOGRAPHY &middot; Sharvin</title>
+  <title>Media &amp; Photography &middot; Sharvin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: #0b0b0d;
-      color: #f5f5f5;
-      font-family: "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.5;
+    :root {
+      --bg: #0e0e0d;
+      --surface: #181816;
+      --ink: #ebeae5;
+      --muted: rgba(235, 234, 229, 0.56);
+      --line: rgba(235, 234, 229, 0.14);
+      --sans: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Minimal top bar matching isenfilms.com */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding: 1.1rem clamp(1.2rem, 4vw, 3.5rem);
-      background: #0b0b0d;
-      border-bottom: 1px solid #9a9aa233;
+      padding: 1.25rem 1.75rem;
+      pointer-events: none;
     }
-    .brand { font-weight: 800; font-size: 1rem; text-decoration: none; color: #f5f5f5; letter-spacing: -0.02em; }
-    .topbar nav { display: flex; gap: 1.4rem; font-size: 0.9rem; }
-    .topbar nav a { color: #9a9aa2; text-decoration: none; }
-    .topbar nav a:hover { color: #f5f5f5; }
-    .cta {
-      padding: 0.45rem 1rem;
-      border-radius: 999px;
-      background: #f5a623;
-      color: #fff;
+    .topbar > * { pointer-events: auto; }
+    .mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .mark-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: conic-gradient(#a30a0a 0deg 270deg, #dc1c13 270deg 360deg);
+      display: block;
+      transition: transform .25s ease;
+    }
+    .mark:hover .mark-dot { transform: rotate(90deg); }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
       font-size: 0.85rem;
-      font-weight: 700;
-      text-decoration: none;
+      color: var(--muted);
     }
-    main { max-width: 1320px; margin: 0 auto; padding: clamp(2.5rem, 6vw, 5rem) clamp(1.2rem, 4vw, 3.5rem) 5rem; }
-    .back { display: inline-block; margin-bottom: 1.8rem; font-size: 0.9rem; color: #9a9aa2; text-decoration: none; }
-    .back:hover { color: #f5f5f5; }
-    h1 { font-size: clamp(2.6rem, 7vw, 5.8rem); line-height: 0.94; letter-spacing: -0.04em; }
-    .blurb { margin-top: 1rem; max-width: 48ch; font-size: clamp(1rem, 1.5vw, 1.2rem); color: #9a9aa2; }
-    .accent-bar { width: 4.5rem; height: 4px; background: #f5a623; margin: 1.6rem 0 2.2rem; }
-    .cats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.8rem; }
-    .cats a {
-      padding: 0.4rem 0.85rem;
-      border-radius: 999px;
-      border: 1px solid #9a9aa255;
-      color: #f5f5f5;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-decoration: none;
+    .top-actions button, .top-actions a {
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
     }
-    .cats a[href="media-photography.html"], .cats a:hover { background: #f5a623; border-color: #f5a623; color: #fff; }
+    .top-actions button:hover, .top-actions a:hover { color: var(--ink); }
+
+    /* Main split layout */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 34%) 1fr;
+      gap: clamp(1.5rem, 3.5vw, 3.5rem);
+      padding: 5.5rem clamp(1.25rem, 3vw, 2.5rem) 4rem;
+      align-items: start;
+    }
+
+    /* Sticky left vectorscope */
+    .scope-col {
+      position: sticky;
+      top: 5.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.15rem;
+    }
+    .scope-wrap {
+      position: relative;
+      width: min(100%, 420px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+    .scope-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+    }
+    .reticle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.45);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .reticle::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: var(--pick, #8f8a93);
+    }
+
+    .readout {
+      display: flex;
+      gap: 1.1rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .readout b { color: var(--ink); font-weight: 500; }
+
+    .brand-match {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .brand-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8f8a93;
+      border: 1px solid rgba(255,255,255,0.2);
+      flex: none;
+    }
+    .brand-match input {
+      width: 82px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 0.15rem 0;
+      outline: none;
+    }
+    .brand-match input:focus { border-bottom-color: var(--ink); }
+    .brand-match button {
+      background: none;
+      border: 0;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      opacity: 0.82;
+    }
+    .brand-match button:hover { opacity: 1; }
+
+    .scope-note {
+      max-width: 34ch;
+      text-align: center;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    /* Right photo grid */
     .grid {
       list-style: none;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-      gap: 2rem 1.5rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
     }
-    .card {
-      background: #15151a;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 4px;
-      box-shadow: none;
+    .frame {
+      position: relative;
+      aspect-ratio: 4 / 5;
       overflow: hidden;
-      transition: transform .2s ease;
+      background: var(--surface);
     }
-    .card:hover { transform: translateY(-4px); }
-    .card a { display: block; color: inherit; text-decoration: none; }
-    .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: rgba(128,128,128,.12); }
-    .card-body { padding: 1rem 1.1rem 1.2rem; }
-    .card h3 { font-size: 1.05rem; letter-spacing: -0.01em; }
-    .card p { margin-top: 0.3rem; font-size: 0.85rem; color: #9a9aa2; }
-    @media (max-width: 640px) { .topbar nav { display: none; } }
+    .frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .45s cubic-bezier(.16,1,.3,1);
+    }
+    .frame:hover img { transform: scale(1.03); }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0.85rem;
+      background: linear-gradient(to top, rgba(10,10,9,.88) 0%, rgba(10,10,9,.15) 45%, transparent 100%);
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+    .frame:hover .overlay { opacity: 1; }
+    .frame-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .swatch span {
+      display: block;
+      height: 16px;
+      border-radius: 2px;
+    }
+    .swatch code {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      color: rgba(235, 234, 229, 0.78);
+    }
+
+    /* Info modal */
+    .info-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(14, 14, 13, 0.82);
+      backdrop-filter: blur(8px);
+    }
+    .info-modal.open { display: flex; }
+    .info-card {
+      max-width: 440px;
+      width: 100%;
+      padding: 2rem;
+      background: #171715;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .info-card h2 { font-size: 1.15rem; font-weight: 500; margin-bottom: 0.75rem; }
+    .info-card p { font-size: 0.88rem; line-height: 1.6; color: var(--muted); margin-bottom: 1.25rem; }
+    .info-card button {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .info-card button:hover { border-color: var(--ink); }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; padding-top: 4.5rem; }
+      .scope-col { position: static; margin-bottom: 1rem; }
+      .scope-wrap { width: min(88vw, 340px); }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="index.html">Sharvin</a>
-    <nav aria-label="Primary">
-      <a href="selected-work.html">Start here</a>
-      <a href="index.html#index">All work</a>
-      <a href="index.html#contact">Contact</a>
-    </nav>
-    <a class="cta" href="mailto:mittalkshitiz13@gmail.com?subject=Loved%20your%20portfolio&body=Hi%20Sharvin%2C">Email me</a>
+    <a class="mark" href="index.html#index" aria-label="Back to portfolio">
+      <span class="mark-dot"></span>
+    </a>
+    <div class="top-actions">
+      <a href="index.html#index">&larr; Back</a>
+      <button type="button" id="info-btn">Info</button>
+    </div>
   </header>
-  <main>
-    <a class="back" href="index.html#index">&larr; Back to All the work</a>
-    <h1>MEDIA & PHOTOGRAPHY</h1>
-    <p class="blurb">Frames, reels, and edits shot on the spot.</p>
-    <div class="accent-bar"></div>
-    <ul class="grid" id="grid"></ul>
+
+  <main class="layout">
+    <aside class="scope-col" aria-label="Color wheel filter">
+      <div class="scope-wrap" id="scope-wrap">
+        <canvas id="scope" width="520" height="520"></canvas>
+        <div class="reticle" id="reticle"></div>
+      </div>
+      <div class="readout">
+        <span>HUE <b id="hue-val">025&deg;</b></span>
+        <span>SAT <b id="sat-val">05%</b></span>
+      </div>
+      <div class="brand-match">
+        <span>Brand colour</span>
+        <span class="brand-swatch" id="brand-swatch"></span>
+        <input type="text" id="hex-input" value="#8f8a93" maxlength="7" aria-label="Hex colour">
+        <button type="button" id="match-btn">Match</button>
+      </div>
+      <p class="scope-note">Drag the point, or paste a brand colour to see frames that sit in it. Hover a frame for its palette.</p>
+    </aside>
+
+    <section aria-label="Photography archive">
+      <ul class="grid" id="grid"></ul>
+    </section>
   </main>
+
+  <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="info-card">
+      <h2 id="info-title">Media &amp; Photography</h2>
+      <p>Frames, reels, and edits shot by Sharvin Tejasvi in Jaipur. Every image is sampled onto the colour wheel on the left so you can explore the archive by hue and saturation.</p>
+      <button type="button" id="info-close">Close</button>
+    </div>
+  </div>
+
   <script src="data.js"></script>
   <script>
     (() => {
-      const byId = new Map((typeof S !== "undefined" ? S : []).map(([id, , items]) => [id, items || []]));
-      const items = ["photo","video"].flatMap(id => byId.get(id) || []).filter(i => i && i[5]);
-      const grid = document.getElementById("grid");
-      grid.innerHTML = items.length ? items.map(i => {
-        const [, title, desc, , , thumb, via] = i;
-        return `<li class="card"><a href="index.html#index"><img src="thumbs/${thumb}.jpg" alt="${String(title || "").replace(/"/g, "&quot;")}" loading="lazy"><div class="card-body"><h3>${title || ""}</h3><p>${desc || via || ""}</p></div></a></li>`;
-      }).join("") : `<li><p class="blurb">More work coming soon.</p></li>`;
+      const byId = new Map((typeof S !== 'undefined' ? S : []).map(([id, , items]) => [id, items || []]));
+      const raw = ['photo', 'video', 'creative']
+        .flatMap(id => byId.get(id) || [])
+        .filter(i => i && i[5]);
+
+      const grid = document.getElementById('grid');
+      const scope = document.getElementById('scope');
+      const ctx = scope.getContext('2d');
+      const wrap = document.getElementById('scope-wrap');
+      const reticle = document.getElementById('reticle');
+      const hueEl = document.getElementById('hue-val');
+      const satEl = document.getElementById('sat-val');
+      const hexInput = document.getElementById('hex-input');
+      const brandSwatch = document.getElementById('brand-swatch');
+      const matchBtn = document.getElementById('match-btn');
+
+      const rgbToHsl = (r, g, b) => {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+          }
+          h *= 60;
+        }
+        return [h, s * 100, l * 100];
+      };
+      const toHex = (r, g, b) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      const hexToRgb = hex => {
+        const clean = hex.replace('#', '').trim();
+        if (!/^[0-9a-f]{6}$/i.test(clean)) return null;
+        return [parseInt(clean.slice(0, 2), 16), parseInt(clean.slice(2, 4), 16), parseInt(clean.slice(4, 6), 16)];
+      };
+
+      const frames = raw.map(item => ({
+        title: item[1] || 'Untitled',
+        thumb: `thumbs/${item[5]}.jpg`,
+        hsl: [25, 5, 50],
+        palette: ['#2d2b2e', '#5d5c61', '#828088', '#a9a0b0', '#d5d2cc'],
+        el: null,
+      }));
+
+      const dots = [];
+      const drawScope = () => {
+        const W = scope.width, H = scope.height, cx = W / 2, cy = H / 2, R = W * 0.47;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#1d1d1b';
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Concentric rings
+        ctx.strokeStyle = 'rgba(235,234,229,0.12)';
+        ctx.lineWidth = 1;
+        [0.25, 0.5, 0.75, 1].forEach(k => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * k, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Radial axes & labels
+        const labels = [['R', -120], ['MG', -30], ['B', 15], ['CY', 75], ['G', 135], ['YL', 180]];
+        ctx.font = '500 13px "Geist Mono", monospace';
+        ctx.fillStyle = 'rgba(235,234,229,0.45)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        labels.forEach(([txt, deg]) => {
+          const rad = deg * Math.PI / 180;
+          ctx.strokeStyle = 'rgba(235,234,229,0.08)';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(rad) * R, cy + Math.sin(rad) * R);
+          ctx.stroke();
+          ctx.fillText(txt, cx + Math.cos(rad) * (R * 0.86), cy + Math.sin(rad) * (R * 0.86));
+        });
+
+        // Color scatter dots from images
+        for (const d of dots) {
+          const rad = (d.h - 120) * Math.PI / 180;
+          const dist = Math.min(1, d.s / 100) * R * 0.92;
+          ctx.fillStyle = d.color;
+          ctx.fillRect(cx + Math.cos(rad) * dist, cy + Math.sin(rad) * dist, 2, 2);
+        }
+      };
+
+      const samplePalette = (img, frame) => {
+        const c = document.createElement('canvas');
+        c.width = 24; c.height = 24;
+        const g = c.getContext('2d');
+        g.drawImage(img, 0, 0, 24, 24);
+        const data = g.getImageData(0, 0, 24, 24).data;
+        const buckets = [];
+        let sumH = 0, sumS = 0, count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], gr = data[i + 1], b = data[i + 2];
+          const [h, s, l] = rgbToHsl(r, gr, b);
+          if (i % 16 === 0) dots.push({ h, s, color: `rgba(${r},${gr},${b},0.65)` });
+          sumH += h; sumS += s; count++;
+          buckets.push({ hex: toHex(r, gr, b), l });
+        }
+        buckets.sort((a, b) => a.l - b.l);
+        const picks = [0.1, 0.3, 0.5, 0.7, 0.9].map(p => buckets[Math.floor(p * (buckets.length - 1))].hex);
+        frame.palette = picks;
+        frame.hsl = [sumH / count, sumS / count, 50];
+        if (frame.el) {
+          const sw = frame.el.querySelector('.swatches');
+          sw.innerHTML = picks.map(hex => `<div class="swatch"><span style="background:${hex}"></span><code>${hex}</code></div>`).join('');
+        }
+      };
+
+      const render = list => {
+        grid.innerHTML = '';
+        list.forEach(f => grid.appendChild(f.el));
+      };
+
+      frames.forEach(f => {
+        const li = document.createElement('li');
+        li.className = 'frame';
+        li.innerHTML = `<img src="${f.thumb}" alt="${f.title.replace(/"/g, '&quot;')}" loading="lazy"><div class="overlay"><div class="frame-title">${f.title}</div><div class="swatches">${f.palette.map(hex => `<div class="swatch"><span style="background:${hex}"></span><code>${hex}</code></div>`).join('')}</div></div>`;
+        const img = li.querySelector('img');
+        img.addEventListener('load', () => {
+          try { samplePalette(img, f); drawScope(); } catch {}
+        }, { once: true });
+        f.el = li;
+      });
+      render(frames);
+      drawScope();
+
+      let activeH = 25, activeS = 5;
+      const updateFilter = (h, s, hex) => {
+        activeH = ((h % 360) + 360) % 360;
+        activeS = Math.max(0, Math.min(100, s));
+        hueEl.textContent = String(Math.round(activeH)).padStart(3, '0') + '°';
+        satEl.textContent = String(Math.round(activeS)).padStart(2, '0') + '%';
+        const rad = (activeH - 120) * Math.PI / 180;
+        const pct = (activeS / 100) * 44;
+        reticle.style.left = `${50 + Math.cos(rad) * pct}%`;
+        reticle.style.top = `${50 + Math.sin(rad) * pct}%`;
+        const color = hex || `hsl(${Math.round(activeH)} ${Math.round(activeS)}% 55%)`;
+        reticle.style.setProperty('--pick', color);
+        brandSwatch.style.background = color;
+        if (hex) hexInput.value = hex;
+
+        const sorted = [...frames].sort((a, b) => {
+          const dhA = Math.min(Math.abs(a.hsl[0] - activeH), 360 - Math.abs(a.hsl[0] - activeH));
+          const dhB = Math.min(Math.abs(b.hsl[0] - activeH), 360 - Math.abs(b.hsl[0] - activeH));
+          const dA = dhA * 0.7 + Math.abs(a.hsl[1] - activeS);
+          const dB = dhB * 0.7 + Math.abs(b.hsl[1] - activeS);
+          return dA - dB;
+        });
+        render(sorted);
+      };
+
+      let dragging = false;
+      const pointerToScope = e => {
+        const r = wrap.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        const dist = Math.min(1, Math.hypot(dx, dy));
+        const deg = Math.atan2(dy, dx) * 180 / Math.PI + 120;
+        updateFilter(deg, dist * 100);
+      };
+      wrap.addEventListener('pointerdown', e => { dragging = true; wrap.setPointerCapture(e.pointerId); pointerToScope(e); });
+      wrap.addEventListener('pointermove', e => { if (dragging) pointerToScope(e); });
+      wrap.addEventListener('pointerup', () => dragging = false);
+
+      const applyHex = () => {
+        const rgb = hexToRgb(hexInput.value);
+        if (!rgb) return;
+        const [h, s] = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+        updateFilter(h, s, hexInput.value.trim());
+      };
+      matchBtn.addEventListener('click', applyHex);
+      hexInput.addEventListener('keydown', e => { if (e.key === 'Enter') applyHex(); });
+
+      const modal = document.getElementById('info-modal');
+      document.getElementById('info-btn').addEventListener('click', () => modal.classList.add('open'));
+      document.getElementById('info-close').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
     })();
   </script>
 </body>
