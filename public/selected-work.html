@@ -8,54 +8,160 @@
     <script type="module" crossorigin src="/assets/index-CJ0S4AQC.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-CEM0i_R_.css">
     <style>
-      @keyframes shimmer-sweep {
-        0% {
-          background-position: -120% 50%;
-        }
-        100% {
-          background-position: 220% 50%;
-        }
-      }
-      .sign-shine {
+      /*
+       * The poster and stickers live in separate stacking contexts. Keep this
+       * overlay as a sibling of #root, then position it from the real poster
+       * bounds at runtime. It must never participate in hit testing.
+       */
+      #composition-shimmer {
         position: fixed;
-        left: 50%;
-        top: 50%;
-        width: min(92vw, 82dvh);
-        height: min(92vw, 82dvh);
-        transform: translate(-50%, -50%);
-        border-radius: 50%;
+        inset: 0;
+        z-index: 2147483000;
         overflow: hidden;
-        pointer-events: none;
-        z-index: 999999;
-        background: linear-gradient(
-          112deg,
-          transparent 20%,
-          rgba(255, 190, 230, 0.25) 26%,
-          rgba(255, 255, 255, 0.72) 30%,
-          rgba(170, 240, 255, 0.25) 34%,
-          transparent 39%,
-          transparent 48%,
-          rgba(255, 190, 230, 0.22) 53%,
-          rgba(255, 255, 255, 0.65) 57%,
-          rgba(170, 240, 255, 0.22) 61%,
-          transparent 66%
-        );
-        background-size: 260% 100%;
-        background-repeat: no-repeat;
-        opacity: 0.7;
-        mix-blend-mode: screen;
-        animation: shimmer-sweep 3.2s linear infinite;
-        will-change: background-position;
+        pointer-events: none !important;
+        opacity: 1;
+        contain: layout paint;
       }
+
+      #composition-shimmer::before,
+      #composition-shimmer::after {
+        content: "";
+        position: absolute;
+        left: var(--composition-left, 0px);
+        top: var(--composition-top, 0px);
+        width: var(--composition-width, 0px);
+        height: var(--composition-height, 0px);
+        border-radius: 50%;
+        pointer-events: none !important;
+        transform: translate3d(0, 0, 0);
+        will-change: background-position;
+        mix-blend-mode: screen;
+        background-repeat: no-repeat;
+        background-size: 320% 100%;
+        animation: composition-shimmer-sweep 3.1s linear infinite;
+      }
+
+      /* Two separate, crisp holographic reflection bands. */
+      #composition-shimmer::before {
+        background-image: linear-gradient(
+          112deg,
+          transparent 0%,
+          transparent 34%,
+          rgba(255, 150, 220, .10) 37%,
+          rgba(255, 255, 255, .92) 39%,
+          rgba(255, 255, 255, .98) 40%,
+          rgba(170, 238, 255, .48) 42%,
+          rgba(255, 255, 255, .10) 44%,
+          transparent 47%,
+          transparent 100%
+        );
+        animation-delay: 0s;
+        opacity: .95;
+      }
+
+      #composition-shimmer::after {
+        background-image: linear-gradient(
+          112deg,
+          transparent 0%,
+          transparent 48%,
+          rgba(180, 235, 255, .10) 51%,
+          rgba(255, 255, 255, .78) 53%,
+          rgba(255, 255, 255, .92) 54%,
+          rgba(255, 170, 225, .42) 56%,
+          rgba(255, 255, 255, .08) 58%,
+          transparent 61%,
+          transparent 100%
+        );
+        animation-delay: -1.55s;
+        opacity: .88;
+      }
+
+      @keyframes composition-shimmer-sweep {
+        from { background-position: -180% 50%; }
+        to   { background-position: 180% 50%; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
-        .sign-shine {
-          display: none;
-        }
+        #composition-shimmer { display: none; }
       }
     </style>
   </head>
   <body>
     <div id="root"></div>
-    <div class="sign-shine" aria-hidden="true"></div>
+    <div id="composition-shimmer" aria-hidden="true"></div>
+
+    <script>
+      (() => {
+        const overlay = document.getElementById("composition-shimmer");
+        const root = document.getElementById("root");
+        if (!overlay || !root) return;
+
+        let frame = 0;
+        let last = "";
+
+        const update = () => {
+          frame = 0;
+          const poster = root.querySelector(".sign-wrap .poster");
+          const stickers = root.querySelector(".projects");
+          if (!poster || !stickers) {
+            overlay.style.display = "none";
+            return;
+          }
+
+          const sign = poster.getBoundingClientRect();
+          if (!sign.width || !sign.height) {
+            overlay.style.display = "none";
+            return;
+          }
+
+          /*
+           * Use the poster's actual rendered bounds (not viewport guesses).
+           * The poster image is the circular sign plus pole. Its sign face
+           * occupies the upper portion, while the stickers are positioned
+           * around that face. Use the actual sign circle bounds.
+           */
+          const diameter = sign.width;
+          const faceHeight = diameter;
+          const left = sign.left;
+          const top = sign.top;
+          const values = [
+            left + "px",
+            top + "px",
+            diameter + "px",
+            faceHeight + "px"
+          ];
+          const signature = values.join("|");
+
+          if (signature !== last) {
+            last = signature;
+            overlay.style.setProperty("--composition-left", values[0]);
+            overlay.style.setProperty("--composition-top", values[1]);
+            overlay.style.setProperty("--composition-width", values[2]);
+            overlay.style.setProperty("--composition-height", values[3]);
+          }
+          overlay.style.display = "block";
+        };
+
+        const schedule = () => {
+          if (!frame) frame = requestAnimationFrame(update);
+        };
+
+        const observer = new ResizeObserver(schedule);
+        observer.observe(root);
+        window.addEventListener("resize", schedule, { passive: true });
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("pointermove", schedule, { passive: true });
+        window.addEventListener("orientationchange", schedule, { passive: true });
+
+        const mutationObserver = new MutationObserver(schedule);
+        mutationObserver.observe(root, { childList: true, subtree: true });
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(schedule);
+        }
+
+        schedule();
+      })();
+    </script>
   </body>
 </html>
