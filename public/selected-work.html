@@ -16,25 +16,37 @@
           background-position: 220% 0;
         }
       }
-      .sign-glint {
-        z-index: 2;
-        transform: translateZ(1px);
-        opacity: 0.7;
+      .sign-stage::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 50;
+        pointer-events: none;
         background: linear-gradient(
-          110deg,
-          transparent 32%,
-          rgba(255, 255, 255, 0.28) 44%,
-          rgba(255, 255, 255, 0.92) 50%,
-          rgba(255, 255, 255, 0.28) 56%,
-          transparent 68%
+          112deg,
+          transparent 26%,
+          rgba(255, 255, 255, 0.12) 33%,
+          rgba(255, 195, 230, 0.30) 39%,
+          rgba(255, 255, 255, 0.42) 45%,
+          rgba(185, 240, 255, 0.30) 51%,
+          rgba(255, 255, 255, 0.12) 57%,
+          transparent 64%
         );
-        background-size: 200% 100%;
+        background-size: 240% 100%;
         background-repeat: no-repeat;
         mix-blend-mode: screen;
-        animation: sign-shimmer 3.2s ease-in-out infinite;
+        -webkit-mask-image: url(/assets/first.webp);
+        mask-image: url(/assets/first.webp);
+        -webkit-mask-size: min(91.373vw, 79.036dvh) auto;
+        mask-size: min(91.373vw, 79.036dvh) auto;
+        -webkit-mask-position: 50% calc(50% + min(91.373vw, 79.036dvh) * 0.292793);
+        mask-position: 50% calc(50% + min(91.373vw, 79.036dvh) * 0.292793);
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        animation: sign-shimmer 4s ease-in-out infinite;
       }
       @media (prefers-reduced-motion: reduce) {
-        .sign-glint {
+        .sign-stage::after {
           animation: none;
         }
       }
