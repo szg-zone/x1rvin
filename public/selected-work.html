@@ -52,6 +52,15 @@
         opacity: 0 !important;
         animation: none !important;
       }
+
+      .site-header h1 {
+        pointer-events: auto;
+        cursor: pointer;
+        transition: opacity .2s ease;
+      }
+      .site-header h1:hover {
+        opacity: .72;
+      }
     </style>
   </head>
   <body>
@@ -141,6 +150,12 @@
 
         window.addEventListener("resize", scheduleUpdate, { passive: true });
         window.addEventListener("orientationchange", scheduleUpdate, { passive: true });
+
+        root.addEventListener("click", (e) => {
+          if (e.target.closest(".site-header h1")) {
+            window.location.href = "index.html";
+          }
+        });
 
         attachObservers();
       })();
