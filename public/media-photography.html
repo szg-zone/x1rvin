@@ -443,23 +443,46 @@
 
       const render = list => {
         grid.innerHTML = '';
-        list.forEach(f => grid.appendChild(f.el));
+        list.slice(0, 6).forEach(f => grid.appendChild(f.el));
       };
+
+      const sortByColor = () => [...frames].sort((a, b) => {
+        const dhA = Math.min(Math.abs(a.hsl[0] - activeH), 360 - Math.abs(a.hsl[0] - activeH));
+        const dhB = Math.min(Math.abs(b.hsl[0] - activeH), 360 - Math.abs(b.hsl[0] - activeH));
+        const dA = dhA * 0.7 + Math.abs(a.hsl[1] - activeS);
+        const dB = dhB * 0.7 + Math.abs(b.hsl[1] - activeS);
+        return dA - dB;
+      });
+
+      let activeH = 25, activeS = 5;
+      let scopeDirty = false;
+      let sortTimer = 0;
 
       frames.forEach(f => {
         const li = document.createElement('li');
         li.className = 'frame';
-        li.innerHTML = `<img src="${f.thumb}" alt="${f.title.replace(/"/g, '&quot;')}" loading="lazy"><div class="overlay"><div class="frame-title">${f.title}</div><div class="swatches">${f.palette.map(hex => `<div class="swatch"><span style="background:${hex}"></span><code>${hex}</code></div>`).join('')}</div></div>`;
-        const img = li.querySelector('img');
-        img.addEventListener('load', () => {
-          try { samplePalette(img, f); drawScope(); } catch {}
-        }, { once: true });
+        li.innerHTML = `<img src="${f.thumb}" alt="${f.title.replace(/"/g, '&quot;')}"><div class="overlay"><div class="frame-title">${f.title}</div><div class="swatches">${f.palette.map(hex => `<div class="swatch"><span style="background:${hex}"></span><code>${hex}</code></div>`).join('')}</div></div>`;
         f.el = li;
+
+        // Sample every image in the background so the vectorscope and color matching
+        // cover the whole archive while the grid displays only 6 frames at a time.
+        const probe = new Image();
+        probe.onload = () => {
+          try {
+            samplePalette(probe, f);
+            if (!scopeDirty) {
+              scopeDirty = true;
+              requestAnimationFrame(() => { scopeDirty = false; drawScope(); });
+            }
+            clearTimeout(sortTimer);
+            sortTimer = setTimeout(() => render(sortByColor()), 120);
+          } catch {}
+        };
+        probe.src = f.thumb;
       });
       render(frames);
       drawScope();
 
-      let activeH = 25, activeS = 5;
       const updateFilter = (h, s, hex) => {
         activeH = ((h % 360) + 360) % 360;
         activeS = Math.max(0, Math.min(100, s));
@@ -474,14 +497,7 @@
         brandSwatch.style.background = color;
         if (hex) hexInput.value = hex;
 
-        const sorted = [...frames].sort((a, b) => {
-          const dhA = Math.min(Math.abs(a.hsl[0] - activeH), 360 - Math.abs(a.hsl[0] - activeH));
-          const dhB = Math.min(Math.abs(b.hsl[0] - activeH), 360 - Math.abs(b.hsl[0] - activeH));
-          const dA = dhA * 0.7 + Math.abs(a.hsl[1] - activeS);
-          const dB = dhB * 0.7 + Math.abs(b.hsl[1] - activeS);
-          return dA - dB;
-        });
-        render(sorted);
+        render(sortByColor());
       };
 
       let dragging = false;
