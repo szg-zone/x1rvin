@@ -62,10 +62,6 @@
   for (let k = 0; k < 8; k++) mix.forEach(list => list[k] && film.push(list[k]));
   $('#film').innerHTML = film.map(i => `<li>${link(i, img(i, false))}</li>`).join('');
 
-  // start here rail
-  $('#rail').insertAdjacentHTML('beforeend', TOUR.map(k => byKey.get(k)).filter(Boolean).map(i =>
-    link(i, `<div class="pic">${img(i, false)}${i.view && i.view.video ? '<span class="play">Play</span>' : ''}</div><h3>${esc(i.title)}</h3>`)).join(''));
-
   // endless wall
   const stills = withThumb(['creative', 'photo', 'brand']);
   const narrow = matchMedia('(max-width: 760px)').matches;
@@ -83,8 +79,18 @@
   });
 
   // index rows
+  const CATEGORIES = [
+    { id: 'branding', name: 'BRANDING', items: [], blurb: '' },
+    { id: 'graphic-design', name: 'GRAPHIC DESIGN', items: [], blurb: '' },
+    { id: 'media-photography', name: 'MEDIA & PHOTOGRAPHY', items: [], blurb: '' },
+    { id: 'motion-3d', name: 'MOTION/3D', items: [], blurb: '' },
+    { id: 'coding-work', name: 'CODING WORK', items: [], blurb: '' },
+    { id: 'creative-experiments', name: 'CREATIVE EXPERIMENTS', items: [], blurb: '' },
+    { id: 'illustration-sketchbook', name: 'ILLUSTRATION & SKETCHBOOK', items: [], blurb: '' },
+    { id: 'campaigns', name: 'CAMPAIGNS', items: [], blurb: '' },
+  ];
   const rows = $('#rows');
-  rows.innerHTML = sections.map(s => `
+  rows.innerHTML = CATEGORIES.map(s => `
     <li class="row" data-section="${s.id}">
       <button type="button" aria-expanded="false" aria-controls="p-${s.id}"><strong>${esc(s.name)}</strong><span>${s.items.length}</span></button>
       <div class="panel" id="p-${s.id}" hidden></div>
@@ -137,7 +143,7 @@
   const peek = $('.peek');
   let peekTimer;
   $$('.row', rows).forEach(row => {
-    const s = sections.find(x => x.id === row.dataset.section);
+    const s = CATEGORIES.find(x => x.id === row.dataset.section) || sections.find(x => x.id === row.dataset.section);
     const btn = $('button', row), panel = $('.panel', row);
     btn.addEventListener('click', () => {
       const open = btn.getAttribute('aria-expanded') !== 'true';

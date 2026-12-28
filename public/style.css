@@ -80,11 +80,11 @@ img { display: block; }
 .punch h2 { display: flex; flex-direction: column; align-items: center; text-transform: uppercase; }
 .punch span { display: block; white-space: nowrap; line-height: .94; letter-spacing: -.05em; will-change: transform, opacity; }
 
-/* start here: sideways rail, pictures keep their own shape */
-.start { display: flex; align-items: center; background: rgba(0,0,0,.8); }
-.rail { display: flex; align-items: flex-end; gap: 2vw; padding: 0 var(--pad); width: max-content; }
-.rail-intro { width: min(26rem, 80vw); align-self: center; padding-right: 2vw; }
-.rail-intro p { margin-top: 1.2rem; max-width: 30ch; color: var(--sc-ink-soft); }
+/* start here: centered intro */
+.start { display: flex; align-items: center; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 0 var(--pad); background: rgba(0,0,0,.8); }
+.rail { display: flex; justify-content: center; }
+.rail-intro { width: min(26rem, 80vw); text-align: center; }
+.rail-intro p { margin: 1.2rem auto 0; max-width: 30ch; color: var(--sc-ink-soft); }
 .rail .work { display: block; flex: none; }
 .rail .pic { position: relative; }
 .rail img { height: min(60vh, 560px); width: auto; max-width: 86vw; object-fit: contain; }
