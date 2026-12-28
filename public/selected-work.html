@@ -8,70 +8,71 @@
     <script type="module" crossorigin src="/assets/index-CJ0S4AQC.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-CEM0i_R_.css">
     <style>
-      /* Cursor-reactive shimmer reflection over the circular sign face (not the pole) */
-      .sign-stage::after {
-        content: "";
-        position: absolute;
+      .sign-shine {
+        position: fixed;
         left: 50%;
         top: 50%;
-        width: min(91.373vw, 79.036dvh);
-        height: min(91.373vw, 79.036dvh);
-        transform: translate(-50%, -20.7207%);
+        width: min(82vw, 74dvh);
+        height: min(82vw, 74dvh);
+        transform: translate(-50%, -50%);
         border-radius: 50%;
+        overflow: hidden;
         pointer-events: none;
-        z-index: 50;
+        z-index: 9999;
         background: linear-gradient(
-          calc(115deg + var(--shine-angle, 20deg)),
-          transparent 28%,
-          rgba(255, 255, 255, 0.04) 38%,
-          rgba(255, 255, 255, 0.38) 48%,
-          rgba(255, 255, 255, 0.12) 52%,
-          transparent 65%
+          calc(115deg + var(--shine-angle, 12deg)),
+          transparent 22%,
+          rgba(255, 255, 255, 0.14) 34%,
+          rgba(255, 190, 230, 0.32) 42%,
+          rgba(255, 255, 255, 0.65) 50%,
+          rgba(170, 240, 255, 0.32) 58%,
+          rgba(255, 255, 255, 0.14) 66%,
+          transparent 78%
         );
-        background-size: 200% 200%;
+        background-size: 260% 260%;
         background-position: var(--shine-x, 50%) var(--shine-y, 50%);
         background-repeat: no-repeat;
-        opacity: var(--shine-opacity, 0);
+        opacity: var(--shine-opacity, 0.35);
         mix-blend-mode: screen;
-        transition: opacity 250ms ease;
+        transition: opacity 200ms ease;
         will-change: background-position, opacity;
       }
       @media (prefers-reduced-motion: reduce) {
-        .sign-stage::after {
-          opacity: 0 !important;
+        .sign-shine {
+          display: none;
         }
       }
     </style>
   </head>
   <body>
     <div id="root"></div>
+    <div class="sign-shine" aria-hidden="true"></div>
     <script>
       (() => {
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
         if (reduced.matches) return;
 
-        window.addEventListener('pointermove', (e) => {
-          const x = e.clientX / window.innerWidth;
-          const y = e.clientY / window.innerHeight;
+        const shine = document.querySelector('.sign-shine');
+        if (!shine) return;
+
+        const update = (clientX, clientY) => {
+          const x = clientX / window.innerWidth;
+          const y = clientY / window.innerHeight;
           const rotateX = (0.5 - y) * 15;
           const rotateY = (x - 0.5) * 15;
 
-          const root = document.documentElement;
-          // Move shimmer opposite to cursor
-          root.style.setProperty('--shine-x', `${50 + (x - 0.5) * -100}%`);
-          root.style.setProperty('--shine-y', `${50 + (y - 0.5) * -100}%`);
-          // Adjust shimmer angle with tilt
-          root.style.setProperty('--shine-angle', `${20 + rotateY * 2}deg`);
-          // Stronger reflection with more movement
-          const intensity = Math.min(0.65, Math.sqrt(rotateX ** 2 + rotateY ** 2) / 14);
-          root.style.setProperty('--shine-opacity', intensity.toFixed(3));
-        }, { passive: true });
+          shine.style.setProperty('--shine-x', `${Math.max(0, Math.min(100, 50 + (x - 0.5) * -120))}%`);
+          shine.style.setProperty('--shine-y', `${Math.max(0, Math.min(100, 50 + (y - 0.5) * -120))}%`);
+          shine.style.setProperty('--shine-angle', `${12 + rotateY * 2}deg`);
+          const intensity = Math.min(0.85, 0.25 + Math.sqrt(rotateX ** 2 + rotateY ** 2) / 10);
+          shine.style.setProperty('--shine-opacity', intensity.toFixed(3));
+        };
 
+        window.addEventListener('pointermove', (e) => update(e.clientX, e.clientY), { passive: true });
         document.documentElement.addEventListener('pointerleave', () => {
-          const root = document.documentElement;
-          root.style.setProperty('--shine-opacity', '0');
-          root.style.setProperty('--shine-x', '50%');
-          root.style.setProperty('--shine-y', '50%');
+          shine.style.setProperty('--shine-opacity', '0.35');
+          shine.style.setProperty('--shine-x', '50%');
+          shine.style.setProperty('--shine-y', '50%');
         });
       })();
     </script>
