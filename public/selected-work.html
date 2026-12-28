@@ -9,123 +9,126 @@
     <link rel="stylesheet" crossorigin href="/assets/index-CEM0i_R_.css">
     <style>
       /*
-       * Keep the sheen OUTSIDE #root/.sign-stage so it cannot be trapped by
-       * the poster's 3D stacking context. Its circle is sized from .sign-wrap.
+       * This overlay is mounted INSIDE .sign-stage, after the sign and sticker
+       * nav. It shares the same 3D transform, but its own high z-index puts it
+       * above both layers. The circular mask follows the actual poster layout.
        */
-      #composition-shimmer {
-        --shine-size: min(91.373vw, 79.036dvh);
-        position: fixed;
+      .stage-shimmer {
+        position: absolute;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none !important;
+        transform-style: preserve-3d;
+      }
+
+      .stage-shimmer__mask {
+        position: absolute;
         left: 50%;
-        top: 50%;
-        width: var(--shine-size);
-        height: var(--shine-size);
+        top: calc(50% + min(7.82vw, 6.77dvh));
+        width: min(89.55vw, 77.455dvh);
+        aspect-ratio: 1;
         transform: translate3d(-50%, -50%, 0);
         border-radius: 50%;
         overflow: hidden;
         pointer-events: none !important;
-        z-index: 2147483647;
         isolation: isolate;
+        z-index: 9999;
       }
 
-      #composition-shimmer .shimmer-line {
+      .stage-shimmer__line {
         position: absolute;
-        top: -28%;
-        left: 0;
-        width: 22%;
-        height: 156%;
+        top: -34%;
+        left: -20%;
+        width: 18%;
+        height: 168%;
         display: block;
-        border: 0;
         border-radius: 50%;
         pointer-events: none !important;
+        opacity: .98;
         background: linear-gradient(
           90deg,
           transparent 0%,
-          rgba(255, 160, 220, .12) 27%,
-          rgba(255, 255, 255, .68) 40%,
-          rgba(255, 255, 255, 1) 49%,
-          rgba(255, 255, 255, .96) 53%,
-          rgba(170, 240, 255, .62) 64%,
-          rgba(255, 190, 235, .18) 76%,
+          rgba(255, 92, 196, .08) 18%,
+          rgba(255, 135, 218, .58) 34%,
+          rgba(255, 255, 255, .98) 46%,
+          rgba(255, 255, 255, 1) 51%,
+          rgba(145, 231, 255, .82) 63%,
+          rgba(255, 190, 236, .34) 76%,
           transparent 100%
         );
-        opacity: .96;
-        filter: blur(.7px) drop-shadow(0 0 7px rgba(255,255,255,.7));
+        filter: blur(.55px) drop-shadow(0 0 5px rgba(255,255,255,.9));
         mix-blend-mode: screen;
+        transform: translate3d(-250%, 0, 1px) rotate(17deg);
         will-change: transform;
-        transform: translate3d(-250%, 0, 0) rotate(17deg);
-        animation: sign-shimmer-cross 2.8s linear infinite;
+        animation: stage-shimmer-pass 2.9s linear infinite;
       }
 
-      #composition-shimmer .shimmer-line--second {
-        width: 17%;
-        opacity: .9;
-        animation-delay: -0.24s;
-        filter: blur(.5px) drop-shadow(0 0 5px rgba(190,235,255,.7));
+      .stage-shimmer__line--two {
+        width: 14%;
+        opacity: .94;
+        animation-delay: -1.45s;
+        filter: blur(.45px) drop-shadow(0 0 6px rgba(150,225,255,.85));
       }
 
-      @keyframes sign-shimmer-cross {
-        from { transform: translate3d(-250%, 0, 0) rotate(17deg); }
-        to   { transform: translate3d(700%, 0, 0) rotate(17deg); }
+      @keyframes stage-shimmer-pass {
+        from { transform: translate3d(-250%, 0, 1px) rotate(17deg); }
+        to   { transform: translate3d(850%, 0, 1px) rotate(17deg); }
       }
 
+      /*
+       * Do not hide the effect when reduced motion is enabled. Keep a visible
+       * still reflection so the sheen is never silently removed.
+       */
       @media (prefers-reduced-motion: reduce) {
-        #composition-shimmer { display: none; }
+        .stage-shimmer__line {
+          animation: none !important;
+          transform: translate3d(180%, 0, 1px) rotate(17deg);
+        }
+        .stage-shimmer__line--two {
+          transform: translate3d(430%, 0, 1px) rotate(17deg);
+        }
       }
     </style>
   </head>
   <body>
     <div id="root"></div>
-    <div id="composition-shimmer" aria-hidden="true">
-      <span class="shimmer-line"></span>
-      <span class="shimmer-line shimmer-line--second"></span>
-    </div>
 
     <script>
       (() => {
         const root = document.getElementById("root");
-        const overlay = document.getElementById("composition-shimmer");
-        if (!root || !overlay) return;
+        if (!root) return;
 
-        let frame = 0;
-        let resizeObserver;
+        const mountShimmer = () => {
+          const stage = root.querySelector(".sign-stage");
+          if (!stage) return;
 
-        const syncToSign = () => {
-          frame = 0;
-          const sign = root.querySelector(".sign-wrap");
-          if (!sign) {
-            overlay.style.visibility = "hidden";
-            return;
-          }
+          // Reuse the overlay if React has already mounted it.
+          if (stage.querySelector(":scope > .stage-shimmer")) return;
 
-          // .sign-wrap's width is the circular sign-face diameter. Its CSS
-          // layout is centered in the viewport; the pole extends below it.
-          const diameter = sign.offsetWidth;
-          if (!diameter) {
-            overlay.style.visibility = "hidden";
-            return;
-          }
+          const overlay = document.createElement("div");
+          overlay.className = "stage-shimmer";
+          overlay.setAttribute("aria-hidden", "true");
 
-          overlay.style.setProperty("--shine-size", diameter + "px");
-          overlay.style.visibility = "visible";
+          const mask = document.createElement("div");
+          mask.className = "stage-shimmer__mask";
 
-          if (resizeObserver && resizeObserver._observed !== sign) {
-            if (resizeObserver._observed) resizeObserver.unobserve(resizeObserver._observed);
-            resizeObserver.observe(sign);
-            resizeObserver._observed = sign;
-          }
+          const firstLine = document.createElement("span");
+          firstLine.className = "stage-shimmer__line";
+
+          const secondLine = document.createElement("span");
+          secondLine.className = "stage-shimmer__line stage-shimmer__line--two";
+
+          mask.append(firstLine, secondLine);
+          overlay.append(mask);
+
+          // Last child of the transformed stage = above the poster and every
+          // sticker, while still following the same pointer-driven 3D tilt.
+          stage.append(overlay);
         };
 
-        const schedule = () => {
-          if (!frame) frame = requestAnimationFrame(syncToSign);
-        };
-
-        resizeObserver = new ResizeObserver(schedule);
-        const mutationObserver = new MutationObserver(schedule);
-        mutationObserver.observe(root, { childList: true, subtree: true });
-
-        window.addEventListener("resize", schedule, { passive: true });
-        window.addEventListener("orientationchange", schedule, { passive: true });
-        schedule();
+        const observer = new MutationObserver(mountShimmer);
+        observer.observe(root, { childList: true, subtree: true });
+        mountShimmer();
       })();
     </script>
   </body>
