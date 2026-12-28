@@ -80,14 +80,14 @@
 
   // index rows
   const CATEGORIES = [
-    { id: 'branding', name: 'BRANDING', items: [], blurb: '' },
-    { id: 'graphic-design', name: 'GRAPHIC DESIGN', items: [], blurb: '' },
-    { id: 'media-photography', name: 'MEDIA & PHOTOGRAPHY', items: [], blurb: '' },
-    { id: 'motion-3d', name: 'MOTION/3D', items: [], blurb: '' },
-    { id: 'coding-work', name: 'CODING WORK', items: [], blurb: '' },
-    { id: 'creative-experiments', name: 'CREATIVE EXPERIMENTS', items: [], blurb: '' },
-    { id: 'illustration-sketchbook', name: 'ILLUSTRATION & SKETCHBOOK', items: [], blurb: '' },
-    { id: 'campaigns', name: 'CAMPAIGNS', items: [], blurb: '' },
+    { id: 'branding', name: 'BRANDING', items: [], blurb: 'Identities, systems, and the rules that hold them together.' },
+    { id: 'graphic-design', name: 'GRAPHIC DESIGN', items: [], blurb: 'Posters, layouts, type, and visuals built to stop a scroll.' },
+    { id: 'media-photography', name: 'MEDIA & PHOTOGRAPHY', items: [], blurb: 'Frames, reels, and edits shot on the spot.' },
+    { id: 'motion-3d', name: 'MOTION/3D', items: [], blurb: 'Moving type, looping renders, and depth on a flat screen.' },
+    { id: 'coding-work', name: 'CODING WORK', items: [], blurb: "Things I build with code when I'm not designing." },
+    { id: 'creative-experiments', name: 'CREATIVE EXPERIMENTS', items: [], blurb: 'Side quests, weird prototypes, and ideas tested fast.' },
+    { id: 'illustration-sketchbook', name: 'ILLUSTRATION & SKETCHBOOK', items: [], blurb: 'Rough lines, doodles, and work before it gets polished.' },
+    { id: 'campaigns', name: 'CAMPAIGNS', items: [], blurb: 'Concepts turned into full rollouts across print and screen.' },
   ];
   const rows = $('#rows');
   rows.innerHTML = CATEGORIES.map(s => `
