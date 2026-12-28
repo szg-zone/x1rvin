@@ -8,53 +8,20 @@
     <script type="module" crossorigin src="/assets/index-CJ0S4AQC.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-CEM0i_R_.css">
     <style>
-      .sign-wrap {
-        position: relative;
-      }
       .sign-glint {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        border-radius: inherit;
+        z-index: 2;
+        opacity: 0.55;
         background: linear-gradient(
-          115deg,
-          transparent 30%,
-          rgba(255, 255, 255, 0.28) 48%,
-          rgba(255, 255, 255, 0.45) 50%,
-          rgba(255, 255, 255, 0.28) 52%,
-          transparent 70%
+          105deg,
+          transparent calc(var(--glint-x, 50%) - 12%),
+          rgba(255, 255, 255, 0.35) calc(var(--glint-x, 50%) - 4%),
+          rgba(255, 255, 255, 0.92) var(--glint-x, 50%),
+          rgba(255, 255, 255, 0.35) calc(var(--glint-x, 50%) + 4%),
+          transparent calc(var(--glint-x, 50%) + 12%)
         );
-        background-size: 220% 100%;
-        background-position: var(--glint-x, 50%) 0;
+        background-size: 100% 100%;
+        background-position: 0 0;
         mix-blend-mode: screen;
-        opacity: 0;
-        transition: opacity 0.25s ease;
-      }
-      .sign-stage:hover .sign-glint,
-      .sign-wrap:focus-visible .sign-glint {
-        opacity: 1;
-      }
-      .sign-tooltip {
-        position: absolute;
-        left: 50%;
-        bottom: 1.1rem;
-        transform: translate(-50%, 6px);
-        padding: 0.35rem 0.75rem;
-        border-radius: 999px;
-        background: rgba(0, 0, 0, 0.78);
-        color: #fff;
-        font-size: 0.75rem;
-        letter-spacing: 0.02em;
-        white-space: nowrap;
-        pointer-events: none;
-        opacity: 0;
-        transition: opacity 0.2s ease, transform 0.2s ease;
-        z-index: 5;
-      }
-      .sign-wrap:hover .sign-tooltip,
-      .sign-wrap:focus-visible .sign-tooltip {
-        opacity: 1;
-        transform: translate(-50%, 0);
       }
     </style>
   </head>
