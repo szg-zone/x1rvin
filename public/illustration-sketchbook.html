@@ -238,12 +238,12 @@
       position: relative;
       z-index: 2;
       height: 46svh;
-      padding: 11svh 4vw 2svh;
+      padding: 10svh clamp(1.5rem, 4vw, 3.5rem) 2svh;
       display: grid;
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
-      gap: 3vw;
+      grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+      gap: clamp(1.5rem, 3.5vw, 3.5rem);
       align-items: start;
-      max-width: 1400px;
+      width: min(92vw, 1340px);
       margin: 0 auto;
     }
     .nav-sec-title {
@@ -254,11 +254,11 @@
       color: var(--ink);
     }
     .nav-pages-box {
-      padding: 1.6svh 1.8vw;
+      padding: 1.5svh 1.4rem;
       display: flex;
       flex-direction: column;
       gap: 0.7svh;
-      min-height: var(--slot);
+      min-height: 0;
       justify-content: center;
     }
     .nav-page-btn {
@@ -286,14 +286,16 @@
 
     .inventory-grid {
       display: grid;
-      grid-template-columns: repeat(4, var(--slot));
+      grid-template-columns: repeat(4, minmax(0, var(--slot)));
       justify-content: center;
-      gap: var(--slot-gap);
+      gap: clamp(0.55rem, var(--slot-gap), 1.4rem);
+      width: 100%;
     }
     .inv-slot {
       position: relative;
-      width: var(--slot);
-      height: var(--slot);
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      height: auto;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -628,11 +630,12 @@
     .stick-art:hover { transform: translateY(-1.2svh) scale(1.02); }
     .stick-art .stick-wood {
       position: absolute;
-      bottom: -8svh;
+      top: 34%;
       left: 50%;
       transform: translateX(-50%);
-      width: clamp(140px, 24svh, 240px);
-      height: auto;
+      height: 68svh;
+      width: auto;
+      max-width: none;
       z-index: 0;
       pointer-events: none;
     }
@@ -978,8 +981,8 @@
       .act1-signs { align-items: center; }
       .act1-cta-row { justify-content: center; }
       .act1-feature .ornate-frame.portrait { width: clamp(145px, 23svh, 190px); }
-      .act1-feature .stick-art { padding-bottom: 4svh; }
-      .act1-feature .stick-wood { bottom: -5svh; width: 110px; }
+      .act1-feature .stick-art { padding-bottom: 6svh; }
+      .act1-feature .stick-wood { top: 38%; height: 42svh; width: auto; }
       .sign-title { font-size: clamp(1.6rem, 6vw, 2.3rem); padding: 1.2svh 4vw; }
       .sign-note { font-size: clamp(0.92rem, 3.6vw, 1.15rem); }
       .lb-card { grid-template-columns: 1fr; max-height: 90svh; }
