@@ -154,7 +154,7 @@
       background: var(--void);
       padding: clamp(5.4rem, 7.8vw, 6.8rem) clamp(1.25rem, 4vw, 3.25rem) clamp(2rem, 3.5vw, 3rem);
       display: grid;
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
       gap: clamp(1rem, 2.5vw, 2.5rem);
       align-items: center;
       overflow: hidden;
@@ -261,20 +261,21 @@
       z-index: 4;
       width: 100%;
       aspect-ratio: 1 / 1;
-      max-width: 620px;
+      max-width: 700px;
       justify-self: center;
       display: flex;
       align-items: center;
       justify-content: center;
+      pointer-events: none;
     }
     /* Crisp bright halo glow behind the plush character so fur pops hard! */
     .hero-stage::before {
       content: "";
       position: absolute;
-      width: 78%;
-      height: 78%;
+      width: 82%;
+      height: 82%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(125, 60, 255, 0.22) 45%, rgba(7, 5, 12, 0) 74%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(125, 60, 255, 0.24) 45%, rgba(7, 5, 12, 0) 74%);
       pointer-events: none;
     }
     #plush-hero-model {
@@ -287,14 +288,14 @@
       --poster-color: transparent;
       --progress-bar-height: 0px;
       --progress-mask: transparent;
-      cursor: grab;
+      pointer-events: none;
+      will-change: transform;
     }
-    #plush-hero-model:active { cursor: grabbing; }
     .hero-stage-note {
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      bottom: -10px;
+      bottom: 8px;
       z-index: 4;
       white-space: nowrap;
       font-family: var(--mono);
@@ -781,6 +782,8 @@
       .a-card, .a-card.wide, .a-card.tall { grid-column: span 6; }
       .a-info { flex-direction: column; gap: 0.15rem; }
       .flex-carousel-wrap { height: 440px; }
+      .hero-stage { margin-top: 0.5rem; margin-bottom: 0.75rem; }
+      .hero-stage-note { display: none; }
     }
   </style>
 </head>
@@ -823,21 +826,15 @@
         id="plush-hero-model"
         src="assets/hero/Testingit.glb"
         poster="assets/hero/hero-turn-06.webp"
-        alt="Interactive 3D furry designer character from Testingit.blend — drag to rotate 360 degrees"
-        camera-controls
-        disable-zoom
-        auto-rotate
-        rotation-per-second="14deg"
-        shadow-intensity="0.5"
-        shadow-softness="1"
-        exposure="0.96"
+        alt="Hovering 3D furry designer character from Testingit.blend that tilts gently with cursor movement"
+        shadow-intensity="0"
+        exposure="0.98"
         environment-image="neutral"
         interaction-prompt="none"
-        camera-orbit="-18deg 78deg 108%"
-        touch-action="pan-y">
+        camera-orbit="-16deg 78deg 92%">
         <div slot="progress-bar"></div>
       </model-viewer>
-      <div class="hero-stage-note"><span class="dot" aria-hidden="true"></span>Drag to rotate 360&deg; &middot; Live 3D fur</div>
+      <div class="hero-stage-note"><span class="dot" aria-hidden="true"></span>Move cursor to tilt &middot; Live 3D fur</div>
     </div>
   </section>
 
@@ -1079,7 +1076,7 @@
   <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
     <div class="info-card">
       <h2 id="info-title">Graphic Design</h2>
-      <p>Featuring a live bright plush-fur 3D hero character (drag to orbit), static cobalt pixel clusters layered with live subtle-animated 3D clay &amp; eye sculptures, a liquid-glass infinite Flex Carousel, and all 24 verified portfolio plates.</p>
+      <p>Featuring a live hovering 3D plush-fur hero character that gently tilts with your cursor, static cobalt pixel clusters layered with live subtle-animated 3D clay &amp; eye sculptures, a liquid-glass infinite Flex Carousel, and all 24 verified portfolio plates.</p>
       <button type="button" id="info-close">Close</button>
     </div>
   </div>
@@ -1170,10 +1167,51 @@
       drawHeroCol();
       window.addEventListener('resize', drawHeroCol, { passive: true });
 
-      /* ── 3. HERO: Interactive Testingit.glb (<model-viewer>) ──────────── */
+      /* ── 3. HERO: Hovering & Cursor-Tilt Testingit.glb (<model-viewer>) ── */
       const heroModel = document.getElementById('plush-hero-model');
-      if (heroModel && reduced) {
-        heroModel.removeAttribute('auto-rotate');
+      if (heroModel && !reduced) {
+        const baseTheta = -16;
+        const basePhi = 78;
+        const baseRadius = 92;
+        let targetNX = 0, targetNY = 0;
+        let curNX = 0, curNY = 0;
+        let lastOrbitKey = '';
+
+        window.addEventListener('pointermove', e => {
+          const r = heroModel.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          targetNX = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth * 0.55)));
+          targetNY = Math.max(-1, Math.min(1, (e.clientY - cy) / (window.innerHeight * 0.55)));
+        }, { passive: true });
+        document.addEventListener('pointerleave', () => {
+          targetNX = 0;
+          targetNY = 0;
+        });
+
+        const t0 = performance.now();
+        const tickHeroFloat = (now) => {
+          const t = (now - t0) * 0.001;
+          curNX += (targetNX - curNX) * 0.065;
+          curNY += (targetNY - curNY) * 0.065;
+
+          const floatY = Math.sin(t * 1.25) * 11;
+          const floatX = Math.sin(t * 0.72) * 5;
+          const floatRot = Math.sin(t * 0.9) * 1.2 + curNX * 2.2;
+          heroModel.style.transform = `translate3d(${floatX.toFixed(2)}px, ${floatY.toFixed(2)}px, 0) rotate(${floatRot.toFixed(2)}deg)`;
+
+          // Subtle camera orbit tilt driven by cursor + gentle ambient drift (no full rotation)
+          const theta = baseTheta + curNX * 13 + Math.sin(t * 0.55) * 2.6;
+          const phi = basePhi - curNY * 7 + Math.cos(t * 0.65) * 1.4;
+          const key = `${theta.toFixed(2)}:${phi.toFixed(2)}`;
+          if (heroModel.loaded && key !== lastOrbitKey) {
+            heroModel.cameraOrbit = `${theta.toFixed(2)}deg ${phi.toFixed(2)}deg ${baseRadius}%`;
+            if (typeof heroModel.jumpCameraToGoal === 'function') heroModel.jumpCameraToGoal();
+            lastOrbitKey = key;
+          }
+          requestAnimationFrame(tickHeroFloat);
+        };
+        requestAnimationFrame(tickHeroFloat);
       }
 
       /* ── 4. SECTION 2: LIVE 3D GLOSSY EYE + PINK CLAY HAND + TOYS ─────── */
