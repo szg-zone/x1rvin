@@ -2,283 +2,822 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Motion / 3D &middot; Sharvin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Motion &amp; 3D &middot; Sharvin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050506;
-      --ink: #f4f1ea;
-      --muted: rgba(244, 241, 234, 0.56);
-      --line: rgba(244, 241, 234, 0.14);
-      --amber: #ff9f1c;
-      --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
-      --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --void: #050507;
+      --surface: #0e0e13;
+      --ink: #f5efe6;
+      --muted: #9b958b;
+      --line: rgba(245, 239, 230, 0.14);
+      --line-strong: rgba(245, 239, 230, 0.34);
+      --red: #ff3b30;
+      --blue: #3b82f6;
+      --glow-r: 59;
+      --glow-g: 130;
+      --glow-b: 246;
+      --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --dock-bottom: max(1.15rem, env(safe-area-inset-bottom));
     }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     html, body {
+      width: 100%;
       height: 100%;
-      background: var(--bg);
+      background: var(--void);
       color: var(--ink);
-      font-family: var(--sans);
+      font-family: var(--display);
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    a { color: inherit; text-decoration: none; }
-    button:focus-visible, a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
-    /* Ambient projection room halo sampled from centered film */
-    .halo {
+    body.fallback-mode {
+      height: auto;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+    /* Dynamic ambient cinema glow tinted by active reel */
+    .ambient-glow {
       position: fixed;
-      inset: -15%;
+      inset: 0;
       z-index: 0;
       pointer-events: none;
-      background: radial-gradient(50% 42% at 50% 48%, var(--halo, rgba(255, 159, 28, 0.24)), transparent 70%);
-      transition: background 0.7s ease;
+      background:
+        radial-gradient(ellipse 68% 54% at 50% 48%, rgba(var(--glow-r), var(--glow-g), var(--glow-b), 0.16) 0%, rgba(var(--glow-r), var(--glow-g), var(--glow-b), 0.04) 42%, transparent 72%),
+        radial-gradient(ellipse 90% 18% at 50% 50%, rgba(59, 130, 246, 0.07) 0%, transparent 70%),
+        var(--void);
+      transition: background 0.6s ease;
     }
 
-    /* Floating chrome */
+    /* Fullscreen WebGL canvas */
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      cursor: grab;
+    }
+    #gl-canvas.dragging { cursor: grabbing; }
+    #gl-canvas.hovering { cursor: pointer; }
+    body.fallback-mode #gl-canvas { display: none; }
+
+    /* Subtle cinema film vignette over edges */
+    .edge-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 48%, transparent 48%, rgba(5, 5, 7, 0.56) 100%),
+        linear-gradient(to bottom, rgba(5, 5, 7, 0.55) 0%, transparent 16%, transparent 74%, rgba(5, 5, 7, 0.78) 100%);
+    }
+    body.fallback-mode .edge-vignette { display: none; }
+
+    /* Minimal floating topbar matching graphic-design.html */
     .topbar {
       position: fixed;
       inset: 0 0 auto 0;
-      z-index: 40;
+      z-index: 50;
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 1.25rem 1.75rem;
       pointer-events: none;
+      opacity: 0.58;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .topbar:hover,
+    .topbar:focus-within,
+    body.hud-active .topbar,
+    body.fallback-mode .topbar {
+      opacity: 1;
     }
     .topbar > * { pointer-events: auto; }
-    .brand-mark { font-family: var(--display); font-weight: 800; font-size: 0.95rem; letter-spacing: -0.02em; }
-    .brand-mark:hover { opacity: 0.72; }
-    .top-actions { display: flex; align-items: center; gap: 1.25rem; font-size: 0.85rem; color: var(--muted); }
+    .brand-mark {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: -0.02em;
+      transition: color 0.18s ease;
+    }
+    .brand-mark:hover { color: var(--red); }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
     .top-actions button, .top-actions a {
-      background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
-      min-height: 36px; display: inline-flex; align-items: center; gap: 0.35rem;
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: color 0.18s ease;
     }
     .top-actions button:hover, .top-actions a:hover { color: var(--ink); }
 
-    /* Full-viewport 3D cylindrical carousel */
-    .cinema-stage {
+    /* 35mm Hairline Gate HUD */
+    .gate-hud {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+    }
+    body.fallback-mode .gate-hud { display: none; }
+
+    .gate-frame {
+      position: absolute;
+      inset: clamp(4.2rem, 8vh, 5.2rem) clamp(1rem, 3.2vw, 2.5rem) clamp(7.4rem, 13.5vh, 8.6rem);
+      pointer-events: none;
+    }
+    .corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: rgba(245, 239, 230, 0.2);
+      border-style: solid;
+      border-width: 0;
+      transition: border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.hud-active .corner {
+      border-color: rgba(245, 239, 230, 0.36);
+    }
+    .corner.tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+    .corner.tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+    .corner.bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+    .corner.br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+    /* Subtle center reticle */
+    .gate-reticle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      opacity: 0.22;
+    }
+    .gate-reticle::before, .gate-reticle::after {
+      content: "";
+      position: absolute;
+      background: var(--ink);
+    }
+    .gate-reticle::before { width: 100%; height: 1px; top: 50%; left: 0; transform: translateY(-50%); }
+    .gate-reticle::after { height: 100%; width: 1px; left: 50%; top: 0; transform: translateX(-50%); }
+
+    /* Top hairline telemetry inside gate */
+    .gate-top-meta {
+      position: absolute;
+      top: 0.55rem;
+      left: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0.42;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.hud-active .gate-top-meta {
+      opacity: 0.96;
+    }
+    .rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: rgba(245, 239, 230, 0.72);
+      transition: color 0.45s ease;
+    }
+    body.hud-active .rec-badge {
+      color: var(--ink);
+    }
+    .rec-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 6px rgba(255, 59, 48, 0.55);
+      animation: recPulse 2.4s ease-in-out infinite;
+      transition: box-shadow 0.45s ease;
+    }
+    body.hud-active .rec-dot {
+      box-shadow: 0 0 10px rgba(255, 59, 48, 0.95);
+    }
+    @keyframes recPulse {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 0.28; }
+    }
+    .tc-readout {
+      font-variant-numeric: tabular-nums;
+      color: rgba(245, 239, 230, 0.74);
+      transition: color 0.45s ease;
+    }
+    body.hud-active .tc-readout {
+      color: var(--ink);
+    }
+    .optics-tag {
+      color: rgba(155, 149, 139, 0.72);
+      transition: color 0.45s ease;
+    }
+    body.hud-active .optics-tag {
+      color: rgba(245, 239, 230, 0.86);
+    }
+
+    /* Active Reel Title Readout at bottom-left of gate */
+    .gate-info {
+      position: absolute;
+      left: clamp(1rem, 3.2vw, 2.5rem);
+      right: clamp(1rem, 3.2vw, 2.5rem);
+      bottom: calc(var(--dock-bottom) + 5.1rem);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      pointer-events: none;
+    }
+    .title-block {
+      max-width: min(620px, 68vw);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .reel-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.38rem;
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .reel-index { color: var(--red); font-weight: 500; }
+    .reel-sep { opacity: 0.35; }
+    .reel-title {
+      font-family: var(--display);
+      font-size: clamp(1.38rem, 3.2vw, 2.45rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.04;
+      color: var(--ink);
+      overflow: hidden;
+      min-height: 1.08em;
+      text-shadow: 0 6px 26px rgba(5, 5, 7, 0.8);
+    }
+    .reel-title .split-char,
+    .reel-title .split-word { display: inline-block; will-change: transform, opacity; }
+    .reel-via {
+      margin-top: 0.32rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: rgba(155, 149, 139, 0.88);
+      letter-spacing: 0.03em;
+    }
+    .hint-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.28rem;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: rgba(155, 149, 139, 0.72);
+      white-space: nowrap;
+      text-align: right;
+    }
+    .hint-block strong { color: var(--ink); font-weight: 500; }
+
+    /* Razor-thin bottom scrubber track (14 ticks) */
+    .scrubber-wrap {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(var(--dock-bottom) + 3.45rem);
+      width: min(720px, calc(100vw - 2.5rem));
+      height: 26px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+    body.fallback-mode .scrubber-wrap { display: none; }
+
+    .scrubber-track {
+      position: relative;
+      width: 100%;
+      height: 1px;
+      background: rgba(245, 239, 230, 0.18);
+    }
+    .scrubber-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 1px;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.65), var(--red));
+    }
+    .scrubber-ticks {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .scrubber-tick {
+      position: relative;
+      width: 1px;
+      height: 8px;
+      background: rgba(245, 239, 230, 0.34);
+      transition: height 0.18s ease, background 0.18s ease;
+    }
+    .scrubber-tick.active {
+      height: 14px;
+      background: var(--red);
+      box-shadow: 0 0 8px rgba(255, 59, 48, 0.7);
+    }
+    .scrubber-head {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 2px;
+      height: 18px;
+      background: var(--ink);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px rgba(245, 239, 230, 0.55);
+      pointer-events: none;
+    }
+
+    /* Floating bottom dock (EXACTLY 4 controls) */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: var(--dock-bottom);
+      transform: translateX(-50%);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(14, 14, 19, 0.84);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.55);
+      max-width: calc(100vw - 1.5rem);
+    }
+    body.fallback-mode .dock { display: none; }
+
+    .dock button {
+      min-height: 36px;
+      padding: 0 0.92rem;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--display);
+      font-size: 0.79rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+    }
+    .dock button:hover { color: var(--ink); }
+    .dock button.active {
+      background: var(--ink);
+      color: #050507;
+    }
+    .dock-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--line);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+    .dock .optics-btn {
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.03em;
+      font-weight: 500;
+      padding: 0 0.95rem;
+    }
+    .dock .optics-btn:hover { background: rgba(245, 239, 230, 0.08); }
+    .optics-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.85);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dock .optics-btn[data-optics="clean"] .optics-dot {
+      background: var(--ink);
+      box-shadow: 0 0 6px rgba(245, 239, 230, 0.6);
+    }
+    .dock .optics-btn[data-optics="crt"] .optics-dot {
+      background: var(--red);
+      box-shadow: 0 0 8px rgba(255, 59, 48, 0.85);
+    }
+
+    /* WebGL Fallback Darkroom Grid */
+    .fallback-grid-wrap {
+      display: none;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 5.5rem clamp(1.25rem, 4vw, 3rem) 4rem;
       position: relative;
       z-index: 5;
+    }
+    body.fallback-mode .fallback-grid-wrap { display: block; }
+    .fallback-head {
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1.25rem;
+    }
+    .fallback-head h1 {
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      letter-spacing: -0.04em;
+      line-height: 0.96;
+    }
+    .fallback-head p {
+      max-width: 40ch;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .fallback-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem 1.25rem;
+    }
+    .fb-card {
+      background: transparent;
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      color: inherit;
+    }
+    .fb-frame {
       width: 100%;
-      height: 100vh;
-      height: 100svh;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 1350px;
-      touch-action: none;
-      cursor: grab;
-      user-select: none;
+      aspect-ratio: 4 / 3;
     }
-    .cinema-stage:active { cursor: grabbing; }
-
-    .ring {
-      position: relative;
-      width: min(56vw, 560px);
-      aspect-ratio: 16 / 10;
-      transform-style: preserve-3d;
-      transform: translateY(-6%);
-    }
-    .reel-card {
-      position: absolute;
-      inset: 0;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #101012;
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      cursor: pointer;
-      backface-visibility: hidden;
-      will-change: transform, opacity;
-    }
-    .reel-card.is-center {
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-    .reel-card img {
+    .fb-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(.16, 1, .3, 1);
     }
-    /* Subtle 35mm corner gate on focused reel */
-    .reel-card.is-center::after {
-      content: "";
-      position: absolute;
-      inset: 14px;
-      pointer-events: none;
-      background:
-        linear-gradient(#f4f1ea,#f4f1ea) left top / 16px 1px no-repeat,
-        linear-gradient(#f4f1ea,#f4f1ea) left top / 1px 16px no-repeat,
-        linear-gradient(#f4f1ea,#f4f1ea) right top / 16px 1px no-repeat,
-        linear-gradient(#f4f1ea,#f4f1ea) right top / 1px 16px no-repeat,
-        linear-gradient(#f4f1ea,#f4f1ea) left bottom / 16px 1px no-repeat,
-        linear-gradient(#f4f1ea,#f4f1ea) left bottom / 1px 16px no-repeat,
-        linear-gradient(#f4f1ea,#f4f1ea) right bottom / 16px 1px no-repeat,
-        linear-gradient(#f4f1ea,#f4f1ea) right bottom / 1px 16px no-repeat;
-      opacity: 0.72;
-    }
-
-    /* Centered live title caption below cylinder */
-    .meta-band {
-      position: fixed;
-      left: 50%;
-      bottom: 5.5rem;
-      transform: translateX(-50%);
-      z-index: 20;
-      text-align: center;
-      width: min(90vw, 680px);
-      pointer-events: none;
-    }
-    .meta-band h1 {
-      font-family: var(--display);
-      font-size: clamp(1.8rem, 4.2vw, 3.2rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1;
-    }
-    .meta-band p {
-      margin-top: 0.5rem;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    /* Minimal floating transport bar */
-    .transport {
-      position: fixed;
-      left: 50%;
-      bottom: 1.5rem;
-      transform: translateX(-50%);
-      z-index: 30;
+    .fb-card:hover .fb-frame img { transform: scale(1.04); }
+    .fb-cap {
       display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      padding: 0.45rem 0.65rem;
-      border-radius: 999px;
-      background: rgba(16, 16, 18, 0.85);
-      border: 1px solid var(--line);
-      backdrop-filter: blur(14px);
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
     }
-    .t-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 0;
-      background: transparent;
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .t-btn:hover { background: rgba(255, 255, 255, 0.12); }
-    .t-btn.play { background: var(--amber); color: #0b0803; }
-    .tc {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-      min-width: 72px;
-      text-align: center;
-    }
-    .scrub-bar {
-      width: 120px;
-      height: 2px;
-      background: rgba(244, 241, 234, 0.22);
-      position: relative;
-      border-radius: 2px;
-      overflow: hidden;
-    }
-    .scrub-bar i {
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 8%;
-      background: var(--amber);
-      transition: width .35s ease;
-    }
+    .fb-cap strong { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
+    .fb-cap span { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
 
-    /* Fullscreen aperture gate viewer */
-    .gate {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 1.5rem;
-      padding: 2rem;
-      background: #020203;
-    }
-    .gate.open { display: flex; }
-    .gate-frame {
-      width: min(88vw, 1080px);
-      aspect-ratio: 16 / 9;
-      overflow: hidden;
-      background: #000;
-      transition: aspect-ratio .4s cubic-bezier(.16,1,.3,1), max-height .4s ease;
-    }
-    .gate-frame[data-ratio="scope"] { aspect-ratio: 2.39 / 1; }
-    .gate-frame[data-ratio="reel"] { aspect-ratio: 9 / 16; height: 70vh; width: auto; }
-    .gate-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .gate-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.45rem;
-    }
-    .gate-bar button {
-      min-height: 36px;
-      padding: 0 0.85rem;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--ink);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .gate-bar button.active { background: var(--amber); border-color: var(--amber); color: #0b0803; }
-    .gate-bar button.close { background: var(--ink); color: #050506; border-color: var(--ink); }
-
-    .info-modal {
+    /* Theater Gate Lightbox */
+    .lightbox {
       position: fixed;
       inset: 0;
       z-index: 70;
       display: none;
       align-items: center;
       justify-content: center;
+      padding: clamp(1rem, 3vw, 2.25rem);
+      background: rgba(5, 5, 7, 0.95);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .lightbox.open { display: flex; }
+
+    .lb-shell {
+      width: min(1160px, 100%);
+      max-height: 92vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.72fr);
+      gap: clamp(1.25rem, 3vw, 2.75rem);
+      align-items: center;
+    }
+
+    .lb-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .lb-gate-outer {
+      position: relative;
+      width: 100%;
+      height: min(64vh, 580px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #020203;
+      border: 1px solid rgba(245, 239, 230, 0.1);
+      overflow: hidden;
+    }
+
+    /* Live aspect-ratio mask frame */
+    .lb-aperture {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 0 0 1px rgba(245, 239, 230, 0.2);
+      transition: width 0.55s cubic-bezier(0.16, 1, 0.3, 1), height 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .lb-aperture img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.28s ease;
+    }
+    .lb-aperture.is-full img {
+      object-fit: contain;
+      background: #020203;
+    }
+    .lb-aperture::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border: 1px solid rgba(245, 239, 230, 0.12);
+    }
+
+    .lb-masks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+    .lb-masks button {
+      min-height: 32px;
+      padding: 0 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(14, 14, 19, 0.7);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .lb-masks button:hover { color: var(--ink); border-color: var(--line-strong); }
+    .lb-masks button.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .lb-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+    .lb-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .lb-kicker .idx { color: var(--red); }
+    .lb-side h2 {
+      font-family: var(--display);
+      font-size: clamp(1.55rem, 2.8vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.04;
+      color: var(--ink);
+    }
+    .lb-desc {
+      color: rgba(245, 239, 230, 0.74);
+      font-size: 0.93rem;
+      line-height: 1.6;
+    }
+    .lb-meta {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.65;
+      border-top: 1px solid var(--line);
+      padding-top: 0.85rem;
+      width: 100%;
+    }
+    .lb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+    }
+    .lb-actions button, .lb-actions a {
+      min-height: 38px;
+      padding: 0 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .lb-actions button:hover, .lb-actions a:hover {
+      background: rgba(245, 239, 230, 0.08);
+      border-color: var(--line-strong);
+    }
+    .lb-actions .primary {
+      background: var(--ink);
+      color: #050507;
+      border-color: var(--ink);
+    }
+    .lb-actions .primary:hover { background: #e8e0d3; }
+
+    /* Info Modal */
+    .info-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
       padding: 1.5rem;
-      background: rgba(5, 5, 6, 0.84);
-      backdrop-filter: blur(8px);
+      background: rgba(5, 5, 7, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
     .info-modal.open { display: flex; }
     .info-card {
-      max-width: 420px;
+      max-width: 440px;
       width: 100%;
-      padding: 2rem;
-      background: #141416;
+      padding: 1.9rem;
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 14px;
     }
-    .info-card h2 { font-family: var(--display); font-size: 1.4rem; margin-bottom: 0.65rem; }
-    .info-card p { font-size: 0.9rem; line-height: 1.6; color: var(--muted); margin-bottom: 1.25rem; }
+    .info-card h2 {
+      font-family: var(--display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.65rem;
+    }
+    .info-card p {
+      font-size: 0.88rem;
+      line-height: 1.62;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+    }
+    .info-keys {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      color: rgba(245, 239, 230, 0.72);
+      border-top: 1px solid var(--line);
+      padding-top: 0.85rem;
+      margin-bottom: 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem 0.75rem;
+    }
+    .info-close {
+      min-height: 38px;
+      padding: 0 1.2rem;
+      border-radius: 999px;
+      border: 0;
+      background: var(--ink);
+      color: #050507;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
 
-    @media (max-width: 820px) {
-      .ring { width: 78vw; transform: translateY(-10%); }
-      .scrub-bar { display: none; }
-      .meta-band { bottom: 5.75rem; }
+    @media (max-width: 900px) {
+      .lb-shell {
+        grid-template-columns: 1fr;
+        gap: 1.1rem;
+        overflow-y: auto;
+        padding: 0.25rem 0;
+      }
+      .lb-gate-outer { height: min(44vh, 360px); }
+      .lb-side { gap: 0.65rem; }
+      .hint-block { display: none; }
+      .title-block { max-width: 100%; }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { padding: 1rem 1.1rem; }
+      .gate-frame {
+        inset: 3.9rem 0.85rem 8.4rem;
+      }
+      .gate-top-meta {
+        left: 1.15rem;
+        right: 1.15rem;
+        font-size: 0.6rem;
+      }
+      .optics-tag { display: none; }
+      .gate-info {
+        left: 1rem;
+        right: 1rem;
+        bottom: calc(var(--dock-bottom) + 5.15rem);
+      }
+      .reel-title { font-size: clamp(1.25rem, 6vw, 1.7rem); }
+      .scrubber-wrap {
+        width: calc(100vw - 2rem);
+        bottom: calc(var(--dock-bottom) + 3.35rem);
+      }
+      .dock { padding: 4px; gap: 2px; }
+      .dock button { padding: 0 0.66rem; font-size: 0.72rem; min-height: 34px; }
+      .dock .optics-btn { padding: 0 0.68rem; font-size: 0.63rem; }
+      .dock .optics-prefix { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rec-dot { animation: none; }
+      .lb-aperture { transition: none; }
     }
   </style>
 </head>
 <body>
-  <div class="halo" id="halo" aria-hidden="true"></div>
+  <div class="ambient-glow" id="ambient-glow" aria-hidden="true"></div>
+  <canvas id="gl-canvas" aria-label="Interactive 3D motion reel tunnel"></canvas>
+  <div class="edge-vignette" aria-hidden="true"></div>
 
   <header class="topbar">
     <a class="brand-mark" href="index.html#index">Sharvin</a>
@@ -291,256 +830,1561 @@
     </div>
   </header>
 
-  <main class="cinema-stage" id="cinema-stage" aria-label="3D cylindrical film reel">
-    <div class="ring" id="ring"></div>
+  <section class="gate-hud" aria-label="Active reel readout">
+    <div class="gate-frame">
+      <span class="corner tl" aria-hidden="true"></span>
+      <span class="corner tr" aria-hidden="true"></span>
+      <span class="corner bl" aria-hidden="true"></span>
+      <span class="corner br" aria-hidden="true"></span>
+      <span class="gate-reticle" aria-hidden="true"></span>
+      <div class="gate-top-meta">
+        <span class="rec-badge"><span class="rec-dot"></span>24 FPS &middot; <span class="tc-readout" id="tc-readout">00:00:00:00</span></span>
+        <span class="optics-tag" id="optics-hud">OPTICS / ANAMORPHIC</span>
+      </div>
+    </div>
+
+    <div class="gate-info">
+      <div class="title-block" id="title-open" role="button" tabindex="0" aria-label="Open active reel in Theater Gate Lightbox">
+        <div class="reel-meta-row">
+          <span class="reel-index" id="reel-index">01 / 14</span>
+          <span class="reel-sep">/</span>
+          <span id="reel-cat">Video</span>
+        </div>
+        <h1 class="reel-title" id="reel-title">&nbsp;</h1>
+        <div class="reel-via" id="reel-via"></div>
+      </div>
+      <div class="hint-block">
+        <span><strong>Scroll / Drag</strong> to scrub time</span>
+        <span><strong>Click frame</strong> for theater gate</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="scrubber-wrap" id="scrubber" role="slider" tabindex="0" aria-label="Reel timeline scrubber" aria-valuemin="1" aria-valuemax="14" aria-valuenow="1">
+    <div class="scrubber-track">
+      <div class="scrubber-progress" id="scrubber-progress"></div>
+      <div class="scrubber-ticks" id="scrubber-ticks"></div>
+      <div class="scrubber-head" id="scrubber-head"></div>
+    </div>
+  </div>
+
+  <nav class="dock" role="toolbar" aria-label="3D formation and shader optics">
+    <button type="button" class="active" data-mode="tunnel" aria-pressed="true">Tunnel</button>
+    <button type="button" data-mode="ribbon" aria-pressed="false">Ribbon</button>
+    <button type="button" data-mode="helix" aria-pressed="false">Helix</button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button type="button" class="optics-btn" id="optics-btn" data-optics="anamorphic" aria-label="Cycle optics shader mode">
+      <span class="optics-dot" aria-hidden="true"></span>
+      <span><span class="optics-prefix">Optics: </span><span id="optics-label">Anamorphic</span></span>
+    </button>
+  </nav>
+
+  <main class="fallback-grid-wrap" id="fallback-wrap" aria-label="Motion and 3D reel gallery">
+    <div class="fallback-head">
+      <h1>Motion &amp; 3D</h1>
+      <p>WebGL is unavailable on this device. Showing the darkroom contact sheet for all 14 reels &mdash; select any frame to open the Theater Gate.</p>
+    </div>
+    <div class="fallback-grid" id="fallback-grid"></div>
   </main>
 
-  <div class="meta-band" aria-live="polite">
-    <h1 id="reel-title">Motion / 3D</h1>
-    <p id="reel-desc">Drag or scroll to spin the reel. Click the center frame to open the cinema gate.</p>
-  </div>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lb-shell">
+      <div class="lb-stage">
+        <div class="lb-gate-outer" id="lb-gate-outer">
+          <div class="lb-aperture is-full" id="lb-aperture">
+            <img id="lb-img" src="" alt="">
+          </div>
+        </div>
+        <div class="lb-masks" role="group" aria-label="Aspect ratio mask">
+          <button type="button" data-mask="2.39">2.39:1 Scope</button>
+          <button type="button" data-mask="1.7778">16:9 Wide</button>
+          <button type="button" data-mask="0.5625">9:16 Vertical</button>
+          <button type="button" class="active" data-mask="full">Full</button>
+        </div>
+      </div>
 
-  <div class="transport" role="toolbar" aria-label="Reel controls">
-    <button type="button" class="t-btn" id="prev-btn" aria-label="Previous clip">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-    </button>
-    <button type="button" class="t-btn play" id="play-btn" aria-label="Play auto reel" aria-pressed="false">
-      <svg id="play-ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-    </button>
-    <button type="button" class="t-btn" id="next-btn" aria-label="Next clip">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-    </button>
-    <div class="scrub-bar" aria-hidden="true"><i id="scrub-fill"></i></div>
-    <span class="tc" id="tc">01 / 13</span>
-  </div>
-
-  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Cinema gate view">
-    <div class="gate-frame" id="gate-frame" data-ratio="wide">
-      <img id="gate-img" src="" alt="">
-    </div>
-    <div class="gate-bar">
-      <button type="button" data-ratio-btn="scope">2.39:1 Scope</button>
-      <button type="button" class="active" data-ratio-btn="wide">16:9 Wide</button>
-      <button type="button" data-ratio-btn="reel">9:16 Vertical</button>
-      <button type="button" class="close" id="gate-close">Close</button>
+      <div class="lb-side">
+        <div class="lb-kicker">
+          <span class="idx" id="lb-idx">01 / 14</span>
+          <span>/</span>
+          <span id="lb-cat">Video</span>
+        </div>
+        <h2 id="lb-title"></h2>
+        <p class="lb-desc" id="lb-desc"></p>
+        <div class="lb-meta" id="lb-meta"></div>
+        <div class="lb-actions">
+          <button type="button" id="lb-prev" aria-label="Previous reel">&larr; Prev</button>
+          <button type="button" id="lb-next" aria-label="Next reel">Next &rarr;</button>
+          <a id="lb-open" href="#" target="_blank" rel="noopener" class="primary">Open original &#8599;</a>
+          <button type="button" id="lb-close">Close</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
     <div class="info-card">
-      <h2 id="info-title">Motion / 3D Reel</h2>
-      <p>Drag sideways, scroll, or use arrow keys to spin the 3D film cylinder. The room light samples the active frame in real time. Click the front frame to switch aperture aspect ratios (2.39:1 Scope, 16:9 Wide, or 9:16 Vertical).</p>
-      <button type="button" id="info-close" style="min-height:38px;padding:0 1.2rem;border-radius:999px;border:0;background:var(--ink);color:#050506;font-weight:600;cursor:pointer;">Close</button>
+      <h2 id="info-title">Anamorphic Time-Slice Tunnel</h2>
+      <p>Fourteen motion, film, street interview, and Sharpz Studio frames suspended inside a velocity-warped WebGL cinema shader. Scroll or drag to bend the ribbon through space; switch formations to reshape the room between Tunnel, Ribbon, and Helix.</p>
+      <p>Cycle Optics between Anamorphic (subtle RGB split, blue lens sheen, warm grain), Clean (razor-sharp color), and CRT (scanlines and phosphor curvature).</p>
+      <div class="info-keys">
+        <span>Wheel / Drag &middot; Scrub</span>
+        <span>Click frame &middot; Lightbox</span>
+        <span>1 / 2 / 3 &middot; Formations</span>
+        <span>O &middot; Cycle Optics</span>
+        <span>&larr; / &rarr; &middot; Prev / Next</span>
+        <span>Esc &middot; Close gate</span>
+      </div>
+      <button type="button" class="info-close" id="info-close">Close</button>
     </div>
   </div>
 
   <script src="data.js"></script>
+  <script src="vendor/three.min.js"></script>
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/Observer.min.js"></script>
   <script src="vendor/SplitText.min.js"></script>
   <script>
     (() => {
-      if (window.gsap) {
-        if (window.Observer) gsap.registerPlugin(Observer);
-        if (window.SplitText) gsap.registerPlugin(SplitText);
+      'use strict';
+
+      /* ---------------------------------------------------------------
+         1. Exact verified dataset (14 items from data.js)
+         --------------------------------------------------------------- */
+      const VERIFIED_ORDER = [
+        'kayzee-moon',
+        'fund-our-future',
+        'grief',
+        'sharpz-prelaunch',
+        'breakfast-club',
+        'oneword-muchgrange',
+        'canopy-ig-video',
+        'tt-7688785373496970518',
+        'russell-s-saloon-halloween',
+        'sharpz-barber-moe',
+        'sharpz-brownbull',
+        'tt-7689213611679567126',
+        'sharpz-movember',
+        'tt-7688774427848445186'
+      ];
+      const VALID_SECTIONS = new Set(['video', 'interviews', 'sharpz']);
+      const thumbMap = new Map();
+
+      if (typeof S !== 'undefined' && Array.isArray(S)) {
+        for (const [secId, secLabel, items] of S) {
+          if (!VALID_SECTIONS.has(secId) || !Array.isArray(items)) continue;
+          for (const entry of items) {
+            const thumb = entry[5];
+            if (!thumb || thumbMap.has(thumb)) continue;
+            const dims = (typeof THUMB_WH !== 'undefined' && THUMB_WH[thumb]) ? THUMB_WH[thumb] : [960, 540];
+            thumbMap.set(thumb, {
+              id: entry[0],
+              title: entry[1] || thumb,
+              desc: entry[2] || '',
+              marker: entry[3] || 'Video',
+              url: entry[4] || '#',
+              thumb,
+              src: `thumbs/${thumb}.jpg`,
+              via: entry[6] || '',
+              section: secLabel || secId,
+              w: dims[0],
+              h: dims[1],
+              aspect: dims[0] / dims[1],
+              color: { r: 59, g: 130, b: 246 }
+            });
+          }
+        }
       }
 
-      const VALID = new Set([
-        'fund-our-future','breakfast-club','russell-s-saloon-halloween','grief','canopy-ig-video',
-        'kayzee-moon','oneword-muchgrange','tt-7688785373496970518','tt-7689213611679567126',
-        'tt-7688774427848445186','sharpz-prelaunch','sharpz-brownbull','sharpz-barber-moe'
-      ]);
-      const byId = new Map((typeof S !== 'undefined' ? S : []).map(([id, , items]) => [id, items || []]));
-      const clips = ['video', 'interviews', 'sharpz']
-        .flatMap(id => byId.get(id) || [])
-        .filter(i => i && i[5] && VALID.has(i[5]))
-        .map(i => ({ title: i[1], desc: i[2], thumb: `thumbs/${i[5]}.jpg`, glow: 'rgba(255,159,28,0.22)' }));
+      const REELS = VERIFIED_ORDER.map((k) => thumbMap.get(k)).filter(Boolean);
+      const COUNT = REELS.length;
+      if (!COUNT) return;
 
-      const ring = document.getElementById('ring');
-      const stage = document.getElementById('cinema-stage');
-      const halo = document.getElementById('halo');
-      const titleEl = document.getElementById('reel-title');
-      const descEl = document.getElementById('reel-desc');
-      const tcEl = document.getElementById('tc');
-      const scrubFill = document.getElementById('scrub-fill');
-      const playBtn = document.getElementById('play-btn');
-      const playIco = document.getElementById('play-ico');
-      const gate = document.getElementById('gate');
-      const gateFrame = document.getElementById('gate-frame');
-      const gateClose = document.getElementById('gate-close');
-
-      let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (window.gsap) {
-        gsap.matchMedia().add('(prefers-reduced-motion: reduce)', () => { reduced = true; return () => { reduced = false; }; });
+      /* ---------------------------------------------------------------
+         2. DOM refs & GSAP setup
+         --------------------------------------------------------------- */
+      if (typeof gsap !== 'undefined') {
+        const plugins = [];
+        if (typeof Observer !== 'undefined') plugins.push(Observer);
+        if (typeof SplitText !== 'undefined') plugins.push(SplitText);
+        if (plugins.length) gsap.registerPlugin(...plugins);
       }
 
-      const n = clips.length;
-      const stepDeg = 360 / n;
-      const getRadius = () => window.innerWidth < 820 ? Math.round(window.innerWidth * 0.92) : Math.round(Math.min(window.innerWidth * 0.72, 980));
+      const canvas = document.getElementById('gl-canvas');
+      const ambientGlow = document.getElementById('ambient-glow');
+      const tcReadout = document.getElementById('tc-readout');
+      const opticsHud = document.getElementById('optics-hud');
+      const reelIndexEl = document.getElementById('reel-index');
+      const reelCatEl = document.getElementById('reel-cat');
+      const reelTitleEl = document.getElementById('reel-title');
+      const reelViaEl = document.getElementById('reel-via');
+      const titleOpenEl = document.getElementById('title-open');
+      const scrubber = document.getElementById('scrubber');
+      const scrubberProgress = document.getElementById('scrubber-progress');
+      const scrubberTicks = document.getElementById('scrubber-ticks');
+      const scrubberHead = document.getElementById('scrubber-head');
+      const dockButtons = Array.from(document.querySelectorAll('.dock button[data-mode]'));
+      const opticsBtn = document.getElementById('optics-btn');
+      const opticsLabel = document.getElementById('optics-label');
+      const infoBtn = document.getElementById('info-btn');
+      const infoModal = document.getElementById('info-modal');
+      const infoClose = document.getElementById('info-close');
 
-      const cards = clips.map((c, i) => {
-        const el = document.createElement('div');
-        el.className = 'reel-card';
-        el.innerHTML = `<img src="${c.thumb}" alt="${c.title.replace(/"/g, '&quot;')}">`;
-        el.addEventListener('click', () => {
-          if (dragMoved) return;
-          if (i === activeIdx) openGate(c);
-          else goTo(i);
+      // Lightbox refs
+      const lightbox = document.getElementById('lightbox');
+      const lbGateOuter = document.getElementById('lb-gate-outer');
+      const lbAperture = document.getElementById('lb-aperture');
+      const lbImg = document.getElementById('lb-img');
+      const lbIdx = document.getElementById('lb-idx');
+      const lbCat = document.getElementById('lb-cat');
+      const lbTitle = document.getElementById('lb-title');
+      const lbDesc = document.getElementById('lb-desc');
+      const lbMeta = document.getElementById('lb-meta');
+      const lbPrev = document.getElementById('lb-prev');
+      const lbNext = document.getElementById('lb-next');
+      const lbOpen = document.getElementById('lb-open');
+      const lbClose = document.getElementById('lb-close');
+      const maskBtns = Array.from(document.querySelectorAll('.lb-masks button[data-mask]'));
+
+      // Reduced motion via gsap.matchMedia()
+      let reducedMotion = false;
+      const mm = (typeof gsap !== 'undefined' && gsap.matchMedia) ? gsap.matchMedia() : null;
+      if (mm) {
+        mm.add('(prefers-reduced-motion: reduce)', () => {
+          reducedMotion = true;
+          return () => { reducedMotion = false; };
         });
-        ring.appendChild(el);
+      }
 
-        const p = new Image();
-        p.onload = () => {
+      /* ---------------------------------------------------------------
+         3. Helpers: formatting, color sampling, safe wrapping
+         --------------------------------------------------------------- */
+      const pad2 = (n) => String(Math.max(0, Math.floor(n))).padStart(2, '0');
+      const wrapIdx = (i) => ((i % COUNT) + COUNT) % COUNT;
+      const wrapDelta = (raw) => {
+        let d = ((raw % COUNT) + COUNT) % COUNT;
+        if (d > COUNT * 0.5) d -= COUNT;
+        return d;
+      };
+      const smoothstep = (e0, e1, x) => {
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      };
+      const hasEmoji = (str) => /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(str);
+
+      function formatTimecode(totalSeconds) {
+        const s = Math.max(0, totalSeconds);
+        const hh = Math.floor(s / 3600) % 24;
+        const mi = Math.floor(s / 60) % 60;
+        const ss = Math.floor(s) % 60;
+        const ff = Math.floor((s % 1) * 24);
+        return `${pad2(hh)}:${pad2(mi)}:${pad2(ss)}:${pad2(ff)}`;
+      }
+
+      function sampleDominantColor(img) {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 16;
+          c.height = 16;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, 16, 16);
+          const data = ctx.getImageData(0, 0, 16, 16).data;
+          let r = 0, g = 0, b = 0, wSum = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const pr = data[i], pg = data[i + 1], pb = data[i + 2];
+            const max = Math.max(pr, pg, pb);
+            const min = Math.min(pr, pg, pb);
+            const sat = max > 0 ? (max - min) / max : 0;
+            const lum = (pr + pg + pb) / 3;
+            const weight = (lum > 18 && lum < 240 ? 1 : 0.15) * (0.35 + sat * 2.2);
+            r += pr * weight;
+            g += pg * weight;
+            b += pb * weight;
+            wSum += weight;
+          }
+          if (wSum <= 0.01) return { r: 59, g: 130, b: 246 };
+          r /= wSum; g /= wSum; b /= wSum;
+          // Lift slightly so glow stays rich on #050507
+          const maxC = Math.max(r, g, b, 1);
+          const boost = maxC < 120 ? 145 / maxC : 1.0;
+          return {
+            r: Math.round(Math.min(255, r * boost * 0.85 + 22)),
+            g: Math.round(Math.min(255, g * boost * 0.85 + 24)),
+            b: Math.round(Math.min(255, b * boost * 0.85 + 42))
+          };
+        } catch (_) {
+          return { r: 59, g: 130, b: 246 };
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         4. Shared State & HUD Title Animation (SplitText)
+         --------------------------------------------------------------- */
+      const OPTICS_MODES = [
+        { key: 'anamorphic', label: 'Anamorphic', hud: 'OPTICS / ANAMORPHIC', id: 0 },
+        { key: 'clean', label: 'Clean', hud: 'OPTICS / CLEAN', id: 1 },
+        { key: 'crt', label: 'CRT', hud: 'OPTICS / CRT', id: 2 }
+      ];
+
+      let opticsIndex = 0;
+      let activeMode = 'tunnel';
+      let activeIndex = 0;
+      let lightboxIndex = 0;
+      let isLightboxOpen = false;
+      let isInfoOpen = false;
+      let currentMask = 'full';
+
+      // Subtle HUD / Timecode activity wake (quieter at rest, brighter on interaction)
+      let hudActive = false;
+      let hudIdleTimer = null;
+      let hudWakeUntil = 0;
+      function setHudActive(next) {
+        if (hudActive === next) return;
+        hudActive = next;
+        document.body.classList.toggle('hud-active', next);
+      }
+      function pulseHudActivity(ms = 950) {
+        hudWakeUntil = Math.max(hudWakeUntil, performance.now() + ms);
+        setHudActive(true);
+        clearTimeout(hudIdleTimer);
+        hudIdleTimer = setTimeout(() => {
+          if (performance.now() >= hudWakeUntil - 20 && state.speed < 0.04 && !isPointerDown && !isScrubbing) {
+            setHudActive(false);
+          }
+        }, ms);
+      }
+
+      // Scroll / Motion state (shared with WebGL loop)
+      const state = {
+        targetProgress: 0,
+        progress: 0,
+        velocity: 0,
+        speed: 0,
+        // Blended formation weights (smooth GSAP morphing)
+        wTunnel: 1,
+        wRibbon: 0,
+        wHelix: 0,
+        opticsId: 0,
+        opticsBlend: 0,
+        glowR: 59,
+        glowG: 130,
+        glowB: 246,
+        mouseX: 0,
+        mouseY: 0,
+        smoothMouseX: 0,
+        smoothMouseY: 0
+      };
+
+      // Build 14 scrubber ticks
+      const tickEls = [];
+      for (let i = 0; i < COUNT; i++) {
+        const tick = document.createElement('span');
+        tick.className = 'scrubber-tick' + (i === 0 ? ' active' : '');
+        scrubberTicks.appendChild(tick);
+        tickEls.push(tick);
+      }
+
+      let currentSplit = null;
+      function updateActiveHUD(idx, animate = true) {
+        const reel = REELS[idx];
+        if (!reel) return;
+
+        reelIndexEl.textContent = `${pad2(idx + 1)} / ${pad2(COUNT)}`;
+        reelCatEl.textContent = reel.section;
+        reelViaEl.textContent = reel.via || `${reel.w} × ${reel.h}`;
+        scrubber.setAttribute('aria-valuenow', String(idx + 1));
+
+        tickEls.forEach((t, i) => t.classList.toggle('active', i === idx));
+
+        // Tween ambient radial glow to sampled color
+        if (typeof gsap !== 'undefined' && !reducedMotion) {
+          gsap.to(state, {
+            glowR: reel.color.r,
+            glowG: reel.color.g,
+            glowB: reel.color.b,
+            duration: 0.75,
+            ease: 'power2.out',
+            onUpdate: () => {
+              ambientGlow.style.setProperty('--glow-r', String(Math.round(state.glowR)));
+              ambientGlow.style.setProperty('--glow-g', String(Math.round(state.glowG)));
+              ambientGlow.style.setProperty('--glow-b', String(Math.round(state.glowB)));
+            }
+          });
+        } else {
+          state.glowR = reel.color.r;
+          state.glowG = reel.color.g;
+          state.glowB = reel.color.b;
+          ambientGlow.style.setProperty('--glow-r', String(reel.color.r));
+          ambientGlow.style.setProperty('--glow-g', String(reel.color.g));
+          ambientGlow.style.setProperty('--glow-b', String(reel.color.b));
+        }
+
+        // SplitText animated title reveal (safe fallback for emoji-only titles)
+        if (currentSplit && typeof currentSplit.revert === 'function') {
+          currentSplit.revert();
+          currentSplit = null;
+        }
+        reelTitleEl.textContent = reel.title;
+
+        if (!animate || reducedMotion || typeof gsap === 'undefined') return;
+
+        if (typeof SplitText !== 'undefined' && !hasEmoji(reel.title) && reel.title.length <= 42) {
           try {
-            const cv = document.createElement('canvas'); cv.width = 6; cv.height = 6;
-            const gx = cv.getContext('2d'); gx.drawImage(p, 0, 0, 6, 6);
-            const dt = gx.getImageData(0, 0, 6, 6).data;
-            let r = 0, g = 0, b = 0, cnt = 0;
-            for (let k = 0; k < dt.length; k += 4) { r += dt[k]; g += dt[k+1]; b += dt[k+2]; cnt++; }
-            c.glow = `rgba(${Math.round(r/cnt)}, ${Math.round(g/cnt)}, ${Math.round(b/cnt)}, 0.34)`;
-            if (i === activeIdx) halo.style.setProperty('--halo', c.glow);
-          } catch {}
-        };
-        p.src = c.thumb;
-        return el;
+            currentSplit = new SplitText(reelTitleEl, {
+              type: 'chars,words',
+              charsClass: 'split-char',
+              wordsClass: 'split-word'
+            });
+            gsap.fromTo(
+              currentSplit.chars,
+              { yPercent: 108, opacity: 0 },
+              {
+                yPercent: 0,
+                opacity: 1,
+                duration: 0.56,
+                stagger: { each: 0.016, from: 'start' },
+                ease: 'power3.out',
+                overwrite: true
+              }
+            );
+            return;
+          } catch (_) {
+            currentSplit = null;
+          }
+        }
+        gsap.fromTo(
+          reelTitleEl,
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out', overwrite: true }
+        );
+      }
+
+      /* ---------------------------------------------------------------
+         5. Theater Gate Lightbox + Aspect Mask Morph
+         --------------------------------------------------------------- */
+      function applyAspectMask(maskKey) {
+        currentMask = maskKey;
+        maskBtns.forEach((b) => b.classList.toggle('active', b.dataset.mask === maskKey));
+
+        const rect = lbGateOuter.getBoundingClientRect();
+        const boxW = Math.max(200, rect.width - 28);
+        const boxH = Math.max(160, rect.height - 28);
+        const reel = REELS[lightboxIndex];
+
+        if (maskKey === 'full') {
+          lbAperture.classList.add('is-full');
+          const r = reel ? reel.aspect : (16 / 9);
+          let w = boxW, h = w / r;
+          if (h > boxH) { h = boxH; w = h * r; }
+          lbAperture.style.width = `${Math.round(w)}px`;
+          lbAperture.style.height = `${Math.round(h)}px`;
+        } else {
+          lbAperture.classList.remove('is-full');
+          const targetRatio = parseFloat(maskKey);
+          let w = boxW, h = w / targetRatio;
+          if (h > boxH) { h = boxH; w = h * targetRatio; }
+          lbAperture.style.width = `${Math.round(w)}px`;
+          lbAperture.style.height = `${Math.round(h)}px`;
+        }
+      }
+
+      function renderLightbox(idx) {
+        lightboxIndex = wrapIdx(idx);
+        const reel = REELS[lightboxIndex];
+        if (!reel) return;
+
+        lbImg.style.opacity = '0.25';
+        lbImg.src = reel.src;
+        lbImg.alt = reel.title;
+        lbImg.onload = () => { lbImg.style.opacity = '1'; };
+        if (lbImg.complete) lbImg.style.opacity = '1';
+
+        lbIdx.textContent = `${pad2(lightboxIndex + 1)} / ${pad2(COUNT)}`;
+        lbCat.textContent = reel.section;
+        lbTitle.textContent = reel.title;
+        lbDesc.textContent = reel.desc || 'Motion reel frame from the archive.';
+        lbMeta.innerHTML = `${reel.via ? reel.via + '<br>' : ''}Frame ${reel.w} &times; ${reel.h} px &middot; Ratio ${reel.aspect.toFixed(2)}:1`;
+        lbOpen.href = reel.url || '#';
+
+        applyAspectMask(currentMask);
+        // Keep tunnel synced quietly behind lightbox
+        snapToReel(lightboxIndex, false);
+      }
+
+      function openLightbox(idx) {
+        isLightboxOpen = true;
+        currentMask = 'full';
+        lightbox.classList.add('open');
+        renderLightbox(idx);
+        requestAnimationFrame(() => applyAspectMask(currentMask));
+        lbClose.focus();
+      }
+
+      function closeLightbox() {
+        isLightboxOpen = false;
+        lightbox.classList.remove('open');
+      }
+
+      maskBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyAspectMask(btn.dataset.mask));
+      });
+      lbPrev.addEventListener('click', () => renderLightbox(lightboxIndex - 1));
+      lbNext.addEventListener('click', () => renderLightbox(lightboxIndex + 1));
+      lbClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      titleOpenEl.addEventListener('click', () => openLightbox(activeIndex));
+      titleOpenEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(activeIndex); }
       });
 
-      let angle = 0; // degrees
-      let targetAngle = 0;
-      let activeIdx = 0;
-      let dragMoved = false;
-      let playing = false;
-      let playTimer = null;
-      let splitInst = null;
+      function openInfo() {
+        isInfoOpen = true;
+        infoModal.classList.add('open');
+        infoClose.focus();
+      }
+      function closeInfo() {
+        isInfoOpen = false;
+        infoModal.classList.remove('open');
+      }
+      infoBtn.addEventListener('click', openInfo);
+      infoClose.addEventListener('click', closeInfo);
+      infoModal.addEventListener('click', (e) => { if (e.target === infoModal) closeInfo(); });
 
-      const placeCards = () => {
-        const R = getRadius();
-        cards.forEach((el, i) => {
-          const a = i * stepDeg + angle;
-          const rad = (a * Math.PI) / 180;
-          const z = Math.cos(rad) * R - R;
-          const x = Math.sin(rad) * R;
-          const rotY = Math.sin(rad) * -28;
-          const depth = (Math.cos(rad) + 1) / 2;
-          const opacity = depth < 0.35 ? 0 : Math.pow(depth, 1.5);
-          const scale = 0.72 + depth * 0.28;
-          el.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-          el.style.opacity = opacity.toFixed(3);
-          el.style.zIndex = String(Math.round(depth * 100));
-          el.style.pointerEvents = depth > 0.65 ? 'auto' : 'none';
-          el.classList.toggle('is-center', i === activeIdx);
+      /* ---------------------------------------------------------------
+         6. Fallback Darkroom Gallery (if WebGL fails)
+         --------------------------------------------------------------- */
+      function buildFallbackGrid() {
+        document.body.classList.add('fallback-mode');
+        const grid = document.getElementById('fallback-grid');
+        grid.innerHTML = '';
+        REELS.forEach((reel, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fb-card';
+          btn.innerHTML = `
+            <div class="fb-frame" style="aspect-ratio:${reel.w}/${reel.h}">
+              <img src="${reel.src}" alt="${reel.title.replace(/"/g, '&quot;')}" loading="lazy">
+            </div>
+            <div class="fb-cap">
+              <strong>${reel.title}</strong>
+              <span>${pad2(i + 1)}</span>
+            </div>`;
+          btn.addEventListener('click', () => openLightbox(i));
+          grid.appendChild(btn);
         });
-      };
+      }
 
-      const updateMeta = idx => {
-        if (idx === activeIdx && titleEl.dataset.init) return;
-        activeIdx = idx;
-        const c = clips[idx];
-        titleEl.dataset.init = '1';
-        halo.style.setProperty('--halo', c.glow);
-        tcEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
-        scrubFill.style.width = `${((idx + 1) / n) * 100}%`;
+      /* ---------------------------------------------------------------
+         7. Navigation & Formation Helpers
+         --------------------------------------------------------------- */
+      let snapTimer = null;
+      function scheduleSnap() {
+        pulseHudActivity(950);
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(() => {
+          if (reducedMotion || typeof gsap === 'undefined') {
+            state.targetProgress = Math.round(state.targetProgress);
+          } else {
+            gsap.to(state, {
+              targetProgress: Math.round(state.targetProgress),
+              duration: 0.48,
+              ease: 'power3.out',
+              overwrite: 'auto'
+            });
+          }
+        }, 160);
+      }
 
-        if (splitInst) { splitInst.revert(); splitInst = null; }
-        titleEl.textContent = c.title;
-        descEl.textContent = c.desc;
-        if (window.gsap && window.SplitText && !reduced) {
-          splitInst = SplitText.create(titleEl, { type: 'words' });
-          gsap.from(splitInst.words, { y: 16, autoAlpha: 0, duration: 0.42, stagger: 0.04, ease: 'expo.out' });
+      function snapToReel(idx, updateHud = true) {
+        const currentWrapped = wrapIdx(Math.round(state.targetProgress));
+        let delta = idx - currentWrapped;
+        if (delta > COUNT / 2) delta -= COUNT;
+        if (delta < -COUNT / 2) delta += COUNT;
+        const target = Math.round(state.targetProgress) + delta;
+
+        if (typeof gsap !== 'undefined' && !reducedMotion) {
+          gsap.to(state, {
+            targetProgress: target,
+            duration: 0.72,
+            ease: 'power3.out',
+            overwrite: 'auto'
+          });
+        } else {
+          state.targetProgress = target;
+          state.progress = target;
         }
-      };
+        if (updateHud && idx !== activeIndex) {
+          activeIndex = idx;
+          updateActiveHUD(activeIndex, true);
+        }
+      }
 
-      const goTo = idx => {
-        const mod = ((idx % n) + n) % n;
-        let desired = -mod * stepDeg;
-        while (desired - targetAngle > 180) desired -= 360;
-        while (desired - targetAngle < -180) desired += 360;
-        targetAngle = desired;
-        updateMeta(mod);
-      };
+      function setFormation(mode) {
+        if (activeMode === mode) return;
+        pulseHudActivity(1100);
+        activeMode = mode;
+        dockButtons.forEach((b) => {
+          const isActive = b.dataset.mode === mode;
+          b.classList.toggle('active', isActive);
+          b.setAttribute('aria-pressed', String(isActive));
+        });
 
-      const tick = () => {
-        const k = reduced ? 1 : 0.11;
-        angle += (targetAngle - angle) * k;
-        const nearest = (((Math.round(-angle / stepDeg) % n) + n) % n);
-        if (nearest !== activeIdx) updateMeta(nearest);
-        placeCards();
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
+        const targets = {
+          wTunnel: mode === 'tunnel' ? 1 : 0,
+          wRibbon: mode === 'ribbon' ? 1 : 0,
+          wHelix: mode === 'helix' ? 1 : 0
+        };
 
-      if (window.Observer) {
-        Observer.create({
-          target: stage,
-          type: 'pointer,touch,wheel',
-          onPress: () => { dragMoved = false; },
-          onDrag: self => {
-            if (Math.abs(self.deltaX) > 2) dragMoved = true;
-            stopPlay();
-            targetAngle += self.deltaX * 0.22;
-          },
-          onDragEnd: () => {
-            const snapped = Math.round(targetAngle / stepDeg) * stepDeg;
-            targetAngle = snapped;
-            setTimeout(() => { dragMoved = false; }, 60);
-          },
-          onWheel: self => {
-            stopPlay();
-            const d = Math.abs(self.deltaX) > Math.abs(self.deltaY) ? self.deltaX : self.deltaY;
-            targetAngle -= d * 0.12;
+        if (typeof gsap !== 'undefined' && !reducedMotion) {
+          gsap.to(state, {
+            ...targets,
+            duration: 1.05,
+            ease: 'power3.inOut',
+            overwrite: 'auto'
+          });
+        } else {
+          Object.assign(state, targets);
+        }
+      }
+
+      function cycleOptics() {
+        pulseHudActivity(1100);
+        opticsIndex = (opticsIndex + 1) % OPTICS_MODES.length;
+        const m = OPTICS_MODES[opticsIndex];
+        state.opticsId = m.id;
+        opticsBtn.dataset.optics = m.key;
+        opticsLabel.textContent = m.label;
+        opticsHud.textContent = m.hud;
+
+        // Micro flash pulse on optics switch
+        if (typeof gsap !== 'undefined' && !reducedMotion) {
+          gsap.fromTo(opticsHud, { opacity: 0.25 }, { opacity: 1, duration: 0.35, ease: 'power2.out' });
+        }
+      }
+
+      dockButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setFormation(btn.dataset.mode));
+      });
+      opticsBtn.addEventListener('click', cycleOptics);
+
+      // Interactive bottom scrubber (click + drag)
+      let isScrubbing = false;
+      function scrubFromEvent(clientX) {
+        const rect = scrubber.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+        const idx = Math.round(ratio * (COUNT - 1));
+        snapToReel(idx, true);
+      }
+      scrubber.addEventListener('pointerdown', (e) => {
+        isScrubbing = true;
+        pulseHudActivity(1000);
+        scrubber.setPointerCapture(e.pointerId);
+        scrubFromEvent(e.clientX);
+      });
+      scrubber.addEventListener('pointermove', (e) => {
+        if (!isScrubbing) return;
+        pulseHudActivity(900);
+        scrubFromEvent(e.clientX);
+      });
+      scrubber.addEventListener('pointerup', () => { isScrubbing = false; });
+      scrubber.addEventListener('pointercancel', () => { isScrubbing = false; });
+      scrubber.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); pulseHudActivity(950); snapToReel(wrapIdx(activeIndex + 1)); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); pulseHudActivity(950); snapToReel(wrapIdx(activeIndex - 1)); }
+      });
+
+      // Global keyboard controls
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (isInfoOpen) closeInfo();
+          else if (isLightboxOpen) closeLightbox();
+          return;
+        }
+        if (isInfoOpen) return;
+        if (isLightboxOpen) {
+          if (e.key === 'ArrowRight') renderLightbox(lightboxIndex + 1);
+          else if (e.key === 'ArrowLeft') renderLightbox(lightboxIndex - 1);
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { pulseHudActivity(950); snapToReel(wrapIdx(activeIndex + 1)); }
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { pulseHudActivity(950); snapToReel(wrapIdx(activeIndex - 1)); }
+        else if (e.key === '1') setFormation('tunnel');
+        else if (e.key === '2') setFormation('ribbon');
+        else if (e.key === '3') setFormation('helix');
+        else if (e.key === 'o' || e.key === 'O') cycleOptics();
+        else if (e.key === 'Enter' && document.activeElement === document.body) openLightbox(activeIndex);
+      });
+
+      window.addEventListener('resize', () => {
+        if (isLightboxOpen) applyAspectMask(currentMask);
+      });
+
+      /* ---------------------------------------------------------------
+         8. Three.js Custom GLSL WebGL Engine
+         --------------------------------------------------------------- */
+      if (typeof THREE === 'undefined') {
+        buildFallbackGrid();
+        return;
+      }
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance'
+        });
+      } catch (err) {
+        buildFallbackGrid();
+        return;
+      }
+
+      // Context loss safety fallback
+      canvas.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        buildFallbackGrid();
+      });
+
+      const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr());
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.setClearColor(0x050507, 0);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 120);
+      camera.position.set(0, 0, 10.6);
+
+      // Subtle architectural guide lines (tunnel rails)
+      const railGroup = new THREE.Group();
+      scene.add(railGroup);
+
+      const railMat = new THREE.LineBasicMaterial({
+        color: 0x3b82f6,
+        transparent: true,
+        opacity: 0.11,
+        depthWrite: false
+      });
+      const railMatWarm = new THREE.LineBasicMaterial({
+        color: 0xf5efe6,
+        transparent: true,
+        opacity: 0.06,
+        depthWrite: false
+      });
+
+      function makeLine(pts, mat) {
+        const g = new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+        return new THREE.Line(g, mat);
+      }
+
+      // 4 converging corridor guide rails
+      const railCoords = [[-5.6, -3.2], [5.6, -3.2], [-5.6, 3.2], [5.6, 3.2]];
+      const tunnelRails = railCoords.map(([rx, ry]) =>
+        makeLine([[rx, ry, -46], [rx, ry, 14]], railMat)
+      );
+      const tunnelGroup = new THREE.Group();
+      tunnelRails.forEach((l) => tunnelGroup.add(l));
+      railGroup.add(tunnelGroup);
+
+      // Subtle Ribbon horizontal S-curve guide
+      const ribbonPts = [];
+      for (let i = -30; i <= 30; i++) {
+        const d = i * 0.45;
+        ribbonPts.push([d * 4.45 * 0.35, Math.sin(d * 0.65) * 0.85, -Math.abs(d) * 0.32 + Math.sin(d * 0.85) * 1.15 - 1.5]);
+      }
+      const ribbonRail = makeLine(ribbonPts, railMat);
+      const ribbonRailTop = makeLine(ribbonPts.map(([x, y, z]) => [x, y + 2.45, z]), railMatWarm);
+      const ribbonRailBot = makeLine(ribbonPts.map(([x, y, z]) => [x, y - 2.45, z]), railMatWarm);
+      const ribbonGroup = new THREE.Group();
+      ribbonGroup.add(ribbonRail, ribbonRailTop, ribbonRailBot);
+      railGroup.add(ribbonGroup);
+
+      // Subtle Helix vertical spine
+      const helixSpine = makeLine([[0, -14, -2.6], [0, 14, -2.6]], railMat);
+      const helixPts = [];
+      for (let i = -40; i <= 40; i++) {
+        const d = i * 0.28;
+        const th = d * 0.68;
+        helixPts.push([Math.sin(th) * 4.8, d * 1.55, Math.cos(th) * 4.8 - 2.6]);
+      }
+      const helixCoil = makeLine(helixPts, railMatWarm);
+      const helixGroup = new THREE.Group();
+      helixGroup.add(helixSpine, helixCoil);
+      railGroup.add(helixGroup);
+
+      // Ambient cinema dust motes (velocity-aware 3D depth parallax)
+      const moteCount = 260;
+      const motePos = new Float32Array(moteCount * 3);
+      const moteSize = new Float32Array(moteCount);
+      for (let i = 0; i < moteCount; i++) {
+        motePos[i * 3] = (Math.random() - 0.5) * 34;
+        motePos[i * 3 + 1] = (Math.random() - 0.5) * 20;
+        motePos[i * 3 + 2] = -Math.random() * 52 + 12;
+        moteSize[i] = 1.0 + Math.random() * 2.2;
+      }
+      const moteGeo = new THREE.BufferGeometry();
+      moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+      moteGeo.setAttribute('aSize', new THREE.BufferAttribute(moteSize, 1));
+      const moteMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uPixelRatio: { value: dpr() },
+          uColor: { value: new THREE.Color(0x9bbcff) }
+        },
+        vertexShader: `
+          attribute float aSize;
+          uniform float uPixelRatio;
+          varying float vAlpha;
+          void main() {
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            float dist = -mv.z;
+            gl_PointSize = aSize * uPixelRatio * (18.0 / max(dist, 2.0));
+            vAlpha = smoothstep(55.0, 12.0, dist) * smoothstep(0.5, 4.0, dist) * 0.42;
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          varying float vAlpha;
+          void main() {
+            vec2 d = gl_PointCoord - 0.5;
+            float r = length(d);
+            if (r > 0.5) discard;
+            float soft = smoothstep(0.5, 0.05, r);
+            gl_FragColor = vec4(uColor, soft * vAlpha);
+          }
+        `
+      });
+      const motes = new THREE.Points(moteGeo, moteMat);
+      scene.add(motes);
+
+      // Placeholder 1x1 dark texture before JPEGs load
+      const placeholderData = new Uint8Array([14, 14, 19, 255]);
+      const placeholderTex = new THREE.DataTexture(placeholderData, 1, 1, THREE.RGBAFormat);
+      placeholderTex.needsUpdate = true;
+
+      // Custom GLSL Film Frame Shader
+      const VERTEX_SHADER = `
+        uniform float uVelocity;
+        uniform float uSpeed;
+        uniform float uTime;
+        uniform float uFocus;
+        uniform float uHover;
+        uniform float uRibbonW;
+        uniform float uHelixW;
+        uniform float uReduced;
+        uniform int uOptics;
+        varying vec2 vUv;
+        varying float vViewZ;
+        varying float vCurve;
+
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          float nx = (uv.x - 0.5) * 2.0;
+          float ny = (uv.y - 0.5) * 2.0;
+          float motion = 1.0 - uReduced;
+
+          // Parabolic velocity-driven wave bend (whip-pan cinema warp)
+          float velGate = smoothstep(0.06, 0.72, uSpeed) * motion;
+          float v = clamp(uVelocity, -2.5, 2.5) * motion;
+          float bendTunnel = (ny * ny * -0.42 + nx * nx * -0.22) * velGate * min(uSpeed, 2.6) * 0.28;
+          float bendRibbon = sin(uv.y * 3.14159265) * v * 0.54 - (nx * nx) * 0.14 * uRibbonW;
+          float bendHelix  = sin(uv.x * 3.14159265) * v * 0.22 - (ny * ny) * 0.12 * uHelixW;
+
+          float curveZ = mix(bendTunnel, bendRibbon, uRibbonW * 0.9);
+          curveZ += bendHelix * uHelixW;
+
+          // Subtle horizontal time-slice stretch strictly tied to real scroll velocity
+          p.x *= 1.0 + velGate * min(uSpeed * 0.045, 0.11);
+
+          // Slight CRT tube curvature when CRT optics enabled
+          if (uOptics == 2) {
+            float r2 = nx * nx + ny * ny;
+            curveZ -= r2 * 0.16 * (0.4 + 0.6 * uFocus);
+          }
+
+          // Subtle floating breathing on unfocused frames
+          float breath = sin(uTime * 1.15 + nx * 1.2 + ny * 0.9) * 0.035 * (1.0 - uFocus) * motion;
+          p.z += curveZ + breath + uHover * 0.28;
+
+          // Subtle shear tilt on fast horizontal whip
+          p.x += ny * v * 0.18 * uRibbonW;
+          p.y += nx * v * 0.08 * (1.0 - uRibbonW);
+
+          vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+          vViewZ = -mvPos.z;
+          vCurve = abs(curveZ);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `;
+
+      const FRAGMENT_SHADER = `
+        uniform sampler2D uMap;
+        uniform float uLoaded;
+        uniform float uVelocity;
+        uniform float uSpeed;
+        uniform float uTime;
+        uniform float uFocus;
+        uniform float uHover;
+        uniform float uAspect;
+        uniform float uReduced;
+        uniform int uOptics;
+        varying vec2 vUv;
+        varying float vViewZ;
+        varying float vCurve;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        void main() {
+          vec2 uv = vUv;
+          float motion = 1.0 - uReduced;
+          vec3 voidCol = vec3(0.0196, 0.0196, 0.0275); // #050507
+
+          // Subtle CRT barrel warp
+          float crtMask = 1.0;
+          if (uOptics == 2) {
+            vec2 cc = uv * 2.0 - 1.0;
+            float r2 = dot(cc, cc);
+            cc *= 1.0 + r2 * 0.065;
+            uv = cc * 0.5 + 0.5;
+            if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+              gl_FragColor = vec4(voidCol, 0.0);
+              return;
+            }
+            float edgeX = smoothstep(0.0, 0.035, uv.x) * smoothstep(1.0, 0.965, uv.x);
+            float edgeY = smoothstep(0.0, 0.035, uv.y) * smoothstep(1.0, 0.965, uv.y);
+            crtMask = edgeX * edgeY;
+          }
+
+          vec3 col = vec3(0.055, 0.055, 0.075);
+
+          if (uOptics == 0) {
+            // ANAMORPHIC: Museum-grade razor-sharp rest; RGB split & stretch emerge ONLY with real velocity
+            float velGate = smoothstep(0.05, 0.65, uSpeed);
+            float splitAmt = (0.00018 * (1.0 - uFocus) + min(velGate * uSpeed * 0.013, 0.022)) * motion;
+            vec2 offset = vec2(splitAmt, 0.0);
+            float r = texture2D(uMap, clamp(uv + offset, 0.002, 0.998)).r;
+            float g = texture2D(uMap, clamp(uv, 0.002, 0.998)).g;
+            float b = texture2D(uMap, clamp(uv - offset, 0.002, 0.998)).b;
+            col = vec3(r, g, b);
+
+            // Restrained anamorphic blue lens streak: barely whispered at rest, flares with velocity
+            float sy = (uv.y - 0.5) * 9.5;
+            float streak = exp(-(sy * sy)) * (0.02 * uFocus + min(velGate * uSpeed * 0.105, 0.17));
+            float streakX = smoothstep(0.0, 0.35, uv.x) * smoothstep(1.0, 0.65, uv.x);
+            col += vec3(0.231, 0.510, 0.965) * streak * streakX * 0.45;
+
+            // Fine archival film grain (quieter on resting hero frame)
+            float grainAmp = mix(0.028, 0.048, velGate);
+            float grain = (hash(uv * 520.0 + fract(uTime * 1.37) * motion * 29.0) - 0.5) * grainAmp;
+            col += vec3(grain * 1.04, grain * 0.98, grain * 0.9);
+          } else if (uOptics == 1) {
+            // CLEAN: Razor-sharp pure color
+            col = texture2D(uMap, clamp(uv, 0.001, 0.999)).rgb;
+          } else {
+            // CRT: Slight RGB triad shift + scanlines + phosphor vignette
+            float velGate = smoothstep(0.05, 0.65, uSpeed);
+            float triad = (0.0005 * (1.0 - uFocus) + min(velGate * uSpeed * 0.006, 0.011)) * motion;
+            float r = texture2D(uMap, clamp(uv + vec2(triad, 0.0), 0.002, 0.998)).r;
+            float g = texture2D(uMap, clamp(uv, 0.002, 0.998)).g;
+            float b = texture2D(uMap, clamp(uv - vec2(triad, 0.0), 0.002, 0.998)).b;
+            col = vec3(r, g, b);
+
+            float scan = sin(uv.y * 280.0 + uTime * 2.5 * motion) * 0.5 + 0.5;
+            col *= 0.84 + scan * 0.18;
+
+            float vig = 1.0 - dot(uv - 0.5, uv - 0.5) * 1.15;
+            col *= clamp(vig, 0.45, 1.08);
+            col += vec3(0.015, 0.028, 0.055) * (1.0 - scan);
+          }
+
+          // Smooth fade-in once JPEG texture loads
+          col = mix(vec3(0.055, 0.055, 0.075), col, uLoaded);
+
+          // Cinema exposure curve: active hero shines crisp, distant softly dims
+          float expo = mix(0.68, 1.04, clamp(uFocus * 0.85 + uHover * 0.35, 0.0, 1.0));
+          col *= expo;
+
+          // Razor-thin 35mm gate border + corner focus ticks painted inside shader
+          float bx = 0.0045 / max(uAspect, 0.65);
+          float by = 0.0045;
+          float edge = max(
+            step(uv.x, bx) + step(1.0 - bx, uv.x),
+            step(uv.y, by) + step(1.0 - by, uv.y)
+          );
+          vec3 borderCol = mix(vec3(0.96, 0.94, 0.90) * 0.28, vec3(0.96, 0.94, 0.90) * 0.72, max(uFocus * 0.6, uHover));
+          col = mix(col, borderCol, clamp(edge, 0.0, 1.0) * 0.68);
+
+          // Active red micro corner registration ticks
+          float tx = 0.045 / max(uAspect, 0.7);
+          float ty = 0.045;
+          float cornerBand = (step(uv.x, tx) + step(1.0 - tx, uv.x)) * (step(uv.y, ty) + step(1.0 - ty, uv.y));
+          float tickLine = max(
+            step(uv.x, bx * 1.8) + step(1.0 - bx * 1.8, uv.x),
+            step(uv.y, by * 1.8) + step(1.0 - by * 1.8, uv.y)
+          );
+          float redTick = clamp(cornerBand * tickLine, 0.0, 1.0) * smoothstep(0.62, 0.95, uFocus);
+          col = mix(col, vec3(1.0, 0.231, 0.188), redTick * 0.95);
+
+          // Distance atmospheric fog into #050507
+          float fog = smoothstep(46.0, 10.5, vViewZ);
+          float nearFade = smoothstep(0.9, 3.6, vViewZ);
+          float alpha = clamp(fog * nearFade * crtMask, 0.0, 1.0);
+          col = mix(voidCol, col, fog);
+
+          // Very subtle luminance lift on active hover
+          col += vec3(0.03, 0.035, 0.05) * uHover;
+
+          gl_FragColor = vec4(col, alpha);
+        }
+      `;
+
+      // Build all 14 high-segment 32x32 film planes with accurate THUMB_WH ratios
+      const loader = new THREE.TextureLoader();
+      const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy() || 4, 8);
+      const frames = [];
+      const rayTargets = [];
+      const BASE_AREA = 11.2;
+
+      REELS.forEach((reel, index) => {
+        const aspect = reel.aspect || 1.333;
+        let planeH = Math.sqrt(BASE_AREA / aspect);
+        let planeW = planeH * aspect;
+        // Soft cap extremes so ultra-tall / ultra-wide remain sculptural
+        const maxSide = 4.65;
+        if (planeW > maxSide) { planeW = maxSide; planeH = planeW / aspect; }
+        if (planeH > maxSide) { planeH = maxSide; planeW = planeH * aspect; }
+
+        const geo = new THREE.PlaneGeometry(planeW, planeH, 32, 32);
+        const mat = new THREE.ShaderMaterial({
+          vertexShader: VERTEX_SHADER,
+          fragmentShader: FRAGMENT_SHADER,
+          transparent: true,
+          side: THREE.DoubleSide,
+          uniforms: {
+            uMap: { value: placeholderTex },
+            uLoaded: { value: 0 },
+            uVelocity: { value: 0 },
+            uSpeed: { value: 0 },
+            uTime: { value: 0 },
+            uFocus: { value: 0 },
+            uHover: { value: 0 },
+            uAspect: { value: aspect },
+            uRibbonW: { value: 0 },
+            uHelixW: { value: 0 },
+            uReduced: { value: 0 },
+            uOptics: { value: 0 }
           }
         });
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.userData = { index, hoverTarget: 0, hover: 0 };
+        scene.add(mesh);
+        rayTargets.push(mesh);
+
+        // Load thumbnail texture & sample dominant color
+        loader.load(
+          reel.src,
+          (tex) => {
+            tex.anisotropy = maxAniso;
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.generateMipmaps = true;
+            tex.needsUpdate = true;
+            mat.uniforms.uMap.value = tex;
+
+            if (tex.image) {
+              reel.color = sampleDominantColor(tex.image);
+              if (index === activeIndex) {
+                updateActiveHUD(activeIndex, false);
+              }
+            }
+
+            if (typeof gsap !== 'undefined' && !reducedMotion) {
+              gsap.to(mat.uniforms.uLoaded, { value: 1, duration: 0.65, ease: 'power2.out' });
+            } else {
+              mat.uniforms.uLoaded.value = 1;
+            }
+          },
+          undefined,
+          () => {
+            mat.uniforms.uLoaded.value = 0;
+          }
+        );
+
+        frames.push({ mesh, mat, reel, index, planeW, planeH, staggerSign: index % 2 === 0 ? 1 : -1 });
+      });
+
+      /* ---------------------------------------------------------------
+         8b. Temporal Strata Echo Slices (4 ghosted slices behind focal reel)
+         --------------------------------------------------------------- */
+      const ECHO_COUNT = 4;
+      const ECHO_OPACITIES = [0.26, 0.16, 0.09, 0.045];
+      const ECHO_LERPS = [7.6, 5.2, 3.5, 2.35];
+      // Subtle cool -> cyan -> amber -> deep violet temporal tint lag
+      const ECHO_TINTS = [
+        new THREE.Color(0.86, 0.93, 1.00),
+        new THREE.Color(0.72, 0.86, 1.00),
+        new THREE.Color(1.00, 0.82, 0.78),
+        new THREE.Color(0.76, 0.70, 0.98)
+      ];
+
+      const ECHO_VERTEX_SHADER = `
+        uniform float uSpeed;
+        uniform float uLayer;
+        uniform float uReduced;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          float motion = 1.0 - uReduced;
+          float velGate = smoothstep(0.04, 0.7, uSpeed) * motion;
+          float ny = (uv.y - 0.5) * 2.0;
+          float nx = (uv.x - 0.5) * 2.0;
+          // Gentle horizontal time-slice stretch & bow trailing behind the focal reel
+          p.x *= 1.0 + velGate * min(uSpeed * (0.042 + uLayer * 0.022), 0.22);
+          p.z -= (nx * nx * 0.09 + ny * ny * 0.14) * velGate * min(uSpeed, 2.5) * (0.5 + uLayer * 0.35);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `;
+
+      const ECHO_FRAGMENT_SHADER = `
+        uniform sampler2D uMap;
+        uniform float uOpacity;
+        uniform float uLoaded;
+        uniform float uSpeed;
+        uniform float uLayer;
+        uniform float uAspect;
+        uniform float uTime;
+        uniform float uReduced;
+        uniform int uOptics;
+        uniform vec3 uTint;
+        varying vec2 vUv;
+        void main() {
+          vec2 uv = vUv;
+          float motion = 1.0 - uReduced;
+          float velGate = smoothstep(0.04, 0.7, uSpeed) * motion;
+
+          // Subtle chromatic tint lag on trailing temporal slices
+          float splitAmt = ((0.0014 + uLayer * 0.0009) * 0.35 + min(velGate * uSpeed * (0.007 + uLayer * 0.004), 0.026)) * motion;
+          if (uOptics == 1) splitAmt *= 0.25;
+
+          float r = texture2D(uMap, clamp(uv + vec2(splitAmt, 0.0), 0.002, 0.998)).r;
+          float g = texture2D(uMap, clamp(uv, 0.002, 0.998)).g;
+          float b = texture2D(uMap, clamp(uv - vec2(splitAmt, 0.0), 0.002, 0.998)).b;
+          vec3 col = vec3(r, g, b);
+
+          // Faint darkroom tint lag per stratum
+          float tintAmt = (uOptics == 1) ? 0.12 : (0.28 + uLayer * 0.08);
+          col = mix(col, col * uTint, tintAmt);
+
+          // Optional scanline echo texture in CRT optics mode
+          if (uOptics == 2) {
+            float scan = sin(uv.y * 220.0 + uTime * 2.0 * motion + uLayer * 1.4) * 0.5 + 0.5;
+            col *= 0.78 + scan * 0.24;
+          }
+
+          // Whisper-thin slice perimeter so each stratum reads clearly in deep black space
+          float bx = 0.004 / max(uAspect, 0.65);
+          float by = 0.004;
+          float edge = max(
+            step(uv.x, bx) + step(1.0 - bx, uv.x),
+            step(uv.y, by) + step(1.0 - by, uv.y)
+          );
+          col = mix(col, uTint * 0.85, clamp(edge, 0.0, 1.0) * 0.45);
+
+          float alpha = uOpacity * uLoaded;
+          if (alpha <= 0.002) discard;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `;
+
+      const echoGeo = new THREE.PlaneGeometry(1, 1, 16, 16);
+      const echoes = [];
+      for (let k = 0; k < ECHO_COUNT; k++) {
+        const mat = new THREE.ShaderMaterial({
+          vertexShader: ECHO_VERTEX_SHADER,
+          fragmentShader: ECHO_FRAGMENT_SHADER,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          uniforms: {
+            uMap: { value: placeholderTex },
+            uOpacity: { value: 0 },
+            uLoaded: { value: 0 },
+            uSpeed: { value: 0 },
+            uLayer: { value: k },
+            uAspect: { value: 1.333 },
+            uTime: { value: 0 },
+            uReduced: { value: 0 },
+            uOptics: { value: 0 },
+            uTint: { value: ECHO_TINTS[k].clone() }
+          }
+        });
+        const mesh = new THREE.Mesh(echoGeo, mat);
+        mesh.renderOrder = 98 - k;
+        scene.add(mesh);
+        echoes.push({
+          mesh,
+          mat,
+          layer: k,
+          progress: 0,
+          velocity: 0
+        });
       }
 
-      const stopPlay = () => {
-        playing = false;
-        playBtn.setAttribute('aria-pressed', 'false');
-        playIco.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
-        clearInterval(playTimer);
-      };
-      const togglePlay = () => {
-        if (playing) return stopPlay();
-        playing = true;
-        playBtn.setAttribute('aria-pressed', 'true');
-        playIco.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
-        playTimer = setInterval(() => goTo(activeIdx + 1), 2400);
-      };
-      playBtn.addEventListener('click', togglePlay);
-      document.getElementById('prev-btn').addEventListener('click', () => { stopPlay(); goTo(activeIdx - 1); });
-      document.getElementById('next-btn').addEventListener('click', () => { stopPlay(); goTo(activeIdx + 1); });
+      // Initialize HUD title for Reel 01
+      updateActiveHUD(0, true);
 
-      const openGate = c => {
-        stopPlay();
-        document.getElementById('gate-img').src = c.thumb;
-        document.getElementById('gate-img').alt = c.title;
-        gate.classList.add('open');
-        gateClose.focus();
-      };
-      gateClose.addEventListener('click', () => gate.classList.remove('open'));
-      gate.addEventListener('click', e => { if (e.target === gate) gate.classList.remove('open'); });
-      document.querySelectorAll('[data-ratio-btn]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-ratio-btn]').forEach(b => b.classList.toggle('active', b === btn));
-          gateFrame.dataset.ratio = btn.dataset.ratioBtn;
+      /* ---------------------------------------------------------------
+         9. GSAP Observer (Wheel + Drag) & Three.js Raycasting
+         --------------------------------------------------------------- */
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2(-10, -10);
+      let hoveredIndex = -1;
+      let downPos = { x: 0, y: 0 };
+      let isPointerDown = false;
+      let dragMoved = false;
+
+      if (typeof Observer !== 'undefined') {
+        Observer.create({
+          target: canvas,
+          type: 'wheel,touch,pointer',
+          wheelSpeed: 1,
+          tolerance: 4,
+          preventDefault: true,
+          onWheel: (self) => {
+            if (isLightboxOpen || isInfoOpen) return;
+            const raw = Math.abs(self.deltaY) >= Math.abs(self.deltaX) ? self.deltaY : self.deltaX;
+            const step = Math.max(-1.6, Math.min(1.6, raw * 0.0028));
+            state.targetProgress += step;
+            scheduleSnap();
+          },
+          onChange: (self) => {
+            if (isLightboxOpen || isInfoOpen || isScrubbing) return;
+            if (self.event && self.event.type === 'wheel') return;
+            // Ribbon feels best dragged horizontally; Tunnel & Helix feel natural both ways
+            const dx = -self.deltaX * 0.0052;
+            const dy = -self.deltaY * 0.0052;
+            const step = activeMode === 'ribbon'
+              ? (Math.abs(dx) >= Math.abs(dy) ? dx : dy)
+              : (Math.abs(dy) >= Math.abs(dx) ? dy : dx);
+            if (Math.abs(step) > 0.0002) {
+              state.targetProgress += step;
+              scheduleSnap();
+            }
+          }
         });
+      } else {
+        // Minimal wheel fallback if Observer failed
+        canvas.addEventListener('wheel', (e) => {
+          if (isLightboxOpen || isInfoOpen) return;
+          e.preventDefault();
+          state.targetProgress += (e.deltaY || e.deltaX) * 0.0028;
+          scheduleSnap();
+        }, { passive: false });
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isPointerDown = true;
+        dragMoved = false;
+        downPos = { x: e.clientX, y: e.clientY };
+        canvas.classList.add('dragging');
+        pulseHudActivity(950);
       });
 
-      const modal = document.getElementById('info-modal');
-      const infoBtn = document.getElementById('info-btn');
-      const infoClose = document.getElementById('info-close');
-      const closeModal = () => { modal.classList.remove('open'); infoBtn.focus(); };
-      infoBtn.addEventListener('click', () => { modal.classList.add('open'); infoClose.focus(); });
-      infoClose.addEventListener('click', closeModal);
-      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+      window.addEventListener('pointermove', (e) => {
+        const w = window.innerWidth || 1;
+        const h = window.innerHeight || 1;
+        state.mouseX = (e.clientX / w) * 2 - 1;
+        state.mouseY = -((e.clientY / h) * 2 - 1);
+        pointerNDC.x = state.mouseX;
+        pointerNDC.y = state.mouseY;
 
-      document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { gate.classList.remove('open'); if (modal.classList.contains('open')) closeModal(); return; }
-        if (e.key === 'ArrowRight') { stopPlay(); goTo(activeIdx + 1); }
-        if (e.key === 'ArrowLeft') { stopPlay(); goTo(activeIdx - 1); }
-        if (e.key === ' ' && !['BUTTON','A'].includes(document.activeElement.tagName)) { e.preventDefault(); togglePlay(); }
+        if (e.clientY < 104 || isPointerDown) {
+          pulseHudActivity(850);
+        }
+        if (isPointerDown) {
+          const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+          if (dist > 6) dragMoved = true;
+        }
       });
 
-      updateMeta(0);
+      window.addEventListener('pointerup', (e) => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        canvas.classList.remove('dragging');
+        if (dragMoved || isLightboxOpen || isInfoOpen) return;
+
+        // Raycast click to open any frame
+        pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -((e.clientY / window.innerHeight) * 2 - 1);
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(rayTargets, false);
+        if (hits.length > 0) {
+          const idx = hits[0].object.userData.index;
+          if (typeof idx === 'number') {
+            openLightbox(idx);
+          }
+        }
+      });
+
+      /* ---------------------------------------------------------------
+         10. Responsive Resize
+         --------------------------------------------------------------- */
+      function onResize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        renderer.setPixelRatio(dpr());
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+        moteMat.uniforms.uPixelRatio.value = dpr();
+      }
+      window.addEventListener('resize', onResize);
+
+      /* ---------------------------------------------------------------
+         11. Animation Loop (3 Seamless Spatial Formations)
+         --------------------------------------------------------------- */
+      const clock = new THREE.Clock();
+      let synthTime = 0;
+
+      function tick() {
+        requestAnimationFrame(tick);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.elapsedTime;
+
+        // Smooth scroll interpolation & signed velocity
+        const lerpRate = reducedMotion ? 1.0 : (1.0 - Math.exp(-8.5 * dt));
+        const prevProg = state.progress;
+        state.progress += (state.targetProgress - state.progress) * lerpRate;
+        const rawVel = (state.progress - prevProg) / Math.max(dt, 0.008);
+        state.velocity += (rawVel - state.velocity) * (1.0 - Math.exp(-10.0 * dt));
+        state.speed = Math.min(Math.abs(state.velocity), 3.0);
+
+        // Keep top HUD & timecode gently illuminated while in active scroll motion
+        if (state.speed > 0.045 || isPointerDown || isScrubbing) {
+          hudWakeUntil = Math.max(hudWakeUntil, performance.now() + 700);
+          setHudActive(true);
+        } else if (hudActive && performance.now() >= hudWakeUntil) {
+          setHudActive(false);
+        }
+
+        // Smooth mouse parallax
+        state.smoothMouseX += (state.mouseX - state.smoothMouseX) * (1.0 - Math.exp(-4.5 * dt));
+        state.smoothMouseY += (state.mouseY - state.smoothMouseY) * (1.0 - Math.exp(-4.5 * dt));
+
+        // Update active index & HUD
+        const wrappedProgress = ((state.progress % COUNT) + COUNT) % COUNT;
+        const nearest = wrapIdx(Math.round(state.progress));
+        if (nearest !== activeIndex) {
+          activeIndex = nearest;
+          updateActiveHUD(activeIndex, true);
+        }
+
+        // Update razor-thin scrubber track
+        const normPos = wrappedProgress > COUNT - 0.5 ? 0 : wrappedProgress;
+        const clampedPct = Math.max(0, Math.min(1, normPos / Math.max(1, COUNT - 1)));
+        scrubberHead.style.left = `${(clampedPct * 100).toFixed(2)}%`;
+        scrubberProgress.style.width = `${(clampedPct * 100).toFixed(2)}%`;
+
+        // Synthetic 24fps running timecode (blends gentle playback + scroll offset)
+        if (!reducedMotion) synthTime += dt;
+        const tcBase = synthTime + Math.abs(state.progress) * 4.25;
+        tcReadout.textContent = formatTimecode(tcBase);
+
+        // Hover raycast when idle
+        if (!isLightboxOpen && !isInfoOpen && !isPointerDown) {
+          raycaster.setFromCamera(pointerNDC, camera);
+          const hits = raycaster.intersectObjects(rayTargets, false);
+          hoveredIndex = hits.length > 0 ? hits[0].object.userData.index : -1;
+          canvas.classList.toggle('hovering', hoveredIndex >= 0);
+        } else {
+          hoveredIndex = -1;
+          canvas.classList.remove('hovering');
+        }
+
+        // Mobile portrait camera pull-back so frames never clip edges
+        const mobileScale = camera.aspect < 0.78 ? (1.0 + (0.78 - camera.aspect) * 1.15) : 1.0;
+
+        // Dynamic camera FOV surge on whip-pan
+        const targetFov = (46 + state.wRibbon * 2 + state.wHelix * 4) + (reducedMotion ? 0 : Math.min(state.speed * 3.8, 8.5));
+        camera.fov += (targetFov - camera.fov) * (1.0 - Math.exp(-6.0 * dt));
+        camera.updateProjectionMatrix();
+
+        // Camera position subtle parallax
+        const pStrength = reducedMotion ? 0 : 0.65;
+        camera.position.x = state.smoothMouseX * pStrength * (1.0 + state.wHelix * 0.35);
+        camera.position.y = state.smoothMouseY * pStrength * 0.55;
+        camera.position.z = (10.2 + state.wRibbon * 0.9 + state.wHelix * 1.4) * mobileScale;
+        camera.lookAt(state.smoothMouseX * 0.14 * pStrength, state.smoothMouseY * 0.1 * pStrength, -1.2 * state.wTunnel);
+
+        // Fade architectural guide rails to match active formation
+        tunnelGroup.visible = state.wTunnel > 0.02;
+        tunnelGroup.scale.setScalar(1.0);
+        ribbonGroup.visible = state.wRibbon > 0.02;
+        helixGroup.visible = state.wHelix > 0.02;
+        railMat.opacity = 0.11;
+        railMatWarm.opacity = 0.06;
+        tunnelGroup.position.z = ((state.progress * 5.4) % 10);
+        helixGroup.rotation.y = -state.progress * 0.68;
+
+        // Drift ambient dust motes along depth axis
+        const moteArr = moteGeo.attributes.position.array;
+        const driftZ = (reducedMotion ? 0 : 0.85 * dt) + state.velocity * dt * 4.8;
+        for (let i = 0; i < moteCount; i++) {
+          let mz = moteArr[i * 3 + 2] + driftZ;
+          if (mz > 12) mz -= 52;
+          if (mz < -40) mz += 52;
+          moteArr[i * 3 + 2] = mz;
+        }
+        moteGeo.attributes.position.needsUpdate = true;
+        moteMat.uniforms.uColor.value.setRGB(
+          (state.glowR * 0.6 + 100) / 255,
+          (state.glowG * 0.6 + 115) / 255,
+          (state.glowB * 0.6 + 135) / 255
+        );
+
+        // Update all 14 planes via blended spatial formations
+        const wT = state.wTunnel;
+        const wR = state.wRibbon;
+        const wH = state.wHelix;
+        const wSum = Math.max(0.0001, wT + wR + wH);
+
+        for (let i = 0; i < COUNT; i++) {
+          const f = frames[i];
+          const d = wrapDelta(i - state.progress);
+          const absD = Math.abs(d);
+          const edgeFactor = smoothstep(0.0, 0.82, absD);
+
+          // Formation 1: TUNNEL — soaring Z-depth corridor staggered left/right
+          const tX = Math.sin(i * 1.9 + d * 0.22) * 3.15 * edgeFactor + (d < 0 ? f.staggerSign * 0.8 * edgeFactor : 0);
+          const tY = Math.cos(i * 1.4 - d * 0.16) * 0.92 * edgeFactor;
+          const tZ = 2.6 - d * 5.65;
+          const tRotX = -tY * 0.04;
+          const tRotY = -tX * 0.085;
+          const tRotZ = -tX * 0.014 * edgeFactor;
+
+          // Formation 2: RIBBON — sweeping horizontal S-curve filmstrip
+          const rX = d * 4.45;
+          const rY = Math.sin(d * 0.72) * 0.92 * edgeFactor;
+          const rZ = 2.35 - absD * 0.42 + Math.sin(d * 0.85) * 1.55 * edgeFactor;
+          const rRotX = Math.cos(d * 0.72) * 0.04 * edgeFactor;
+          const rRotY = -Math.cos(d * 0.85) * 0.24 * edgeFactor - Math.max(-0.55, Math.min(0.55, d * 0.095));
+          const rRotZ = Math.sin(d * 0.55) * 0.03 * edgeFactor;
+
+          // Formation 3: HELIX — vertical ascending sculptural spiral stack
+          const theta = d * 0.68;
+          const hX = Math.sin(theta) * 4.85 * edgeFactor;
+          const hY = d * 1.58;
+          const hZ = (2.65 * (1.0 - edgeFactor)) + (Math.cos(theta) * 4.85 - 2.65) * edgeFactor;
+          const hRotX = -Math.max(-0.22, Math.min(0.22, d * 0.04));
+          const hRotY = theta * edgeFactor;
+          const hRotZ = -Math.sin(theta) * 0.045 * edgeFactor;
+
+          // Smooth weighted blend
+          f.mesh.position.x = (tX * wT + rX * wR + hX * wH) / wSum;
+          f.mesh.position.y = (tY * wT + rY * wR + hY * wH) / wSum;
+          f.mesh.position.z = (tZ * wT + rZ * wR + hZ * wH) / wSum;
+
+          f.mesh.rotation.x = (tRotX * wT + rRotX * wR + hRotX * wH) / wSum;
+          f.mesh.rotation.y = (tRotY * wT + rRotY * wR + hRotY * wH) / wSum;
+          f.mesh.rotation.z = (tRotZ * wT + rRotZ * wR + hRotZ * wH) / wSum;
+
+          // Scale focus pop on centered reel
+          const focus = 1.0 - smoothstep(0.0, 0.92, absD);
+          const hoverTarget = (i === hoveredIndex) ? 1 : 0;
+          f.mesh.userData.hover += (hoverTarget - f.mesh.userData.hover) * (1.0 - Math.exp(-10.0 * dt));
+
+          const s = 0.94 + focus * 0.14 + f.mesh.userData.hover * 0.035;
+          f.mesh.scale.setScalar(s);
+
+          // Render order keeps active hero crisp on top when planes overlap
+          f.mesh.renderOrder = Math.round(100 - absD * 10);
+
+          // Update custom GLSL uniforms
+          const u = f.mat.uniforms;
+          u.uVelocity.value = state.velocity;
+          u.uSpeed.value = state.speed;
+          u.uTime.value = elapsed;
+          u.uFocus.value = focus;
+          u.uHover.value = f.mesh.userData.hover;
+          u.uRibbonW.value = wR;
+          u.uHelixW.value = wH;
+          u.uReduced.value = reducedMotion ? 1.0 : 0.0;
+          u.uOptics.value = state.opticsId;
+        }
+
+        // Update 4 Temporal Strata Echo Slices behind the single razor-sharp focal reel
+        const activeFrame = frames[activeIndex];
+        if (activeFrame) {
+          const activeFocus = activeFrame.mat.uniforms.uFocus.value;
+          const activeLoaded = activeFrame.mat.uniforms.uLoaded.value;
+          const activeTex = activeFrame.mat.uniforms.uMap.value;
+          const activeScale = activeFrame.mesh.scale.x;
+          const velNorm = Math.min(state.speed / 2.2, 1.0);
+          const breath = reducedMotion ? 0 : (Math.sin(elapsed * 1.45) * 0.5 + 0.5);
+
+          for (let k = 0; k < ECHO_COUNT; k++) {
+            const e = echoes[k];
+            const layerNum = k + 1;
+            const eLerp = reducedMotion ? 1.0 : (1.0 - Math.exp(-ECHO_LERPS[k] * dt));
+            e.progress += (state.progress - e.progress) * eLerp;
+            e.velocity += (state.velocity - e.velocity) * (reducedMotion ? 1.0 : (1.0 - Math.exp(-(ECHO_LERPS[k] + 0.8) * dt)));
+
+            // Signed lag reverses naturally when scrolling backward to reconstruct visual history
+            const lag = Math.max(-1.6, Math.min(1.6, e.progress - state.progress));
+            const lagMag = Math.abs(lag);
+
+            // Soft breathing gap closer at rest; fans deeper along -Z as scroll velocity rises
+            const idleZGap = (0.34 + breath * 0.075) * layerNum;
+            const velZGap = (velNorm * 0.48 + lagMag * 0.36) * layerNum;
+            const trailZ = -(idleZGap + velZGap);
+
+            // Subtle lateral/vertical echo offset keyed to formation & signed lag
+            const lagXYScale = reducedMotion ? 0 : (0.55 + velNorm * 0.45);
+            const driftX = (lag * (0.65 * wT + 2.35 * wR + 0.9 * wH) / wSum) * lagXYScale;
+            const driftY = (lag * (0.18 * wT + 0.22 * wR + 0.82 * wH) / wSum) * lagXYScale;
+
+            e.mesh.position.x = activeFrame.mesh.position.x + driftX;
+            e.mesh.position.y = activeFrame.mesh.position.y + driftY;
+            e.mesh.position.z = activeFrame.mesh.position.z + trailZ;
+
+            e.mesh.rotation.x = activeFrame.mesh.rotation.x - lag * 0.03 * wH * lagXYScale;
+            e.mesh.rotation.y = activeFrame.mesh.rotation.y + lag * (0.06 * wR + 0.14 * wH + 0.025 * wT) * lagXYScale;
+            e.mesh.rotation.z = activeFrame.mesh.rotation.z + lag * 0.022 * lagXYScale;
+
+            // Gentle outward bloom as you scroll fast; softly tightens back when idle
+            const scaleBloom = 1.0 + layerNum * (0.016 + (reducedMotion ? 0 : breath * 0.008) + velNorm * 0.044 + lagMag * 0.018);
+            e.mesh.scale.set(
+              activeFrame.planeW * activeScale * scaleBloom,
+              activeFrame.planeH * activeScale * scaleBloom,
+              1
+            );
+
+            // Progressive strata opacity: 0.26 -> 0.16 -> 0.09 -> 0.045
+            const motionLift = reducedMotion ? 0.65 : (0.76 + 0.24 * velNorm + 0.08 * breath);
+            const eu = e.mat.uniforms;
+            eu.uMap.value = activeTex;
+            eu.uLoaded.value = activeLoaded;
+            eu.uOpacity.value = ECHO_OPACITIES[k] * (0.35 + 0.65 * activeFocus) * Math.min(1.12, motionLift);
+            eu.uSpeed.value = Math.max(state.speed, Math.abs(e.velocity));
+            eu.uAspect.value = activeFrame.reel.aspect || 1.333;
+            eu.uTime.value = elapsed;
+            eu.uReduced.value = reducedMotion ? 1.0 : 0.0;
+            eu.uOptics.value = state.opticsId;
+          }
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      tick();
     })();
   </script>
 </body>
