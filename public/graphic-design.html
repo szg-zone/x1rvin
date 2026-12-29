@@ -716,253 +716,413 @@
     .stamp.blue { --sc: #1f54f5; color: #fff; }
 
     /* =====================================================================
-       SECTION 3 — STACKED OVERLAPPING COLORED MANILA FOLDERS (REAL ASSETS!)
+       SECTION 3 — TIGHT 1-ON-1 STACKED PHYSICAL MANILA FOLDERS (REF 3 STYLE)
        ===================================================================== */
     .folders-section {
       position: relative;
-      background: var(--folder-dark);
+      background-color: #292927;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
+        linear-gradient(to bottom, #242422 0%, #2d2d2a 100%);
+      background-size: 6px 6px, 100% 100%;
       color: var(--ink);
-      padding-top: clamp(3rem, 6vw, 4.75rem);
       overflow: hidden;
     }
 
-    .folders-header {
-      max-width: 1280px;
+    /* Dark slate header above Folder 1 */
+    .fn-top {
+      position: relative;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 0 clamp(1.25rem, 3.5vw, 3rem) clamp(2.5rem, 4.5vw, 3.5rem);
+      padding: clamp(4.6rem, 6.2vw, 5.4rem) clamp(1.25rem, 3.5vw, 2.75rem) 0;
+      min-height: clamp(255px, 27vw, 330px);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: flex-end;
-      gap: 1rem 2rem;
-      color: #f3f1eb;
     }
-    .folders-header .fh-meta {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #7ee38d;
-    }
-    .folders-header h2 {
-      font-family: var(--display);
-      font-size: clamp(2rem, 4.2vw, 3.4rem);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 0.96;
-      margin-top: 0.35rem;
-    }
-    .folders-header p {
-      font-family: var(--hand);
-      font-size: 1.35rem;
-      color: rgba(243, 241, 235, 0.78);
-      max-width: 34ch;
-      line-height: 1.3;
-    }
-
-    /* Stacked die-cut folder deck */
-    .folder-deck {
-      position: relative;
-      width: 100%;
-    }
-
-    .folder {
-      position: relative;
-      --fc: var(--folder-yellow);
-      --f-ink: #121210;
-      --tab-left: 0%;
-      margin-top: -2.2rem;
-      transition: transform 0.45s var(--ease-out);
-      z-index: var(--z, 1);
-    }
-    .folder:first-child { margin-top: 0; }
-
-    /* Top ear tab shape built cleanly with pseudo-element + full-width folder body */
-    .folder-tab-row {
-      position: relative;
-      width: 100%;
+    .fn-corners {
       display: flex;
-      align-items: flex-end;
-      padding: 0 clamp(0.75rem, 2.5vw, 2.5rem);
-      pointer-events: none;
-    }
-    .folder-tab-btn {
-      pointer-events: auto;
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.85rem;
-      padding: 0.95rem clamp(1.4rem, 3vw, 2.5rem) 0.72rem;
-      margin-left: var(--tab-left);
-      background: var(--fc);
-      color: var(--f-ink);
-      border-radius: 18px 26px 0 0;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
       font-family: var(--mono);
-      font-size: clamp(0.78rem, 1.35vw, 1.02rem);
-      font-weight: 600;
-      letter-spacing: 0.04em;
+      font-size: clamp(0.72rem, 1.15vw, 0.9rem);
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      line-height: 1.38;
       text-transform: uppercase;
-      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.14);
-      transition: transform 0.28s var(--ease-out), filter 0.2s ease;
+      color: #6ee79a;
     }
-    .folder-tab-btn::after {
-      content: "";
-      position: absolute;
-      right: -28px;
-      bottom: 0;
-      width: 28px;
-      height: 22px;
-      background: radial-gradient(circle at 100% 0%, transparent 21px, var(--fc) 22px);
+    .fn-corners .right { text-align: right; }
+
+    /* Props tucked behind Folder 1's yellow lip (note card + pinned Polaroid) */
+    .fn-top-props {
+      position: relative;
+      width: 100%;
+      height: clamp(130px, 15vw, 175px);
+      margin-top: 0.5rem;
       pointer-events: none;
     }
-    .folder-tab-btn::before {
-      content: "";
+    .fn-note-card {
       position: absolute;
-      left: -28px;
-      bottom: 0;
-      width: 28px;
-      height: 22px;
-      background: radial-gradient(circle at 0% 0%, transparent 21px, var(--fc) 22px);
+      right: clamp(7.5rem, 18vw, 16.5rem);
+      bottom: -24px;
+      width: clamp(200px, 24vw, 290px);
+      padding: 1.45rem 1.3rem 2.1rem;
+      background: #f4f2ec;
+      color: #161614;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+      transform: rotate(-1.6deg);
+      font-family: var(--script);
+      font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+      font-weight: 600;
+      line-height: 1.08;
+      z-index: 2;
+      pointer-events: auto;
+    }
+    .fn-wire-clip {
+      position: absolute;
+      top: -20px;
+      left: 16%;
+      width: 24px;
+      height: 54px;
       pointer-events: none;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35));
     }
-    .folder:first-child .folder-tab-btn::before { display: none; }
-    .folder-tab-btn:hover { transform: translateY(-4px); }
-    .folder-tab-count {
-      padding: 0.15rem 0.52rem;
-      border-radius: 999px;
-      background: rgba(15, 15, 14, 0.12);
-      font-size: 0.68rem;
-      letter-spacing: 0.02em;
-    }
-    .folder-toggle-icon {
-      display: inline-flex;
+    .fn-pinned-polaroid {
+      position: absolute;
+      right: clamp(0.4rem, 3.2vw, 2.8rem);
+      bottom: -36px;
+      width: clamp(138px, 14.5vw, 182px);
+      background: #fff;
+      padding: 7px 7px 22px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.42);
+      transform: rotate(7.5deg);
+      z-index: 3;
+      pointer-events: auto;
+      cursor: pointer;
       transition: transform 0.35s var(--ease-out);
     }
-    .folder.is-open .folder-toggle-icon { transform: rotate(180deg); }
-
-    /* Main colored folder body */
-    .folder-body {
-      position: relative;
-      background: var(--fc);
-      color: var(--f-ink);
-      padding: clamp(1.75rem, 3.2vw, 2.75rem) clamp(1.25rem, 3.5vw, 3rem) clamp(4.2rem, 6vw, 5.4rem);
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.16);
-      border-radius: 0 22px 0 0;
-    }
-    .folder[data-side="right"] .folder-body { border-radius: 22px 0 0 0; }
-    .folder[data-side="center"] .folder-body { border-radius: 22px 22px 0 0; }
-    .folder:last-child .folder-body { padding-bottom: clamp(3rem, 5vw, 4rem); }
-
-    .folder-head {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1rem 2rem;
-    }
-    .folder-head h3 {
-      font-family: var(--display);
-      font-size: clamp(1.5rem, 3.1vw, 2.45rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.02;
-    }
-    .folder-head p {
-      max-width: 44ch;
-      font-size: 0.92rem;
-      line-height: 1.48;
-      opacity: 0.84;
-    }
-    .folder-action-btn {
-      padding: 0.55rem 1.15rem;
-      border-radius: 999px;
-      background: var(--f-ink);
-      color: var(--fc);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-    .folder-action-btn:hover { transform: translateY(-2px); opacity: 0.9; }
-
-    /* Peeking tactile preview cards inside each folder (even when collapsed!) */
-    .folder-peek-row {
-      max-width: 1280px;
-      margin: 1.65rem auto 0;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(0.85rem, 1.8vw, 1.5rem);
-      align-items: start;
-    }
-    .folder.is-open .folder-peek-row { display: none; }
-
-    .peek-card {
-      position: relative;
-      background: #fff;
-      padding: 7px 7px 26px;
-      box-shadow: 0 12px 26px rgba(15, 15, 14, 0.16);
-      cursor: pointer;
-      transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
-      text-align: left;
-      width: 100%;
-    }
-    .peek-card:nth-child(1) { transform: rotate(-2.4deg) translateY(0px); }
-    .peek-card:nth-child(2) { transform: rotate(1.8deg) translateY(10px); }
-    .peek-card:nth-child(3) { transform: rotate(-1.6deg) translateY(4px); }
-    .peek-card:nth-child(4) { transform: rotate(2.6deg) translateY(12px); }
-    .peek-card:hover {
-      transform: rotate(0deg) translateY(-10px) scale(1.03);
-      box-shadow: 0 22px 42px rgba(15, 15, 14, 0.24);
-      z-index: 6;
-    }
-    .peek-card img {
+    .fn-pinned-polaroid:hover { transform: rotate(2deg) translateY(-10px) scale(1.04); z-index: 12; }
+    .fn-pinned-polaroid img {
       width: 100%;
       aspect-ratio: 4 / 5;
       object-fit: cover;
       display: block;
-      background: #e9e4da;
     }
-    .peek-card span {
+    .fn-pushpin {
       position: absolute;
-      inset: auto 8px 6px 8px;
-      font-family: var(--script);
-      font-size: 0.96rem;
-      color: #1c1b19;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .peek-tape {
-      position: absolute;
-      top: -9px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-4deg);
-      width: 50px;
-      height: 15px;
-      background: rgba(255, 245, 200, 0.78);
-      pointer-events: none;
-    }
-    .peek-card:nth-child(even) .peek-tape {
-      transform: translateX(-50%) rotate(5deg);
-      background: rgba(255, 255, 255, 0.6);
+      top: -8px;
+      left: 52%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #f4f5f6 0%, #9b9fa3 55%, #55595d 100%);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
     }
 
-    /* Full expanded folder asset grid */
-    .folder-drawer {
-      display: none;
-      max-width: 1280px;
-      margin: 2rem auto 0;
+    /* Stacked physical folder deck */
+    .folder-deck {
+      position: relative;
+      width: 100%;
+      z-index: 5;
     }
-    .folder.is-open .folder-drawer { display: block; }
+
+    .mf {
+      position: relative;
+      --fc: #ffd35c;
+      --fc-back: #ffda73;
+      --f-ink: #141311;
+      z-index: var(--z, 5);
+      margin-top: -16px;
+    }
+    .mf:first-child { margin-top: 0; }
+
+    /* Shared crisp SVG die-cut tab silhouette + solid colored body */
+    .mf-tab-trigger {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      z-index: 6;
+    }
+    .mf-tab-svg {
+      display: block;
+      width: 100%;
+      height: clamp(54px, 6.2vw, 76px);
+      overflow: visible;
+    }
+    .mf-tab-label {
+      position: absolute;
+      top: 42%;
+      transform: translateY(-48%);
+      font-family: var(--mono);
+      font-size: clamp(0.74rem, 1.38vw, 1.06rem);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      line-height: 1.18;
+      text-transform: uppercase;
+      color: var(--f-ink);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .mf[data-tab="left"] .mf-tab-label { left: clamp(1rem, 3.6vw, 3.2rem); }
+    .mf[data-tab="right"] .mf-tab-label { right: clamp(1rem, 3.6vw, 3.2rem); text-align: right; flex-direction: row-reverse; }
+    .mf-tab-count {
+      font-size: 0.66rem;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      background: rgba(15, 15, 14, 0.12);
+      color: var(--f-ink);
+    }
+    .mf[data-ink="white"] .mf-tab-count { background: rgba(255, 255, 255, 0.22); }
+    .mf-chevron {
+      display: inline-flex;
+      transition: transform 0.35s var(--ease-out);
+      opacity: 0.72;
+    }
+    .mf.is-open .mf-chevron { transform: rotate(180deg); }
+
+    /* Secondary inner white-rimmed backing pocket visible when CLOSED! */
+    .mf-body {
+      position: relative;
+      background: var(--fc);
+      color: var(--f-ink);
+      padding-bottom: clamp(1.1rem, 1.8vw, 1.6rem);
+    }
+    .mf-body-inner {
+      position: relative;
+      width: 100%;
+    }
+
+    /* Compact peek pocket separating front & back layers (exact Ref 3 feel!) */
+    .mf-pocket {
+      position: relative;
+      height: clamp(92px, 11vw, 146px);
+      background: #fff;
+      overflow: visible;
+      display: flex;
+      align-items: flex-end;
+    }
+    .mf-pocket-back {
+      position: absolute;
+      inset: 6px 0 0 0;
+      background: var(--fc-back);
+      z-index: 1;
+      clip-path: var(--back-clip, polygon(0 28%, 40% 28%, 44% 0%, 100% 0%, 100% 100%, 0 100%));
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Playful tilted peeking props (Polaroids, swatch card, 35mm film strip) */
+    .mf-props {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      height: 100%;
+      margin: 0 auto;
+      z-index: 8;
+      pointer-events: none;
+    }
+    .mf-peek-item {
+      position: absolute;
+      background: #fff;
+      padding: 6px 6px 18px;
+      box-shadow: 0 10px 24px rgba(15, 15, 14, 0.24);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+      border: 0;
+    }
+    .mf-peek-item:hover {
+      transform: rotate(0deg) translateY(-14px) scale(1.06) !important;
+      box-shadow: 0 20px 38px rgba(15, 15, 14, 0.32);
+      z-index: 25 !important;
+    }
+    .mf-peek-item img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+    }
+    .mf-tape {
+      position: absolute;
+      width: 18px;
+      height: 46px;
+      background: rgba(206, 178, 128, 0.72);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .mf-tape.right { right: -9px; top: 34%; transform: rotate(10deg); }
+    .mf-tape.left { left: -9px; top: 30%; transform: rotate(-10deg); }
+
+    /* Swatch card prop in Folder 1 */
+    .mf-swatch-prop {
+      position: absolute;
+      left: clamp(1rem, 12vw, 9rem);
+      bottom: -14px;
+      width: clamp(148px, 16vw, 200px);
+      background: #fff;
+      padding: 7px;
+      box-shadow: 0 10px 22px rgba(15, 15, 14, 0.22);
+      transform: rotate(10deg);
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 4;
+      transition: transform 0.35s var(--ease-out);
+    }
+    .mf-swatch-prop:hover { transform: rotate(2deg) translateY(-12px) scale(1.05); z-index: 20; }
+    .mf-swatch-prop img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+
+    /* Clear film/cassette-style contact prop in Folder 2 */
+    .mf-film-prop {
+      position: absolute;
+      left: clamp(0.75rem, 4.5vw, 3.6rem);
+      bottom: -18px;
+      width: clamp(220px, 27vw, 330px);
+      background: rgba(235, 232, 238, 0.92);
+      border: 2px solid rgba(20, 20, 22, 0.22);
+      border-radius: 8px;
+      padding: 10px 12px 14px;
+      box-shadow: 0 14px 28px rgba(15, 15, 14, 0.28);
+      transform: rotate(3.2deg);
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 4;
+      transition: transform 0.35s var(--ease-out);
+    }
+    .mf-film-prop:hover { transform: rotate(0deg) translateY(-12px) scale(1.04); z-index: 20; }
+    .mf-film-label {
+      background: #fff;
+      padding: 3px 8px;
+      font-family: var(--script);
+      font-size: clamp(0.95rem, 1.35vw, 1.2rem);
+      color: #161614;
+      transform: rotate(-1.5deg);
+      margin-bottom: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .mf-film-reels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: #1b1b1d;
+    }
+    .mf-reel {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      margin: 0 auto;
+      border: 5px solid #e6e3df;
+      background: radial-gradient(circle, transparent 34%, #404044 36%, #18181a 100%);
+      position: relative;
+    }
+    .mf-reel::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255,255,255,0.55);
+    }
+
+    /* Realistic black binder clip + vertical hanging 4-frame photostrip! */
+    .binder-assembly {
+      position: absolute;
+      right: clamp(0.6rem, 4.5vw, 3.8rem);
+      top: -42px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .binder-clip-svg {
+      width: clamp(58px, 6.2vw, 76px);
+      height: auto;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.36));
+    }
+    .photostrip {
+      margin-top: -8px;
+      background: #fff;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: clamp(54px, 5.6vw, 68px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
+      pointer-events: auto;
+    }
+    .photostrip button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .photostrip button:hover { transform: scale(1.08); z-index: 2; }
+    .photostrip img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* When a folder is OPEN: sleek expanded grid right inside the colored pocket! */
+    .mf.is-open .mf-pocket { display: none; }
+    .mf-drawer {
+      display: none;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: clamp(1.35rem, 2.5vw, 2.1rem) clamp(1.25rem, 3.5vw, 3rem) clamp(2.5rem, 4vw, 3.5rem);
+    }
+    .mf.is-open .mf-drawer { display: block; }
+    .mf-drawer-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.85rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .mf-drawer-head h3 {
+      font-family: var(--display);
+      font-size: clamp(1.4rem, 2.6vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .mf-drawer-head p {
+      max-width: 48ch;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      opacity: 0.86;
+      margin-top: 0.3rem;
+    }
+    .mf-close-btn {
+      padding: 0.48rem 1.05rem;
+      border-radius: 999px;
+      background: var(--f-ink);
+      color: var(--fc);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: transform 0.2s ease;
+    }
+    .mf-close-btn:hover { transform: translateY(-2px); }
 
     .folder-grid {
       display: grid;
       grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
-      gap: clamp(1rem, 2vw, 1.65rem);
+      gap: clamp(0.9rem, 1.8vw, 1.5rem);
       align-items: start;
     }
     @media (max-width: 960px) {
@@ -973,7 +1133,7 @@
       background: #fff;
       color: var(--ink);
       padding: 8px 8px 12px;
-      box-shadow: 0 12px 26px rgba(15, 15, 14, 0.14);
+      box-shadow: 0 12px 26px rgba(15, 15, 14, 0.16);
       cursor: pointer;
       text-align: left;
       transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
@@ -982,7 +1142,7 @@
     }
     .asset-card:hover {
       transform: translateY(-6px) rotate(-0.8deg);
-      box-shadow: 0 22px 42px rgba(15, 15, 14, 0.22);
+      box-shadow: 0 22px 42px rgba(15, 15, 14, 0.25);
     }
     .asset-card img {
       width: 100%;
@@ -1011,69 +1171,70 @@
       white-space: nowrap;
     }
 
-    /* Decorative paperclip & corner peel badge on folders */
-    .paperclip-svg {
-      position: absolute;
-      top: -22px;
-      right: clamp(1.5rem, 6vw, 5.5rem);
-      width: 34px;
-      height: 68px;
-      pointer-events: none;
-      z-index: 6;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22));
-    }
+    /* Hide pocket props when drawer opens below so layout stays ultra crisp */
+    .mf.is-open .binder-assembly { display: none; }
+    .binder-assembly { z-index: 40 !important; }
 
-    /* Folder footer strip matching reference */
-    .folder-footer {
-      max-width: 1280px;
-      margin: 3.5rem auto 0;
-      padding-top: 1.75rem;
-      border-top: 1.5px dashed rgba(255, 255, 255, 0.34);
+    /* Bottom Folder #4 footer with peeling SHARVIN barcode sticker */
+    .mf-footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(1.75rem, 3.2vw, 2.5rem) clamp(1.25rem, 3.5vw, 2.75rem) clamp(2rem, 3.6vw, 2.75rem);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 1.5rem;
+      gap: 1.5rem 2.5rem;
+      position: relative;
+      z-index: 4;
     }
     .peel-sticker {
-      background: #fff;
+      background: linear-gradient(135deg, #ffffff 0%, #eae7e1 100%);
       color: var(--ink);
-      padding: 0.85rem 1.2rem;
-      border-radius: 6px;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.16);
+      padding: 0.9rem 1.25rem;
+      border-radius: 5px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
       position: relative;
-      transform: rotate(-2deg);
+      width: 210px;
     }
     .peel-sticker::after {
       content: "";
       position: absolute;
       top: 0;
       right: 0;
-      width: 22px;
-      height: 22px;
-      background: linear-gradient(225deg, #dcd7ce 50%, rgba(255, 255, 255, 0) 50%);
-      border-radius: 0 6px 0 6px;
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(225deg, #d8d3ca 48%, rgba(255, 255, 255, 0.95) 52%);
+      border-radius: 0 5px 0 6px;
+      box-shadow: -3px 3px 6px rgba(0,0,0,0.12);
     }
     .peel-sticker .ps-name {
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.92rem;
       font-weight: 600;
-      letter-spacing: 0.16em;
-      margin-bottom: 0.35rem;
+      letter-spacing: 0.2em;
+      margin-bottom: 0.45rem;
     }
     .peel-sticker .ps-bars {
-      width: 118px;
-      height: 26px;
+      width: 138px;
+      height: 30px;
       background: repeating-linear-gradient(
         90deg,
         #111 0 3px, transparent 3px 5px, #111 5px 7px, transparent 7px 11px, #111 11px 14px, transparent 14px 16px
       );
     }
     .footer-copy {
-      max-width: 52ch;
+      max-width: 50ch;
       font-size: 0.88rem;
       line-height: 1.5;
-      color: #fff;
+      color: inherit;
+    }
+    .footer-copy strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
+      text-align: right;
     }
     .footer-copy a {
       display: inline-block;
@@ -1083,6 +1244,22 @@
       font-weight: 600;
       text-decoration: underline;
       text-underline-offset: 4px;
+    }
+
+    @media (max-width: 720px) {
+      .fn-note-card { display: none; }
+      .fn-pinned-polaroid { width: 118px; right: 0.9rem; bottom: -26px; }
+      .fn-corners { font-size: 0.65rem; }
+      .mf-tab-label { font-size: 0.59rem; gap: 0.3rem; top: 38%; }
+      .mf-tab-count { display: none; }
+      .mf-film-prop { width: 158px; left: 0.45rem; bottom: -8px; }
+      .mf-film-reels { padding: 5px 8px; }
+      .mf-reel { width: 26px; height: 26px; }
+      .mf-peek-item { width: 92px !important; bottom: -10px !important; }
+      .binder-assembly { right: 0.4rem; top: -32px; }
+      .photostrip { width: 40px; }
+      .mf-swatch-prop { width: 88px; left: 0.6rem; bottom: -8px; }
+      .footer-copy strong { text-align: left; }
     }
 
     /* Fullscreen plate viewer with optional Riso/Halftone/Grid optical toggle */
@@ -1450,14 +1627,26 @@
     </div>
   </section>
 
-  <!-- SECTION 3: STACKED OVERLAPPING COLORED MANILA FOLDERS HOLDING REAL ASSETS -->
+  <!-- SECTION 3: TIGHT 1-ON-1 STACKED PHYSICAL MANILA FOLDERS (REF 3) -->
   <section class="folders-section" id="folders" aria-label="Graphic Design Asset Folders">
-    <div class="folders-header">
-      <div>
-        <div class="fh-meta">Field Notes &middot; 4 Folders &middot; 24 Plates</div>
-        <h2>Open a folder.</h2>
+    <div class="fn-top">
+      <div class="fn-corners">
+        <div>FIELD NOTES<br>GRAPHIC ARCHIVE</div>
+        <div class="right">SHARVIN<br>TEJASVI</div>
       </div>
-      <p>Click any colored tab to pull its full stack of posters, creative shoots, or client work open.</p>
+      <div class="fn-top-props">
+        <div class="fn-note-card">
+          <svg class="fn-wire-clip" viewBox="0 0 28 60" fill="none" aria-hidden="true">
+            <path d="M19 10v34a7 7 0 0 1-14 0V12a4.5 4.5 0 0 1 9 0v28a2 2 0 0 1-4 0V16" stroke="#7d8287" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M19 10v34a7 7 0 0 1-14 0V12a4.5 4.5 0 0 1 9 0v28a2 2 0 0 1-4 0V16" stroke="rgba(255,255,255,0.65)" stroke-width="0.8" stroke-linecap="round"/>
+          </svg>
+          &ldquo;good design<br>stops the thumb<br>first.&rdquo;
+        </div>
+        <button type="button" class="fn-pinned-polaroid" data-open="posters" data-thumb="creative-C_qlkgEIG26" aria-label="Open portrait poster">
+          <span class="fn-pushpin" aria-hidden="true"></span>
+          <img src="thumbs/creative-C_qlkgEIG26.jpg" alt="Editorial portrait poster">
+        </button>
+      </div>
     </div>
 
     <div class="folder-deck" id="folder-deck"></div>
@@ -1581,22 +1770,82 @@
         f.items = f.keys.map(k => itemMap.get(k)).filter(Boolean);
       });
 
-      /* ── Render stacked colored folders ───────────────────────────────── */
+      /* ── Render tight 1-on-1 stacked die-cut manila folders (ALL closed!) ─ */
       const deck = document.getElementById('folder-deck');
-      const paperclipMarkup = `
-        <svg class="paperclip-svg" viewBox="0 0 36 72" fill="none" aria-hidden="true">
-          <path d="M24 14v38a9 9 0 0 1-18 0V16a6 6 0 0 1 12 0v31a3 3 0 0 1-6 0V20" stroke="#7d8287" stroke-width="2.7" stroke-linecap="round"/>
-          <path d="M24 14v38a9 9 0 0 1-18 0V16a6 6 0 0 1 12 0v31a3 3 0 0 1-6 0V20" stroke="rgba(255,255,255,0.65)" stroke-width="0.9" stroke-linecap="round"/>
+      const binderSVG = `
+        <svg class="binder-clip-svg" viewBox="0 0 80 100" fill="none" aria-hidden="true">
+          <path d="M28 42 C 18 12, 62 12, 52 42" stroke="#b8bec5" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M32 44 C 24 22, 56 22, 48 44" stroke="#6c7178" stroke-width="2.2" stroke-linecap="round"/>
+          <polygon points="10,48 70,48 64,90 16,90" fill="#171718"/>
+          <rect x="8" y="42" width="64" height="9" rx="3" fill="#2c2d30"/>
+          <rect x="14" y="84" width="52" height="8" rx="2" fill="#0d0d0e"/>
+          <line x1="16" y1="54" x2="64" y2="54" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
         </svg>`;
 
-      deck.innerHTML = FOLDERS.map((f, idx) => {
-        const peekHTML = f.items.slice(0, 4).map(it => `
-          <button type="button" class="peek-card" data-open="${f.id}" data-thumb="${it.thumb}" aria-label="Open ${it.title.replace(/"/g, '&quot;')}">
-            <span class="peek-tape" aria-hidden="true"></span>
-            <img src="${it.src}" alt="${it.title.replace(/"/g, '&quot;')}" loading="lazy">
-            <span>${it.title}</span>
-          </button>`).join('');
+      // Smooth die-cut tab SVG shapes (wide generous tab ear so labels always sit cleanly inside!)
+      const tabPath = (side) => side === 'left'
+        ? 'M0,80 L0,16 Q0,3 14,3 L415,3 Q442,3 454,28 L466,50 Q474,66 496,66 L1000,66 L1000,80 Z'
+        : 'M0,80 L0,66 L504,66 Q526,66 534,50 L546,28 Q558,3 585,3 L986,3 Q1000,3 1000,16 L1000,80 Z';
 
+      const BACK_COLORS = {
+        posters: '#ffdc75',
+        creatives: '#e59edc',
+        brands: '#ffa569',
+        experiments: '#547eff'
+      };
+      const BACK_CLIPS = {
+        posters: 'polygon(0 28%, 42% 28%, 46% 0%, 100% 0%, 100% 100%, 0 100%)',
+        creatives: 'polygon(0 0%, 56% 0%, 60% 28%, 100% 28%, 100% 100%, 0 100%)',
+        brands: 'polygon(0 28%, 44% 28%, 48% 0%, 100% 0%, 100% 100%, 0 100%)',
+        experiments: 'polygon(0 0%, 54% 0%, 58% 28%, 100% 28%, 100% 100%, 0 100%)'
+      };
+
+      const folderPropsMarkup = (id) => {
+        if (id === 'posters') {
+          return `
+            <button type="button" class="mf-swatch-prop" data-open="posters" data-thumb="yearbook-2025" aria-label="Open Fashion Yearbook 2025">
+              <img src="thumbs/yearbook-2025.jpg" alt="Fashion Yearbook 2025">
+              <span class="mf-tape right" aria-hidden="true"></span>
+            </button>`;
+        }
+        if (id === 'creatives') {
+          return `
+            <button type="button" class="mf-film-prop" data-open="creatives" data-thumb="creative-C4lN4PvItCU" aria-label="Open Creatives contact reel">
+              <div class="mf-film-label">editorial studies &middot; shot on location</div>
+              <div class="mf-film-reels"><span class="mf-reel"></span><span class="mf-reel"></span></div>
+            </button>
+            <button type="button" class="mf-peek-item" style="left:52%;bottom:-22px;width:clamp(124px,13.5vw,166px);transform:rotate(-6.5deg);z-index:5;" data-open="creatives" data-thumb="creative-C6RGxBroJ7Q" aria-label="Open editorial frame">
+              <img src="thumbs/creative-C6RGxBroJ7Q.jpg" alt="Creative shoot frame">
+              <span class="mf-tape right" aria-hidden="true"></span>
+            </button>`;
+        }
+        if (id === 'brands') {
+          return `
+            <button type="button" class="mf-peek-item" style="left:16%;bottom:-20px;width:clamp(122px,13vw,162px);transform:rotate(-5deg);z-index:5;" data-open="brands" data-thumb="sharpz-brownbull" aria-label="Open Sharpz Studio x Brown Bull">
+              <img src="thumbs/sharpz-brownbull.jpg" alt="Sharpz Studio x Brown Bull">
+              <span class="mf-tape left" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="mf-peek-item" style="left:36%;bottom:-26px;width:clamp(108px,11.5vw,142px);transform:rotate(7deg);z-index:4;" data-open="brands" data-thumb="canopy" aria-label="Open Canopy Coffee">
+              <img src="thumbs/canopy.jpg" alt="Canopy Coffee">
+            </button>`;
+        }
+        return '';
+      };
+
+      const photostripMarkup = `
+        <div class="binder-assembly">
+          ${binderSVG}
+          <div class="photostrip" aria-label="Quick preview strip">
+            <button type="button" data-open="creatives" data-thumb="creative-C5gN_f3Ic1X" aria-label="Open shoot 1"><img src="thumbs/creative-C5gN_f3Ic1X.jpg" alt=""></button>
+            <button type="button" data-open="creatives" data-thumb="creative-C5TFXY8oQWS" aria-label="Open shoot 2"><img src="thumbs/creative-C5TFXY8oQWS.jpg" alt=""></button>
+            <button type="button" data-open="creatives" data-thumb="creative-C4vhYPzI90R" aria-label="Open shoot 3"><img src="thumbs/creative-C4vhYPzI90R.jpg" alt=""></button>
+            <button type="button" data-open="creatives" data-thumb="creative-CteFPLbJkn1" aria-label="Open shoot 4"><img src="thumbs/creative-CteFPLbJkn1.jpg" alt=""></button>
+          </div>
+        </div>`;
+
+      deck.innerHTML = FOLDERS.map((f, idx) => {
+        const side = idx % 2 === 0 ? 'left' : 'right';
+        const isLast = idx === FOLDERS.length - 1;
         const gridHTML = f.items.map(it => `
           <button type="button" class="asset-card" data-open="${f.id}" data-thumb="${it.thumb}" aria-label="Inspect ${it.title.replace(/"/g, '&quot;')}">
             <img src="${it.src}" alt="${it.title.replace(/"/g, '&quot;')}" loading="lazy">
@@ -1606,41 +1855,48 @@
             </div>
           </button>`).join('');
 
-        const isLast = idx === FOLDERS.length - 1;
         const footerHTML = isLast ? `
-          <footer class="folder-footer">
+          <footer class="mf-footer">
             <div class="peel-sticker" aria-hidden="true">
               <div class="ps-name">SHARVIN</div>
               <div class="ps-bars"></div>
             </div>
             <div class="footer-copy">
-              <p>Posters, editorial shoots, client graphics, and type experiments — all filed right here. Click any plate inside a folder to inspect full-scale with Riso, Halftone, Grid, and Negative overlays.</p>
+              <strong>sharvin.work</strong>
+              Posters, editorial shoots, client brand work, and type studies — filed inside 4 folders. Click any tab above to pull its full stack open, or click any photo to inspect full-scale with Riso, Halftone, Grid, and Negative overlays.
+              <br>
               <a href="index.html#index">&larr; Back to all work</a>
             </div>
           </footer>` : '';
 
         return `
-          <article class="folder ${idx === 0 ? 'is-open' : ''}" id="folder-${f.id}" data-folder="${f.id}" data-side="${f.side}" style="--fc:${f.color};--f-ink:${f.ink};--tab-left:${f.tabLeft};--z:${idx + 2};--cols:${f.items.length === 6 ? 3 : 4};">
-            <div class="folder-tab-row">
-              <button type="button" class="folder-tab-btn" data-toggle="${f.id}" aria-expanded="${idx === 0 ? 'true' : 'false'}" aria-controls="body-${f.id}">
-                <span>${f.tab}</span>
-                <span class="folder-tab-count">${f.items.length}</span>
-                <span class="folder-toggle-icon" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          <article class="mf" id="folder-${f.id}" data-folder="${f.id}" data-tab="${side}" data-ink="${f.ink === '#ffffff' ? 'white' : 'dark'}" style="--fc:${f.color};--fc-back:${BACK_COLORS[f.id]};--f-ink:${f.ink};--z:${idx + 2};--cols:${f.items.length === 6 ? 3 : 4};--back-clip:${BACK_CLIPS[f.id]};">
+            <button type="button" class="mf-tab-trigger" data-toggle="${f.id}" aria-expanded="false" aria-controls="drawer-${f.id}">
+              <svg class="mf-tab-svg" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true">
+                <path d="${tabPath(side)}" fill="#ffffff" transform="translate(0,-3)"/>
+                <path d="${tabPath(side)}" fill="${f.color}"/>
+              </svg>
+              <span class="mf-tab-label">
+                <span>${f.tab}:</span>
+                <span class="mf-tab-count">${f.items.length}</span>
+                <span class="mf-chevron" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                 </span>
-              </button>
-            </div>
-            <div class="folder-body" id="body-${f.id}">
-              ${f.clip ? paperclipMarkup : ''}
-              <div class="folder-head">
-                <div>
-                  <h3>${f.title}</h3>
-                  <p>${f.blurb}</p>
+              </span>
+            </button>
+            <div class="mf-body">
+              ${f.id === 'experiments' ? photostripMarkup : ''}
+              <div class="mf-drawer" id="drawer-${f.id}">
+                <div class="mf-drawer-head">
+                  <div>
+                    <h3>${f.title}</h3>
+                    <p>${f.blurb}</p>
+                  </div>
+                  <button type="button" class="mf-close-btn" data-toggle="${f.id}">Close &times;</button>
                 </div>
-                <button type="button" class="folder-action-btn" data-toggle="${f.id}">${idx === 0 ? 'Close folder' : 'Open folder'}</button>
+                <div class="folder-grid">${gridHTML}</div>
               </div>
-              <div class="folder-peek-row">${peekHTML}</div>
-              <div class="folder-drawer"><div class="folder-grid">${gridHTML}</div></div>
+              ${!isLast ? `<div class="mf-pocket"><div class="mf-pocket-back"></div><div class="mf-props">${folderPropsMarkup(f.id)}</div></div>` : ''}
               ${footerHTML}
             </div>
           </article>`;
@@ -1658,14 +1914,12 @@
         const el = document.getElementById(`folder-${id}`);
         if (!el) return;
         el.classList.toggle('is-open', open);
-        const tabBtn = el.querySelector('.folder-tab-btn');
-        const actionBtn = el.querySelector('.folder-action-btn');
+        const tabBtn = el.querySelector('.mf-tab-trigger');
         if (tabBtn) tabBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (actionBtn) actionBtn.textContent = open ? 'Close folder' : 'Open folder';
         if (open && window.gsap && !reduced) {
           gsap.fromTo(el.querySelectorAll('.asset-card'),
-            { y: 20, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.04, ease: 'power3.out', clearProps: 'transform' }
+            { y: 22, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.48, stagger: 0.04, ease: 'back.out(1.25)', clearProps: 'transform' }
           );
         }
         if (scrollInto) {
@@ -1673,17 +1927,18 @@
         }
       };
 
-      deck.addEventListener('click', e => {
+      document.getElementById('folders').addEventListener('click', e => {
+        const openCard = e.target.closest('[data-open]');
+        if (openCard) {
+          e.stopPropagation();
+          openViewer(openCard.dataset.open, openCard.dataset.thumb, openCard);
+          return;
+        }
         const toggle = e.target.closest('[data-toggle]');
         if (toggle) {
           const id = toggle.dataset.toggle;
           const el = document.getElementById(`folder-${id}`);
           if (el) setFolderOpen(id, !el.classList.contains('is-open'));
-          return;
-        }
-        const openCard = e.target.closest('[data-open]');
-        if (openCard) {
-          openViewer(openCard.dataset.open, openCard.dataset.thumb, openCard);
         }
       });
 
