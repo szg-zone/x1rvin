@@ -158,11 +158,21 @@
       panel.hidden = !open;
       peek.classList.remove('on');
       if (open && !panel.firstChild) {
-        panel.innerHTML = (s.blurb ? `<p>${esc(s.blurb)}</p>` : '') + '<ul class="grid">' + s.items.map(i => `<li style="--r:${i.thumb ? (wh(i.thumb)[0] / wh(i.thumb)[1]).toFixed(3) : 1.6}">${link(i,
+          const SECTION_URLS = {
+            'branding': 'https://szg-zone.github.io/x1rvin-branding/',
+            'graphic-design': 'https://szg-zone.github.io/x1rvin-graphic-design/',
+            'media-photography': 'https://szg-zone.github.io/x1rvin-media-photography/',
+            'motion-3d': 'https://szg-zone.github.io/x1rvin-motion-3d/',
+            'coding-work': 'https://szg-zone.github.io/x1rvin-coding/',
+            'creative-experiments': 'https://szg-zone.github.io/x1rvin-experiments/',
+            'illustration-sketchbook': 'https://szg-zone.github.io/x1rvin-sketchbook/',
+            'campaigns': 'https://szg-zone.github.io/x1rvin-campaigns/',
+          };
+          panel.innerHTML = (s.blurb ? `<p>${esc(s.blurb)}</p>` : '') + '<ul class="grid">' + s.items.map(i => `<li style="--r:${i.thumb ? (wh(i.thumb)[0] / wh(i.thumb)[1]).toFixed(3) : 1.6}">${link(i,
           (i.thumb ? img(i) : `<div class="textcard">${esc(i.title)}</div>`) +
           `<h3>${esc(i.title)}</h3>` + (/concept|unofficial/i.test(i.via || '') ? `<small>${esc(i.via)}</small>` : ''))}</li>`).join('') + '</ul>' +
           '<div class="slide-btns"><button type="button" data-slide="-1" disabled>Previous</button><button type="button" data-slide="1">Next</button></div>' +
-          '<a class="more-link" href="' + encodeURIComponent(s.id) + '.html" style="display:inline-block;margin-top:1.25rem;padding:.55rem 1.2rem;border:1.5px solid #000;border-radius:999px;font-size:.9rem;font-weight:700;text-decoration:none;color:#000;">More →</a>';
+          '<a class="more-link" href="' + (SECTION_URLS[s.id] || (encodeURIComponent(s.id) + '.html')) + '" style="display:inline-block;margin-top:1.25rem;padding:.55rem 1.2rem;border:1.5px solid #000;border-radius:999px;font-size:.9rem;font-weight:700;text-decoration:none;color:#000;">More →</a>';
         sideways(panel);
       }
       measure();

@@ -140,9 +140,20 @@
       const activeId = params.get('category') || CATEGORIES[0].id;
       const active = CATEGORIES.find(c => c.id === activeId) || CATEGORIES[0];
 
+      const SECTION_URLS = {
+        'branding': 'https://szg-zone.github.io/x1rvin-branding/',
+        'graphic-design': 'https://szg-zone.github.io/x1rvin-graphic-design/',
+        'media-photography': 'https://szg-zone.github.io/x1rvin-media-photography/',
+        'motion-3d': 'https://szg-zone.github.io/x1rvin-motion-3d/',
+        'coding-work': 'https://szg-zone.github.io/x1rvin-coding/',
+        'creative-experiments': 'https://szg-zone.github.io/x1rvin-experiments/',
+        'illustration-sketchbook': 'https://szg-zone.github.io/x1rvin-sketchbook/',
+        'campaigns': 'https://szg-zone.github.io/x1rvin-campaigns/',
+      };
+
       document.title = `${active.name} · Sharvin`;
       document.getElementById('cat-title').textContent = active.name;
-      document.getElementById('cat-blurb').textContent = active.blurb;
+      document.getElementById('cat-blurb').innerHTML = `${active.blurb} <a href="${SECTION_URLS[active.id]}" style="text-decoration:underline;font-weight:700;margin-left:.4rem;">Open standalone page →</a>`;
 
       document.getElementById('cat-tabs').innerHTML = CATEGORIES.map(c =>
         `<a href="work.html?category=${encodeURIComponent(c.id)}" class="${c.id === active.id ? 'active' : ''}">${c.name}</a>`
