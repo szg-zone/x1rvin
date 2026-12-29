@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Pixelify+Sans:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="flex-carousel.css">
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
   <style>
     :root {
       --void: #07050c;
@@ -276,16 +277,19 @@
       background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(125, 60, 255, 0.22) 45%, rgba(7, 5, 12, 0) 74%);
       pointer-events: none;
     }
-    #plush-hero-canvas {
+    #plush-hero-model {
       position: relative;
       z-index: 2;
       width: 100%;
       height: 100%;
       display: block;
+      background-color: transparent;
+      --poster-color: transparent;
+      --progress-bar-height: 0px;
+      --progress-mask: transparent;
       cursor: grab;
-      touch-action: pan-y;
     }
-    #plush-hero-canvas:active { cursor: grabbing; }
+    #plush-hero-model:active { cursor: grabbing; }
     .hero-stage-note {
       position: absolute;
       left: 50%;
@@ -815,8 +819,25 @@
     </div>
 
     <div class="hero-stage" id="hero-stage">
-      <canvas id="plush-hero-canvas" role="img" aria-label="Interactive bright plush fuzzy 3D designer character holding a pixel-arrow scroll — drag or hover to rotate"></canvas>
-      <div class="hero-stage-note"><span class="dot" aria-hidden="true"></span>Drag or hover to spin character</div>
+      <model-viewer
+        id="plush-hero-model"
+        src="assets/hero/Testingit.glb"
+        poster="assets/hero/hero-turn-06.webp"
+        alt="Interactive 3D furry designer character from Testingit.blend — drag to rotate 360 degrees"
+        camera-controls
+        disable-zoom
+        auto-rotate
+        rotation-per-second="14deg"
+        shadow-intensity="0.5"
+        shadow-softness="1"
+        exposure="0.96"
+        environment-image="neutral"
+        interaction-prompt="none"
+        camera-orbit="-18deg 78deg 108%"
+        touch-action="pan-y">
+        <div slot="progress-bar"></div>
+      </model-viewer>
+      <div class="hero-stage-note"><span class="dot" aria-hidden="true"></span>Drag to rotate 360&deg; &middot; Live 3D fur</div>
     </div>
   </section>
 
@@ -1149,376 +1170,11 @@
       drawHeroCol();
       window.addEventListener('resize', drawHeroCol, { passive: true });
 
-      /* ── Shared Procedural Fur / Fabric CanvasTexture Helpers ─────────── */
-      const makeFurBump = (seed = 1, contrast = 1) => {
-        const c = document.createElement('canvas');
-        c.width = 256; c.height = 256;
-        const g = c.getContext('2d');
-        g.fillStyle = '#808080';
-        g.fillRect(0, 0, 256, 256);
-        let s = seed * 9973;
-        const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-        for (let i = 0; i < 4200; i++) {
-          const x = rnd() * 256, y = rnd() * 256;
-          const v = Math.floor(70 + rnd() * 160 * contrast);
-          g.strokeStyle = `rgb(${v},${v},${v})`;
-          g.lineWidth = 1 + rnd() * 1.4;
-          const a = (rnd() - 0.5) * 1.1;
-          g.beginPath();
-          g.moveTo(x, y);
-          g.lineTo(x + Math.cos(a) * (4 + rnd() * 6), y + Math.sin(a) * (4 + rnd() * 6));
-          g.stroke();
-        }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(3, 3);
-        return tex;
-      };
-
-      const makePlaidTex = () => {
-        const c = document.createElement('canvas');
-        c.width = 256; c.height = 256;
-        const g = c.getContext('2d');
-        g.fillStyle = '#1f1624';
-        g.fillRect(0, 0, 256, 256);
-        g.strokeStyle = 'rgba(245, 238, 228, 0.85)';
-        g.lineWidth = 4;
-        for (let i = 0; i < 256; i += 32) {
-          g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
-          g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
-        }
-        g.strokeStyle = 'rgba(255, 76, 102, 0.42)';
-        g.lineWidth = 2;
-        for (let i = 16; i < 256; i += 32) {
-          g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
-        }
-        const t = new THREE.CanvasTexture(c);
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        t.repeat.set(3, 1.8);
-        return t;
-      };
-
-      const makeScrollTex = () => {
-        const c = document.createElement('canvas');
-        c.width = 512; c.height = 680;
-        const g = c.getContext('2d');
-        g.fillStyle = '#f8f7f3';
-        g.fillRect(0, 0, 512, 680);
-        // Subtle felt noise
-        g.fillStyle = 'rgba(0,0,0,0.035)';
-        for (let i = 0; i < 2400; i++) g.fillRect(Math.random() * 512, Math.random() * 680, 2, 2);
-        // Crisp barcode across top
-        g.fillStyle = '#111';
-        let bx = 40;
-        const bars = [10,5,14,6,8,12,4,10,6,14,8,5,10,12,6,8,14,5,9,6,12,4,10,8,12,6];
-        bars.forEach((bw, idx) => {
-          if (idx % 2 === 0) g.fillRect(bx, 50, bw, 58);
-          bx += bw + 6;
-        });
-        // Crisp diagonal pixel cursor arrow pointing up-right!
-        const arrow = [
-          '00000011111110',
-          '00000100000110',
-          '00001000001010',
-          '00010000010010',
-          '00100000100010',
-          '01000001000010',
-          '11110010000010',
-          '00010100000010',
-          '00011000000100',
-          '00000000001000',
-          '00000000110000',
-        ];
-        const px = 22, ox = 98, oy = 250;
-        arrow.forEach((row, ry) => {
-          [...row].forEach((ch, rx) => {
-            if (ch === '1') g.fillRect(ox + rx * px, oy + ry * px, px, px);
-          });
-        });
-        const t = new THREE.CanvasTexture(c);
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = 4;
-        return t;
-      };
-
-      const makeHelloBubbleTex = () => {
-        const c = document.createElement('canvas');
-        c.width = 256; c.height = 170;
-        const g = c.getContext('2d');
-        g.fillStyle = '#f8f7f3';
-        g.fillRect(0, 0, 256, 170);
-        g.strokeStyle = '#111';
-        g.lineWidth = 8;
-        g.beginPath();
-        g.roundRect(22, 22, 212, 102, 48);
-        g.stroke();
-        g.fillStyle = '#111';
-        g.font = '900 44px Arial, sans-serif';
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText('HELLO', 128, 75);
-        return new THREE.CanvasTexture(c);
-      };
-
-      const makePatchTex = () => {
-        const c = document.createElement('canvas');
-        c.width = 256; c.height = 68;
-        const g = c.getContext('2d');
-        g.fillStyle = '#f6f5f0';
-        g.fillRect(0, 0, 256, 68);
-        g.fillStyle = '#111';
-        g.font = '800 32px monospace';
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText('< HELLO >', 128, 35);
-        return new THREE.CanvasTexture(c);
-      };
-
-      /* ── 3. HERO: BRIGHT PLUSH / FUZZY 3D DESIGNER CHARACTER (THREE.JS) ── */
-      const initPlushHero = () => {
-        const canvas = document.getElementById('plush-hero-canvas');
-        const stage = document.getElementById('hero-stage');
-        if (!window.THREE || !canvas) return;
-        let renderer;
-        try {
-          renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-        } catch { return; }
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.18;
-
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-        camera.position.set(0.0, 0.62, 11.4);
-
-        // Bright joyful gallery softbox lighting (zero dark crush!)
-        scene.add(new THREE.HemisphereLight(0xffffff, 0xffe4d8, 1.55));
-        const key = new THREE.DirectionalLight(0xfffaf2, 2.0);
-        key.position.set(5, 8, 7);
-        scene.add(key);
-        const fill = new THREE.DirectionalLight(0xeef2ff, 1.45);
-        fill.position.set(-6, 4, 5);
-        scene.add(fill);
-        const rim = new THREE.DirectionalLight(0xffffff, 1.25);
-        rim.position.set(0, 6, -6);
-        scene.add(rim);
-
-        const furBump = makeFurBump(7, 1.0);
-        const furMat = (hex, rough = 0.88, bumpScale = 0.085, sheen = 0.25) => new THREE.MeshPhysicalMaterial({
-          color: hex, roughness: rough, metalness: 0.0,
-          bumpMap: furBump, bumpScale,
-          sheen: 1.0, sheenRoughness: 0.55, sheenColor: new THREE.Color(hex).lerp(new THREE.Color(0xffffff), sheen),
-        });
-
-        const mCoral  = furMat(0xff4c66, 0.90, 0.10, 0.45);
-        const mGreen  = furMat(0x0cc92b, 0.88, 0.095, 0.35);
-        const mPeach  = furMat(0xffad73, 0.82, 0.06, 0.40);
-        const mBlue   = furMat(0x1e40ff, 0.88, 0.085, 0.35);
-        const mYellow = furMat(0xffb80a, 0.86, 0.08, 0.38);
-        const mBrown  = new THREE.MeshStandardMaterial({ color: 0x6e3116, roughness: 0.48, bumpMap: furBump, bumpScale: 0.025 });
-        const mBlack  = new THREE.MeshStandardMaterial({ color: 0x16141a, roughness: 0.28, metalness: 0.1 });
-        const mWhite  = new THREE.MeshStandardMaterial({ color: 0xfbfaf6, roughness: 0.18 });
-        const mRed    = new THREE.MeshStandardMaterial({ color: 0xf02424, roughness: 0.25 });
-        const mHat    = new THREE.MeshStandardMaterial({ map: makePlaidTex(), roughness: 0.78, bumpMap: furBump, bumpScale: 0.035 });
-        const mPaper  = new THREE.MeshStandardMaterial({ map: makeScrollTex(), roughness: 0.82, side: THREE.DoubleSide });
-        const mPatch  = new THREE.MeshStandardMaterial({ map: makePatchTex(), roughness: 0.75 });
-        const mBubble = new THREE.MeshStandardMaterial({ map: makeHelloBubbleTex(), roughness: 0.78 });
-
-        const root = new THREE.Group();
-        scene.add(root);
-
-        // Fuzzy plush tube helper
-        const addLimb = (pts, r, mat) => {
-          const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-          const geo = new THREE.TubeGeometry(curve, 32, r, 22, false);
-          const mesh = new THREE.Mesh(geo, mat);
-          root.add(mesh);
-          // Soft rounded endcaps
-          [pts[0], pts[pts.length - 1]].forEach(pt => {
-            const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 0.99, 18, 14), mat);
-            cap.position.set(...pt);
-            root.add(cap);
-          });
-          return mesh;
-        };
-
-        // Soft micro-fuzz halo spheres on coral legs & green torso for tactile plush silhouette!
-        const addFluffTufts = (center, spread, count, radius, mat) => {
-          const g = new THREE.SphereGeometry(radius, 8, 6);
-          for (let i = 0; i < count; i++) {
-            const m = new THREE.Mesh(g, mat);
-            const a = (i / count) * Math.PI * 2;
-            const b = ((i * 7) % count) / count * Math.PI - Math.PI / 2;
-            m.position.set(
-              center[0] + Math.cos(a) * Math.cos(b) * spread[0],
-              center[1] + Math.sin(b) * spread[1],
-              center[2] + Math.sin(a) * Math.cos(b) * spread[2]
-            );
-            root.add(m);
-          }
-        };
-
-        // Coral plush wide running/lounging legs (smooth plush fur silhouette!)
-        addLimb([[-0.45, 0.2, 0.0], [-1.35, -0.35, 0.25], [-2.35, -0.05, 0.05]], 0.62, mCoral);
-        addLimb([[0.45, 0.1, 0.0], [1.45, -0.15, 0.15], [2.15, -0.58, -0.05]], 0.62, mCoral);
-
-        // Chunky brown shoes + green fuzzy toes
-        const shoeL = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.56, 0.42, 22), mBrown);
-        shoeL.position.set(-2.55, 0.05, 0.08); shoeL.rotation.z = 1.2; root.add(shoeL);
-        const toeL = new THREE.Mesh(new THREE.SphereGeometry(0.45, 18, 14), mGreen);
-        toeL.scale.set(1.0, 0.65, 1.0); toeL.position.set(-2.65, 0.22, 0.15); root.add(toeL);
-
-        const shoeR = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.62, 0.36, 22), mBrown);
-        shoeR.position.set(2.25, -0.96, 0.02); shoeR.rotation.z = -0.12; root.add(shoeR);
-        const toeR = new THREE.Mesh(new THREE.SphereGeometry(0.50, 18, 14), mGreen);
-        toeR.scale.set(1.05, 0.68, 1.05); toeR.position.set(2.35, -0.66, 0.12); root.add(toeR);
-
-        // Emerald fuzzy sweater torso + left curved arm
-        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.84, 28, 22), mGreen);
-        torso.scale.set(1.02, 0.92, 0.85); torso.position.set(-0.22, 0.92, 0.0); root.add(torso);
-        addLimb([[-0.82, 1.15, 0.15], [-1.06, 0.62, 0.58], [-0.36, 0.55, 0.78]], 0.36, mGreen);
-
-        // White "< HELLO >" sleeve patch perched cleanly on front forearm
-        const patch = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.20, 0.06), mPatch);
-        patch.position.set(-0.68, 0.56, 1.08);
-        patch.rotation.set(0.06, 0.16, 0.18);
-        root.add(patch);
-
-        // Peach felt head
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.56, 28, 24), mPeach);
-        head.position.set(-0.12, 1.72, 0.18); root.add(head);
-
-        // Round black sunglasses + glossy white lenses clearly visible below hat brim
-        [-0.20, 0.22].forEach(ox => {
-          const rimT = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.052, 14, 26), mBlack);
-          rimT.position.set(-0.14 + ox, 1.76, 0.76);
-          rimT.rotation.y = 0.10;
-          root.add(rimT);
-          const lens = new THREE.Mesh(new THREE.SphereGeometry(0.175, 18, 14), mWhite);
-          lens.scale.set(1, 1, 0.28);
-          lens.position.set(-0.14 + ox, 1.76, 0.74);
-          root.add(lens);
-        });
-        const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.08), mBlack);
-        bridge.position.set(-0.13, 1.79, 0.78); root.add(bridge);
-
-        // Plaid bucket hat lifted cleanly above sunglasses
-        const hatGrp = new THREE.Group();
-        hatGrp.position.set(-0.08, 2.26, 0.06);
-        hatGrp.rotation.set(0.14, 0.04, 0.12);
-        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.44, 28), mHat);
-        crown.position.y = 0.14; hatGrp.add(crown);
-        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 1.04, 0.22, 32, 1, true), mHat);
-        brim.position.y = -0.10; hatGrp.add(brim);
-        const brimCap = new THREE.Mesh(new THREE.TorusGeometry(1.01, 0.045, 10, 32), mHat);
-        brimCap.rotation.x = Math.PI / 2; brimCap.position.y = -0.21; hatGrp.add(brimCap);
-        root.add(hatGrp);
-
-        // Cobalt fuzzy backpack + yellow rolled sleeping mat + red button
-        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.38, 0.72), mBlue);
-        pack.position.set(-1.18, 0.96, -0.22); pack.rotation.z = 0.08; root.add(pack);
-        const bedroll = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.08, 24), mYellow);
-        bedroll.rotation.x = Math.PI / 2; bedroll.position.set(-1.22, 1.76, -0.10); root.add(bedroll);
-        const brDot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 12), mBlack);
-        brDot.position.set(-1.22, 1.76, 0.44); root.add(brDot);
-        const btnBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, 0.26), mYellow);
-        btnBox.position.set(-1.38, 0.62, 0.18); root.add(btnBox);
-        const redBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.09, 18), mRed);
-        redBtn.rotation.x = Math.PI / 2; redBtn.position.set(-1.38, 0.56, 0.34); root.add(redBtn);
-
-        // White receipt/poster scroll with barcode + clean diagonal pixel arrow!
-        const scrollGrp = new THREE.Group();
-        scrollGrp.position.set(0.68, 0.72, 0.90);
-        scrollGrp.rotation.set(-0.16, -0.22, -0.14);
-        const scrollSheet = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.88, 0.05), mPaper);
-        scrollGrp.add(scrollSheet);
-        const scrollCurl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.42, 20), mPaper);
-        scrollCurl.rotation.z = Math.PI / 2; scrollCurl.position.set(0, -0.92, 0.08); scrollGrp.add(scrollCurl);
-        root.add(scrollGrp);
-
-        // Chunky peach plush fingers gripping the scroll
-        for (let i = 0; i < 4; i++) {
-          const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.26, 8, 14), mPeach);
-          f.position.set(0.84 + i * 0.18, 1.54 - i * 0.06, 0.94);
-          f.rotation.z = -0.18;
-          root.add(f);
-        }
-        for (let i = 0; i < 4; i++) {
-          const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.10, 0.24, 8, 14), mPeach);
-          f.position.set(-0.14, 1.02 - i * 0.16, 0.92);
-          f.rotation.z = Math.PI / 2 - 0.14;
-          root.add(f);
-        }
-
-        // Foreground yellow twin-speaker stereo card propped on cobalt card
-        const spkBack = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.24, 0.12), mBlue);
-        spkBack.position.set(-0.34, -0.68, 0.72); spkBack.rotation.set(-0.15, 0.42, 0.14); root.add(spkBack);
-        const spk = new THREE.Mesh(new THREE.BoxGeometry(0.74, 1.32, 0.16), mYellow);
-        spk.position.set(0.02, -0.66, 0.98); spk.rotation.set(-0.18, 0.12, 0.20);
-        [-0.30, 0.30].forEach(oy => {
-          const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.07, 24), mWhite);
-          cone.rotation.x = Math.PI / 2; cone.position.set(0, oy, 0.10); spk.add(cone);
-          const dome = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), mBlack);
-          dome.scale.set(1, 1, 0.45); dome.position.set(0, oy, 0.13); spk.add(dome);
-        });
-        root.add(spk);
-
-        // Cobalt fuzzy vinyl record square
-        const vin = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.96, 0.14), mBlue);
-        vin.position.set(1.42, -0.68, 0.65); vin.rotation.z = 0.10;
-        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.07, 28), mBlack);
-        disc.rotation.x = Math.PI / 2; disc.position.z = 0.09; vin.add(disc);
-        const lbl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.09, 20), mRed);
-        lbl.rotation.x = Math.PI / 2; lbl.position.z = 0.10; vin.add(lbl);
-        root.add(vin);
-
-        // Felt "HELLO" speech bubble bottom-left
-        const bub = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.90, 0.10), mBubble);
-        bub.position.set(-1.32, -1.04, 0.88); bub.rotation.set(-0.18, 0.24, -0.26);
-        root.add(bub);
-
-        let targetRY = 0.06, targetRX = 0.08, drag = null;
-        canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, ry: targetRY, rx: targetRX }; canvas.setPointerCapture(e.pointerId); });
-        canvas.addEventListener('pointermove', e => {
-          if (drag) {
-            targetRY = drag.ry + (e.clientX - drag.x) * 0.008;
-            targetRX = Math.max(-0.55, Math.min(0.65, drag.rx + (e.clientY - drag.y) * 0.006));
-          } else if (!reduced) {
-            const r = canvas.getBoundingClientRect();
-            targetRY = ((e.clientX - r.left) / r.width - 0.5) * 0.58;
-            targetRX = ((e.clientY - r.top) / r.height - 0.5) * 0.28 + 0.06;
-          }
-        });
-        canvas.addEventListener('pointerup', () => { drag = null; });
-        canvas.addEventListener('pointercancel', () => { drag = null; });
-
-        const resize = () => {
-          const r = stage.getBoundingClientRect();
-          const s = Math.max(240, Math.min(r.width, r.height));
-          renderer.setSize(s, s, false);
-          camera.aspect = 1;
-          camera.updateProjectionMatrix();
-        };
-        resize();
-        window.addEventListener('resize', resize, { passive: true });
-
-        const clock = new THREE.Clock();
-        const tick = () => {
-          const t = clock.getElapsedTime();
-          if (!reduced && !drag) {
-            root.position.y = Math.sin(t * 1.4) * 0.09;
-            root.rotation.z = Math.sin(t * 0.9) * 0.025;
-          }
-          root.rotation.y += (targetRY - root.rotation.y) * 0.085;
-          root.rotation.x += (targetRX - root.rotation.x) * 0.085;
-          renderer.render(scene, camera);
-          requestAnimationFrame(tick);
-        };
-        tick();
-      };
-      initPlushHero();
+      /* ── 3. HERO: Interactive Testingit.glb (<model-viewer>) ──────────── */
+      const heroModel = document.getElementById('plush-hero-model');
+      if (heroModel && reduced) {
+        heroModel.removeAttribute('auto-rotate');
+      }
 
       /* ── 4. SECTION 2: LIVE 3D GLOSSY EYE + PINK CLAY HAND + TOYS ─────── */
       const initMixedStage3D = () => {
