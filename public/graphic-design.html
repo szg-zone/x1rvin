@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Pixelify+Sans:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="flex-carousel.css">
   <style>
     :root {
       --void: #07050c;
@@ -439,16 +440,16 @@
     }
     .mask-meta strong { color: var(--lime); }
 
-    /* ── SECTION 3: FLEX CAROUSEL (LIQUID GLASS EDGES) + CATEGORY TABS ──── */
+    /* ── SECTION 3: EXACT WEBGL2 LIQUID-GLASS FLEX CAROUSEL ─────────────── */
     .carousel-band {
       position: relative;
       background: var(--void);
-      padding: clamp(4.5rem, 8vw, 7rem) 0 clamp(4rem, 7vw, 6rem);
+      padding: clamp(4.5rem, 8vw, 6.5rem) 0 clamp(3.5rem, 6vw, 5rem);
       overflow: hidden;
     }
     .carousel-top {
       max-width: 1280px;
-      margin: 0 auto 2.2rem;
+      margin: 0 auto 1.25rem;
       padding: 0 clamp(1.25rem, 4vw, 3.25rem);
       display: flex;
       flex-wrap: wrap;
@@ -464,161 +465,28 @@
       letter-spacing: -0.04em;
       text-transform: uppercase;
     }
-    .cat-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-    }
-    .cat-tab {
-      min-height: 38px;
-      padding: 0 1rem;
-      border: 1px solid var(--rule-light);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--muted-light);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-    }
-    .cat-tab:hover { color: #fff; border-color: var(--violet-bright); }
-    .cat-tab.active {
-      background: var(--lime);
-      border-color: var(--lime);
-      color: var(--ink-dark);
-      font-family: var(--pixel);
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-    .cat-tab .cnt { font-family: var(--mono); font-size: 0.64rem; opacity: 0.75; }
-
-    /* Flex Carousel Viewport with invisible liquid-glass edge portals */
-    .flex-carousel-shell {
-      position: relative;
-      width: 100%;
-      padding: 1.75rem 0 2.2rem;
-      overflow: hidden;
-      cursor: grab;
-      user-select: none;
-    }
-    .flex-carousel-shell:active { cursor: grabbing; }
-    /* Invisible liquid-glass edge refraction portals */
-    .glass-edge {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: clamp(56px, 12vw, 180px);
-      z-index: 8;
-      pointer-events: none;
-    }
-    .glass-edge.left {
-      left: 0;
-      backdrop-filter: blur(10px) saturate(1.35);
-      -webkit-backdrop-filter: blur(10px) saturate(1.35);
-      mask-image: linear-gradient(to right, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 100%);
-      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 100%);
-      background: linear-gradient(to right, var(--void) 6%, rgba(88, 25, 226, 0.10) 58%, transparent 100%);
-    }
-    .glass-edge.right {
-      right: 0;
-      backdrop-filter: blur(10px) saturate(1.35);
-      -webkit-backdrop-filter: blur(10px) saturate(1.35);
-      mask-image: linear-gradient(to left, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 100%);
-      -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 100%);
-      background: linear-gradient(to left, var(--void) 6%, rgba(88, 25, 226, 0.10) 58%, transparent 100%);
-    }
-    .flex-track {
-      display: flex;
-      align-items: center;
-      gap: clamp(1rem, 2vw, 1.75rem);
-      width: max-content;
-      will-change: transform;
-      padding: 0.75rem 0;
-    }
-    .fc-card {
-      position: relative;
-      flex: none;
-      width: clamp(235px, 24vw, 330px);
-      background: var(--plum);
-      border: 1.5px solid rgba(245, 244, 239, 0.18);
-      text-align: left;
-      overflow: hidden;
-      transform-origin: center center;
-      transition: transform 0.35s var(--ease-out), border-color 0.2s ease, box-shadow 0.35s ease;
-    }
-    .fc-card:hover {
-      border-color: var(--lime);
-      transform: translateY(-12px) scale(1.03);
-      box-shadow: 0 28px 54px rgba(0, 0, 0, 0.72), 8px 8px 0 var(--violet);
-      z-index: 6;
-    }
-    .fc-media {
-      width: 100%;
-      aspect-ratio: 4 / 5;
-      overflow: hidden;
-      background: #0d0818;
-    }
-    .fc-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      pointer-events: none;
-      transition: transform 0.5s var(--ease-out);
-    }
-    .fc-card:hover .fc-media img { transform: scale(1.05); }
-    .fc-cap {
-      padding: 0.85rem 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.65rem;
-      border-top: 1px solid var(--rule-light);
-    }
-    .fc-cap strong {
-      font-family: var(--display);
-      font-size: 0.92rem;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .fc-cap span {
-      font-family: var(--mono);
-      font-size: 0.64rem;
-      color: var(--lime);
-      white-space: nowrap;
-      text-transform: uppercase;
-    }
-
-    .carousel-meta-bar {
-      max-width: 1280px;
-      margin: 0.5rem auto 0;
-      padding: 0 clamp(1.25rem, 4vw, 3.25rem);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.85rem;
+    .carousel-hint {
       font-family: var(--mono);
       font-size: 0.7rem;
-      color: var(--muted-light);
-      text-transform: uppercase;
       letter-spacing: 0.06em;
-    }
-    .carousel-btns { display: flex; gap: 0.5rem; }
-    .carousel-btns button {
-      min-height: 34px;
-      padding: 0 0.95rem;
-      border: 1px solid var(--rule-light);
-      color: var(--ink-light);
-      font-family: var(--mono);
-      font-size: 0.68rem;
       text-transform: uppercase;
+      color: var(--muted-light);
     }
-    .carousel-btns button:hover { border-color: var(--lime); color: var(--lime); }
+    .flex-carousel-wrap {
+      width: 100%;
+      height: 560px;
+      position: relative;
+      color: var(--ink-light);
+    }
+    .flex-carousel__title {
+      font-family: var(--display);
+      letter-spacing: 0.01em;
+    }
+    .flex-carousel__count {
+      font-family: var(--mono);
+      color: var(--lime);
+      opacity: 0.85;
+    }
 
     /* ── SECTION 4: ACID-LIME METRICS BAND (ZERO VOXEL PNGs) ────────────── */
     .lime-band {
@@ -908,8 +776,7 @@
       .pixel-seam { height: 54px; }
       .a-card, .a-card.wide, .a-card.tall { grid-column: span 6; }
       .a-info { flex-direction: column; gap: 0.15rem; }
-      .fc-card { width: 225px; }
-      .glass-edge { width: 44px; }
+      .flex-carousel-wrap { height: 440px; }
     }
   </style>
 </head>
@@ -1044,30 +911,17 @@
   <!-- Pixel seam: Paper -> Void -->
   <div class="pixel-seam" data-top="#f5f4ef" data-bot="#07050c" data-accent="#d8ff00" aria-hidden="true"></div>
 
-  <!-- SECTION 3: FLEX CAROUSEL (LIQUID-GLASS EDGES) REPLACING DISCIPLINE MATRIX -->
+  <!-- SECTION 3: EXACT WEBGL2 LIQUID-GLASS FLEX CAROUSEL (NO FILTER TABS) -->
   <section class="carousel-band" id="disciplines" aria-label="Flex Carousel Archive">
     <div class="carousel-top">
       <div>
-        <div class="anno">[ 02 / Index &middot; Flex Carousel ]</div>
+        <div class="anno">[ 02 / Index ]</div>
         <h2>Flow through<br>the work</h2>
       </div>
-      <div class="cat-tabs" id="cat-tabs" role="tablist" aria-label="Filter categories"></div>
+      <div class="carousel-hint">Drag, scroll, or click any frame &middot; arrow keys supported</div>
     </div>
 
-    <div class="flex-carousel-shell" id="flex-shell">
-      <div class="glass-edge left" aria-hidden="true"></div>
-      <div class="flex-track" id="flex-track"></div>
-      <div class="glass-edge right" aria-hidden="true"></div>
-    </div>
-
-    <div class="carousel-meta-bar">
-      <span id="carousel-blurb">Hover to slow &middot; drag or scroll to push &middot; click any plate to inspect</span>
-      <div class="carousel-btns">
-        <button type="button" id="fc-toggle">Pause</button>
-        <button type="button" id="fc-prev">&larr; Nudge</button>
-        <button type="button" id="fc-next">Nudge &rarr;</button>
-      </div>
-    </div>
+    <div class="flex-carousel-wrap" id="flex-carousel-root"></div>
   </section>
 
   <!-- SECTION 4: ACID-LIME METRICS BAND -->
@@ -1212,6 +1066,7 @@
   <script src="data.js"></script>
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/three.min.js"></script>
+  <script src="flex-carousel.js"></script>
   <script>
     (() => {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1921,87 +1776,40 @@
         if (e.key === 'ArrowLeft') { e.preventDefault(); splitNorm = Math.max(0.06, splitNorm - 0.08); drawMaskPoster(); }
       });
 
-      /* ── 7. INFINITE LIQUID-GLASS FLEX CAROUSEL (Section 3) ───────────── */
-      const catTabs = document.getElementById('cat-tabs');
-      const flexShell = document.getElementById('flex-shell');
-      const flexTrack = document.getElementById('flex-track');
-      const fcBlurb = document.getElementById('carousel-blurb');
-      const fcToggle = document.getElementById('fc-toggle');
-
-      catTabs.innerHTML = CATS.map((c, i) => `
-        <button type="button" class="cat-tab ${i === 0 ? 'active' : ''}" role="tab" aria-selected="${i === 0}" data-cat-idx="${i}">
-          <span>${c.name}</span><span class="cnt">${c.items.length}</span>
-        </button>`).join('');
-
-      let activeItems = ALL_ITEMS;
-      let offset = 0;
-      let singleLoopW = 1;
-      let paused = reduced;
-      let hovered = false;
-      let dragging = false;
-      let dragStartX = 0, dragStartOffset = 0, dragMoved = false;
-
-      const buildCarousel = (catIdx) => {
-        const c = CATS[catIdx];
-        activeItems = c.items;
-        fcBlurb.textContent = `${c.blurb} · Drag or hover · click to inspect`;
-        catTabs.querySelectorAll('.cat-tab').forEach((b, i) => {
-          b.classList.toggle('active', i === catIdx);
-          b.setAttribute('aria-selected', i === catIdx ? 'true' : 'false');
+      /* ── 7. EXACT WEBGL2 LIQUID-GLASS FLEX CAROUSEL (Section 3) ───────── */
+      const fcRoot = document.getElementById('flex-carousel-root');
+      if (window.mountFlexCarousel && fcRoot) {
+        window.mountFlexCarousel(fcRoot, {
+          items: ALL_ITEMS.map(it => ({
+            src: it.src,
+            alt: it.title,
+            title: it.title,
+            subtitle: it.catName
+          })),
+          preset: 'liquid',
+          intro: 'rise',
+          cardHeight: 0.5,
+          gap: 12,
+          squeeze: 0.2,
+          focusOnClick: true,
+          captions: true,
+          fit: 'natural',
+          radius: 0,
+          lensWidth: 0.74,
+          lensHeight: 1.18,
+          tilt: 62,
+          roundness: 1,
+          bend: 0.34,
+          reach: 0.38,
+          curl: 'twist',
+          dispersion: 0.45,
+          liquid: 0,
+          followCursor: false,
+          autoplay: false,
+          interval: 4,
+          captureWheel: true
         });
-        // Triplicate items for seamless infinite wrap
-        const dup = [...activeItems, ...activeItems, ...activeItems];
-        flexTrack.innerHTML = dup.map((it, idx) => `
-          <button type="button" class="fc-card" data-fc-idx="${idx % activeItems.length}" aria-label="Open ${it.title.replace(/"/g, '&quot;')}">
-            <div class="fc-media"><img src="${it.src}" alt="${it.title.replace(/"/g, '&quot;')}" draggable="false"></div>
-            <div class="fc-cap"><strong>${it.title}</strong><span>${it.catName}</span></div>
-          </button>`).join('');
-        requestAnimationFrame(() => {
-          singleLoopW = Math.max(1, flexTrack.scrollWidth / 3);
-          offset = singleLoopW;
-          flexTrack.style.transform = `translate3d(${-offset}px, 0, 0)`;
-        });
-      };
-
-      catTabs.addEventListener('click', e => {
-        const btn = e.target.closest('[data-cat-idx]');
-        if (btn) buildCarousel(Number(btn.dataset.catIdx));
-      });
-      flexShell.addEventListener('pointerenter', () => { hovered = true; });
-      flexShell.addEventListener('pointerleave', () => { hovered = false; });
-      flexShell.addEventListener('pointerdown', e => {
-        dragging = true; dragMoved = false; dragStartX = e.clientX; dragStartOffset = offset;
-      });
-      window.addEventListener('pointermove', e => {
-        if (!dragging) return;
-        const dx = e.clientX - dragStartX;
-        if (Math.abs(dx) > 6) dragMoved = true;
-        offset = dragStartOffset - dx;
-      });
-      window.addEventListener('pointerup', () => { dragging = false; });
-      flexTrack.addEventListener('click', e => {
-        if (dragMoved) return;
-        const card = e.target.closest('[data-fc-idx]');
-        if (card) openViewer(activeItems, Number(card.dataset.fcIdx), card);
-      });
-      fcToggle.textContent = paused ? 'Play' : 'Pause';
-      fcToggle.addEventListener('click', () => { paused = !paused; fcToggle.textContent = paused ? 'Play' : 'Pause'; });
-      document.getElementById('fc-prev').addEventListener('click', () => { offset -= 320; });
-      document.getElementById('fc-next').addEventListener('click', () => { offset += 320; });
-
-      buildCarousel(0);
-      const tickCarousel = () => {
-        if (!paused && !dragging && !reduced) {
-          offset += hovered ? 0.25 : 0.78;
-        }
-        if (singleLoopW > 10) {
-          while (offset >= singleLoopW * 2) offset -= singleLoopW;
-          while (offset < singleLoopW) offset += singleLoopW;
-        }
-        flexTrack.style.transform = `translate3d(${-offset.toFixed(2)}px, 0, 0)`;
-        requestAnimationFrame(tickCarousel);
-      };
-      requestAnimationFrame(tickCarousel);
+      }
 
       /* ── 8. Asymmetric Brutalist Archive Grid (ALL 24 Plates) ─────────── */
       const archiveGrid = document.getElementById('archive-grid');
