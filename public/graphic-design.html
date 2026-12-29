@@ -6,29 +6,23 @@
   <title>Graphic Design &middot; Sharvin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Permanent+Marker&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --white: #ffffff;
-      --paper: #fcfbf8;
-      --rule: rgba(20, 20, 19, 0.085);
-      --ink: #0f0f0e;
-      --muted: #57544f;
-      --yellow: #ffd600;
-      --folder-yellow: #ffd257;
-      --folder-pink: #df8bd4;
-      --folder-orange: #ff9248;
-      --folder-blue: #3b6dff;
-      --folder-dark: #222220;
-      --cobalt: #1d63ff;
-      --orange: #ff4b00;
-      --green: #14a85a;
-      --pink: #ff3e8a;
+      --bg: #0f0c1a;
+      --bg-deep: #090710;
+      --surface: #171326;
+      --ink: #f6f7f5;
+      --muted: rgba(246, 247, 245, 0.64);
+      --line: rgba(246, 247, 245, 0.16);
+      --neon: #1cff1a;
+      --neon-dark: #0fc80d;
+      --cyan: #22d6ff;
+      --pink: #ff2ec4;
+      --marker: "Permanent Marker", "Archivo", cursive;
       --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
       --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, monospace;
-      --hand: "Patrick Hand", "Caveat", cursive;
-      --script: "Caveat", cursive;
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -36,12 +30,13 @@
 
     html {
       scroll-behavior: smooth;
-      background: var(--white);
+      background: var(--bg);
+      color: var(--ink);
     }
 
     body {
       min-height: 100%;
-      background: var(--white);
+      background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
       overflow-x: hidden;
@@ -50,1241 +45,698 @@
 
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-    button:focus-visible, a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
 
-    /* Minimal floating topbar matching portfolio system */
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: rgba(28, 255, 26, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--neon); }
+
+    /* ── Top Navigation ─────────────────────────────────────────────────── */
     .topbar {
       position: fixed;
       inset: 0 0 auto 0;
       z-index: 60;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
-      padding: 1rem clamp(1rem, 3vw, 2.25rem);
+      padding: 1rem clamp(1rem, 3.5vw, 2.75rem);
+      background: linear-gradient(to bottom, rgba(15, 12, 26, 0.9) 0%, rgba(15, 12, 26, 0.4) 68%, transparent 100%);
       pointer-events: none;
     }
     .topbar > * { pointer-events: auto; }
-    .brand-mark {
-      font-family: var(--display);
-      font-weight: 800;
-      font-size: 0.96rem;
-      letter-spacing: -0.025em;
-      padding: 0.35rem 0.7rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.84);
-      border: 1px solid rgba(15, 15, 14, 0.12);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: transform 0.2s ease, background 0.2s ease;
-    }
-    .brand-mark:hover { transform: translateY(-1px); background: #fff; }
-    .top-actions {
+    .nav-left {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
-      padding: 0.25rem 0.35rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.84);
-      border: 1px solid rgba(15, 15, 14, 0.12);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      gap: clamp(0.8rem, 2vw, 1.6rem);
       font-size: 0.84rem;
       font-weight: 500;
+      color: var(--muted);
     }
-    .top-actions a, .top-actions button {
-      min-height: 32px;
-      padding: 0 0.72rem;
-      border-radius: 999px;
+    .nav-left a:hover { color: var(--neon); }
+    .brand-mark {
+      font-family: var(--marker);
+      font-size: clamp(1.15rem, 2vw, 1.5rem);
+      letter-spacing: 0.04em;
+      color: #fff;
+      text-align: center;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .brand-mark:hover { color: var(--neon); transform: rotate(-2deg); }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: clamp(0.65rem, 1.8vw, 1.3rem);
+      font-size: 0.84rem;
+    }
+    .nav-back {
+      color: var(--muted);
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      color: var(--ink);
-      transition: background 0.18s ease, color 0.18s ease;
+      min-height: 36px;
     }
-    .top-actions a:hover, .top-actions button:hover { background: var(--ink); color: #fff; }
+    .nav-back:hover { color: #fff; }
+    .nav-pill {
+      position: relative;
+      padding: 0.48rem 1.25rem;
+      background: var(--cyan);
+      color: #090710;
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      clip-path: polygon(4% 12%, 19% 2%, 38% 10%, 62% 0%, 84% 11%, 97% 4%, 99% 46%, 94% 88%, 74% 98%, 48% 90%, 24% 100%, 3% 84%, 1% 45%);
+      transition: transform 0.22s var(--ease-out), filter 0.2s ease;
+    }
+    .nav-pill:hover { transform: scale(1.07) rotate(-2deg); filter: brightness(1.08); }
 
-    /* =====================================================================
-       SECTION 1 — WHITE VECTOR-HANDLED "DESIGN" HERO WITH 3D GLOSSY OBJECTS
-       ===================================================================== */
+    /* ── SECTION 1: HERO — SPRAY TITLE + LIVE CANVAS + TORN NEON BANNER ── */
     .hero {
       position: relative;
       width: 100%;
       min-height: 100svh;
-      background: var(--white);
-      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 24%, rgba(28, 255, 26, 0.22) 0%, transparent 30%),
+        radial-gradient(circle at 88% 36%, rgba(28, 255, 26, 0.18) 0%, transparent 28%),
+        radial-gradient(circle at 50% 62%, rgba(255, 46, 196, 0.08) 0%, transparent 45%),
+        var(--bg);
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 5.5rem clamp(1rem, 3.5vw, 3rem) 2.5rem;
-      user-select: none;
+      justify-content: flex-start;
+      padding-top: clamp(5.2rem, 9vw, 7.2rem);
+      padding-bottom: 0;
+      overflow: hidden;
     }
 
-    /* Corner index rings (01 / 02) */
-    .corner-ring {
-      position: absolute;
-      top: 4.5rem;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      border: 1.5px solid var(--ink);
-      display: grid;
-      place-items: center;
-      font-family: var(--display);
-      font-weight: 800;
-      font-size: 1.25rem;
-      letter-spacing: -0.02em;
-      background: rgba(255, 255, 255, 0.9);
-      z-index: 4;
-    }
-    .corner-ring::after {
-      content: "";
-      position: absolute;
-      inset: 5px;
-      border-radius: 50%;
-      border: 1px dashed rgba(15, 15, 14, 0.3);
-      pointer-events: none;
-    }
-    .corner-ring.left { left: clamp(1rem, 2.5vw, 2.2rem); }
-    .corner-ring.right { right: clamp(1rem, 2.5vw, 2.2rem); }
-
-    .hero-kicker-top {
-      position: absolute;
-      top: 4.8rem;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: var(--display);
-      font-weight: 800;
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      z-index: 4;
-      white-space: nowrap;
-    }
-
-    /* Vertical right-edge studio credit line */
-    .hero-side-credit {
-      position: absolute;
-      right: clamp(0.65rem, 1.5vw, 1.25rem);
-      bottom: 2rem;
-      writing-mode: vertical-rl;
-      font-family: var(--mono);
-      font-size: 0.6rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      z-index: 4;
-    }
-
-    /* Real-time Three.js 3D glossy translucent shapes layer */
-    #hero-gl {
+    /* Interactive live spray-paint splatter canvas */
+    #spray-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 6;
-      pointer-events: none;
-      display: block;
+      z-index: 2;
+      cursor: crosshair;
+      touch-action: pan-y;
     }
 
-    /* Soft colored shadow halos behind the 3D shapes on the white canvas */
-    .shape-halo {
+    .hero-splat {
       position: absolute;
-      border-radius: 50%;
       pointer-events: none;
       z-index: 1;
-      filter: blur(26px);
-      opacity: 0.34;
+      opacity: 0.85;
     }
-    .halo-yellow-1 { width: 15vw; height: 15vw; max-width: 210px; max-height: 210px; background: #ffd400; left: 16%; top: 24%; }
-    .halo-yellow-2 { width: 7.5vw; height: 7.5vw; max-width: 110px; max-height: 110px; background: #ffd400; left: 6%; bottom: 26%; opacity: 0.28; }
-    .halo-blue { width: 22vw; height: 22vw; max-width: 310px; max-height: 310px; background: #1d63ff; left: 46%; top: 34%; opacity: 0.26; }
-    .halo-orange { width: 13vw; height: 13vw; max-width: 185px; max-height: 185px; background: #ff4b00; right: 16%; top: 18%; opacity: 0.22; }
+    .hero-splat.left { left: -2%; top: 10%; width: clamp(180px, 24vw, 340px); }
+    .hero-splat.right { right: -3%; top: 26%; width: clamp(160px, 22vw, 320px); }
 
-    /* Vector Bounding Box Canvas Grid */
-    .hero-canvas {
+    .hero-title-wrap {
       position: relative;
-      width: min(1240px, 94vw);
-      min-height: min(640px, 76svh);
-      z-index: 3;
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      grid-template-rows: auto auto auto;
-      align-items: center;
-      row-gap: clamp(1rem, 2.6vw, 2.2rem);
-      padding-top: 1.5rem;
-    }
-
-    /* Reusable Illustrator/Figma bounding box with square anchor handles */
-    .bbox {
-      position: relative;
-      border: 1.5px solid var(--ink);
-      background: rgba(255, 255, 255, 0.38);
-    }
-    .bbox .hd {
-      position: absolute;
-      width: 9px;
-      height: 9px;
-      background: var(--ink);
-      display: block;
-      pointer-events: none;
-    }
-    .bbox .hd.tl { top: -5px; left: -5px; }
-    .bbox .hd.tc { top: -5px; left: 50%; transform: translateX(-50%); }
-    .bbox .hd.tr { top: -5px; right: -5px; }
-    .bbox .hd.ml { top: 50%; left: -5px; transform: translateY(-50%); }
-    .bbox .hd.mr { top: 50%; right: -5px; transform: translateY(-50%); }
-    .bbox .hd.bl { bottom: -5px; left: -5px; }
-    .bbox .hd.bc { bottom: -5px; left: 50%; transform: translateX(-50%); }
-    .bbox .hd.br { bottom: -5px; right: -5px; }
-
-    /* Giant tilted DESIGN bounding box */
-    .design-word-wrap {
-      grid-column: 1 / 10;
-      grid-row: 1;
-      display: flex;
-      align-items: center;
-      gap: clamp(0.4rem, 1.5vw, 1.1rem);
-      padding-left: clamp(0.2rem, 4vw, 3.6rem);
-      z-index: 3;
-    }
-    .glyph-open {
-      font-family: var(--display);
-      font-size: clamp(4.5rem, 11vw, 9.8rem);
-      font-weight: 900;
-      line-height: 0.7;
-      transform: translateY(-10%);
-      color: var(--ink);
-      pointer-events: none;
-    }
-    .design-bbox {
-      transform: rotate(-10.5deg);
-      transform-origin: center center;
-      padding: clamp(0.25rem, 0.8vw, 0.65rem) clamp(0.8rem, 2.2vw, 1.7rem);
-      cursor: grab;
-      transition: border-color 0.2s ease;
-    }
-    .design-bbox:active { cursor: grabbing; }
-    .design-bbox h1 {
-      font-family: var(--display);
-      font-size: clamp(3.8rem, 11.4vw, 9.8rem);
-      font-weight: 900;
-      letter-spacing: -0.045em;
-      line-height: 0.88;
-      color: var(--ink);
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    /* Small mid label under DESIGN */
-    .mid-note-left {
-      grid-column: 4 / 7;
-      grid-row: 2;
-      font-family: var(--display);
-      font-size: clamp(0.95rem, 1.45vw, 1.3rem);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      align-self: start;
-      margin-top: -0.4rem;
-      z-index: 7;
-    }
-    .mid-note-right {
-      grid-column: 5 / 8;
-      grid-row: 2;
-      font-family: var(--display);
-      font-size: clamp(0.95rem, 1.45vw, 1.3rem);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      justify-self: end;
-      align-self: end;
-      margin-top: 3.4rem;
-      z-index: 7;
-    }
-
-    /* Top-right dashed crosshair registration stamp */
-    .crosshair-stamp {
-      grid-column: 10 / 13;
-      grid-row: 1;
-      justify-self: center;
-      align-self: end;
-      width: clamp(56px, 6vw, 76px);
-      height: clamp(56px, 6vw, 76px);
-      margin-bottom: -1rem;
-      z-index: 3;
-    }
-
-    /* Tilted Creative Box (left bottom) */
-    .creative-bbox {
-      grid-column: 2 / 5;
-      grid-row: 2;
-      transform: rotate(7.5deg);
-      padding: clamp(0.85rem, 1.6vw, 1.35rem) clamp(0.9rem, 1.8vw, 1.45rem);
-      background: rgba(255, 255, 255, 0.92);
       z-index: 4;
-      text-align: right;
-    }
-    .creative-bbox p {
-      font-family: var(--display);
-      font-size: clamp(0.86rem, 1.3vw, 1.15rem);
-      font-weight: 800;
-      line-height: 1.08;
-      letter-spacing: -0.025em;
-      text-transform: uppercase;
-    }
-    .creative-pills {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.4rem;
-      margin-top: 0.7rem;
-      flex-wrap: wrap;
-    }
-    .creative-pills span {
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      background: var(--ink);
-      color: #fff;
-      font-family: var(--mono);
-      font-size: 0.58rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-    .cursor-arrow {
-      grid-column: 1 / 3;
-      grid-row: 2;
-      align-self: end;
-      justify-self: end;
-      transform: translate(-0.4rem, 1.4rem);
-      z-index: 4;
-    }
-
-    /* Right dashed credits card matching reference */
-    .credits-bbox {
-      grid-column: 10 / 13;
-      grid-row: 2;
-      border: 1.5px dashed var(--ink);
-      padding: 1.05rem 1.05rem 1.15rem;
-      background: rgba(255, 255, 255, 0.88);
-      z-index: 4;
-      align-self: center;
-      margin-top: -0.5rem;
-    }
-    .credits-bbox .c-title {
-      font-family: var(--mono);
-      font-size: 0.66rem;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      margin-bottom: 0.85rem;
-    }
-    .credits-bbox dl { display: grid; gap: 0.55rem; font-size: 0.7rem; line-height: 1.3; }
-    .credits-bbox dt { font-family: var(--display); font-weight: 700; font-size: 0.72rem; }
-    .credits-bbox dd { color: var(--muted); font-family: var(--mono); font-size: 0.62rem; }
-    .credits-bbox .c-copy {
-      margin-top: 0.85rem;
-      padding-top: 0.65rem;
-      border-top: 1px solid rgba(15, 15, 14, 0.14);
-      font-size: 0.66rem;
-      line-height: 1.45;
-      color: var(--muted);
-    }
-
-    /* Closing quote glyph inside vector box + bezier handle */
-    .quote-close-bbox {
-      grid-column: 8 / 10;
-      grid-row: 2;
-      justify-self: center;
-      align-self: end;
-      width: clamp(82px, 8.5vw, 118px);
-      height: clamp(82px, 8.5vw, 118px);
-      display: grid;
-      place-items: center;
-      margin-bottom: -2.6rem;
-      background: rgba(255, 255, 255, 0.72);
-      z-index: 4;
-    }
-    .quote-close-bbox span {
-      font-family: var(--display);
-      font-size: clamp(4.2rem, 8.2vw, 7.6rem);
-      font-weight: 900;
-      line-height: 0.7;
-      transform: translateY(18%);
-      color: var(--ink);
-    }
-    .bezier-line {
-      position: absolute;
-      width: 68px;
-      height: 1.5px;
-      background: var(--ink);
-      right: -34px;
-      bottom: 8px;
-      transform: rotate(-38deg);
-      transform-origin: left center;
+      text-align: center;
       pointer-events: none;
+      padding: 0 1rem;
+      margin-bottom: clamp(-1.8rem, -2.5vw, -0.8rem);
     }
-    .bezier-line::before, .bezier-line::after {
-      content: "";
-      position: absolute;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      border: 1.5px solid var(--ink);
-      background: #fff;
-      top: -2.8px;
-    }
-    .bezier-line::before { left: -3px; }
-    .bezier-line::after { right: -3px; }
-
-    /* Bottom hero strip: tagline, color dots, scroll prompt, barcode */
-    .hero-bottom {
-      grid-column: 1 / 13;
-      grid-row: 3;
-      display: grid;
-      grid-template-columns: auto auto 1fr auto;
-      align-items: center;
-      gap: 1.25rem clamp(1rem, 2.5vw, 2.25rem);
-      padding-top: 2rem;
-      z-index: 8;
-    }
-    .hero-tagline {
-      font-family: var(--display);
-      font-weight: 800;
-      font-size: 0.74rem;
-      line-height: 1.15;
-      letter-spacing: 0.02em;
+    .hero-title {
+      font-family: var(--marker);
+      font-size: clamp(4.2rem, 13.8vw, 11.4rem);
+      line-height: 0.86;
+      letter-spacing: 0.015em;
       text-transform: uppercase;
-      max-width: 22ch;
-    }
-    .color-dots {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-    .cdot {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      transition: transform 0.25s var(--ease-out);
-      cursor: pointer;
-    }
-    .cdot:hover { transform: scale(1.12) rotate(-8deg); }
-    .cdot.y { background: var(--yellow); color: var(--ink); }
-    .cdot.b { background: var(--cobalt); color: #fff; }
-    .cdot.k { background: var(--ink); color: #fff; }
-
-    .hero-summary {
-      font-size: 0.74rem;
-      line-height: 1.45;
-      color: var(--muted);
-      max-width: 50ch;
-    }
-    .hero-scroll-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      margin-top: 0.35rem;
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--ink);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-    .barcode-box {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0.25rem;
-    }
-    .barcode {
-      width: clamp(112px, 13vw, 178px);
-      height: 44px;
-      background:
-        repeating-linear-gradient(
-          90deg,
-          #0f0f0e 0px, #0f0f0e 3px,
-          transparent 3px, transparent 5px,
-          #0f0f0e 5px, #0f0f0e 7px,
-          transparent 7px, transparent 10px,
-          #0f0f0e 10px, #0f0f0e 14px,
-          transparent 14px, transparent 16px,
-          #0f0f0e 16px, #0f0f0e 17px,
-          transparent 17px, transparent 21px,
-          #0f0f0e 21px, #0f0f0e 25px,
-          transparent 25px, transparent 28px
-        );
-    }
-    .barcode-code {
-      font-family: var(--mono);
-      font-size: 0.56rem;
-      letter-spacing: 0.14em;
-      color: var(--muted);
-    }
-
-    /* =====================================================================
-       SECTION 2 — RULED NOTEBOOK PAPER, HANDWRITTEN COPY, TAPED PHOTOS, STAMPS
-       ===================================================================== */
-    .notebook {
-      position: relative;
-      background-color: var(--paper);
-      background-image:
-        repeating-linear-gradient(
-          to bottom,
-          transparent 0px,
-          transparent 33px,
-          var(--rule) 33px,
-          var(--rule) 34px
-        );
-      padding: clamp(4.5rem, 9vw, 8.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(5rem, 9vw, 8rem);
-      border-top: 1px solid rgba(15, 15, 14, 0.08);
-      overflow: hidden;
-    }
-
-    .nb-arc {
-      position: absolute;
-      top: 0;
-      left: -5%;
-      width: 110%;
-      height: 76px;
-      pointer-events: none;
-    }
-
-    .nb-inner {
-      max-width: 1140px;
-      margin: 0 auto;
+      color: #ffffff;
+      text-shadow:
+        0 6px 0 rgba(0, 0, 0, 0.55),
+        0 0 38px rgba(28, 255, 26, 0.22);
       position: relative;
     }
-    .nb-aside-label {
-      font-family: var(--script);
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin-left: clamp(0rem, 4vw, 3rem);
-      margin-bottom: 1.5rem;
+    .hero-title .drip-word { display: inline-block; position: relative; }
+    .hero-title .neon-letter {
+      color: var(--neon);
+      text-shadow: 0 0 28px rgba(28, 255, 26, 0.65), 0 6px 0 rgba(0, 0, 0, 0.45);
       display: inline-block;
-      transform: rotate(-2deg);
-    }
-
-    .nb-grid {
-      display: grid;
-      grid-template-columns: minmax(170px, 220px) minmax(0, 1fr) minmax(170px, 220px);
-      gap: clamp(1.5rem, 4vw, 3.5rem);
-      align-items: center;
-    }
-
-    /* Taped instant photo cards flanking the paragraph */
-    .taped-photo {
       position: relative;
-      background: #fff;
-      padding: 8px 8px 26px;
-      box-shadow: 0 12px 28px rgba(15, 15, 14, 0.11);
-      border: 1px solid rgba(15, 15, 14, 0.08);
-      cursor: pointer;
-      transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
     }
-    .taped-photo.left { transform: rotate(-3.5deg); }
-    .taped-photo.right { transform: rotate(3.2deg) translateY(-1.5rem); }
-    .taped-photo:hover {
-      transform: rotate(0deg) translateY(-6px) scale(1.03);
-      box-shadow: 0 22px 44px rgba(15, 15, 14, 0.16);
+    .hero-title .neon-drip {
+      position: absolute;
+      left: 50%;
+      top: 72%;
+      width: 14%;
+      height: 55%;
+      background: var(--neon);
+      border-radius: 0 0 999px 999px;
+      transform: translateX(-50%);
+      box-shadow: 0 0 18px rgba(28, 255, 26, 0.7);
+    }
+
+    /* Full-bleed torn neon-green paper band with rising graphic spray can */
+    .torn-band-wrap {
+      position: relative;
+      width: 100%;
+      margin-top: clamp(2.8rem, 4.5vw, 4rem);
       z-index: 5;
+      pointer-events: none;
     }
-    .taped-photo img {
-      width: 100%;
-      aspect-ratio: 4 / 5;
-      object-fit: cover;
+    .torn-edge-svg {
       display: block;
-      background: #ece8e0;
+      width: 100%;
+      height: clamp(190px, 23vw, 295px);
+      overflow: visible;
     }
-    .taped-photo figcaption {
+
+    /* Hero centered spray can SVG overlapping the torn neon band */
+    .spray-can-wrap {
       position: absolute;
-      inset: auto 0 6px 0;
-      text-align: center;
-      font-family: var(--script);
-      font-size: 0.95rem;
+      left: 50%;
+      top: -54%;
+      transform: translateX(-50%);
+      width: clamp(150px, 19vw, 240px);
+      z-index: 8;
+      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.72));
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-out);
+    }
+    .spray-can-wrap:hover { transform: translateX(-50%) rotate(-5deg) scale(1.04); }
+
+    .hero-hint {
+      position: relative;
+      z-index: 7;
+      margin-top: 1.25rem;
+      margin-bottom: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--muted);
     }
-    .tape {
-      position: absolute;
-      width: 52px;
-      height: 17px;
-      top: -8px;
-      pointer-events: none;
-      opacity: 0.72;
-      z-index: 3;
-    }
-    .tape.blue { background: rgba(145, 173, 255, 0.72); left: -12px; transform: rotate(-28deg); }
-    .tape.cream { background: rgba(247, 224, 152, 0.78); right: -12px; transform: rotate(26deg); }
-    .tape.pink { background: rgba(255, 178, 212, 0.72); right: -10px; transform: rotate(24deg); }
-
-    /* Center handwritten bio block */
-    .nb-copy {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .nb-badge {
-      display: inline-block;
-      padding: 0.35rem 1.2rem;
-      border: 1.5px solid var(--ink);
-      background: #fff;
-      font-family: var(--sans);
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      transform: rotate(-1deg);
-      box-shadow: 2px 2px 0 rgba(15, 15, 14, 0.08);
-      margin-bottom: 1.75rem;
-    }
-    .nb-copy p {
-      font-family: var(--hand);
-      font-size: clamp(1.42rem, 2.55vw, 2.08rem);
-      line-height: 1.48;
-      color: var(--ink);
-      max-width: 30ch;
-      letter-spacing: 0.005em;
-    }
-    .nb-inline-icon {
-      display: inline-flex;
-      vertical-align: -0.14em;
-      margin: 0 0.12em;
-    }
-
-    /* Perforated postage-stamp colored category tags — crisp scalloped edges */
-    .stamps-wrap {
-      margin-top: 2.3rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.78rem;
-    }
-    .stamps-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 0.85rem;
-    }
-    .stamp {
-      position: relative;
-      --sc: #ffd447;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      padding: 0.66rem 1.38rem;
-      font-family: var(--sans);
-      font-size: 0.96rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: #fff;
-      background-color: var(--sc);
-      cursor: pointer;
-      border-radius: 2px;
-      transition: transform 0.28s var(--ease-out), filter 0.2s ease, box-shadow 0.28s ease;
-      box-shadow: 0 7px 16px rgba(15, 15, 14, 0.11);
-    }
-    .stamp::before, .stamp::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 6px;
-      pointer-events: none;
-      background-size: 6px 10px;
-      background-repeat: repeat-y;
-    }
-    .stamp::before {
-      left: -5px;
-      background-image: radial-gradient(circle at 0% 50%, transparent 3.4px, var(--sc) 3.7px);
-    }
-    .stamp::after {
-      right: -5px;
-      background-image: radial-gradient(circle at 100% 50%, transparent 3.4px, var(--sc) 3.7px);
-    }
-    .stamp:hover {
-      transform: translateY(-4px) rotate(-2.2deg) scale(1.04);
-      filter: brightness(1.04);
-      box-shadow: 0 14px 26px rgba(15, 15, 14, 0.16);
-    }
-    .stamp.sq { padding: 0.66rem 0.72rem; min-width: 44px; }
-    .stamp.yellow { --sc: #ffd447; color: var(--ink); }
-    .stamp.green { --sc: #10a85b; color: #fff; }
-    .stamp.pink { --sc: #ff3f86; color: #fff; }
-    .stamp.blue { --sc: #1f54f5; color: #fff; }
-
-    /* =====================================================================
-       SECTION 3 — CONTINUOUS EDITORIAL SCRAPBOOK ARCHIVE (1-FOR-1 COLLAGE)
-       Single non-isolated z-index stage: ZERO horizontal clipping or bars!
-       ===================================================================== */
-    .archive-section {
-      position: relative;
-      background-color: #252523;
-      color: var(--ink);
-      overflow-x: clip;
-      padding-bottom: 0;
-    }
-
-    /* Subtle real archival paper tooth overlay */
-    .archive-noise {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0.055;
-      z-index: 60;
-      mix-blend-mode: overlay;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* Continuous full-width artboard — EVERY prop & folder flap shares ONE z-index world! */
-    .sb-stage {
-      position: relative;
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      aspect-ratio: 1000 / 1220;
-      min-height: 760px;
-      background: transparent;
-      user-select: none;
-    }
-
-    /* Dark slate full-bleed backdrop spanning left/right past 1180px seamlessly */
-    .sb-fullbleed-strip {
-      position: absolute;
-      left: 50%;
-      width: 100vw;
-      transform: translateX(-50%);
-      pointer-events: none;
-    }
-
-    /* Mint corner editorial labels */
-    .sb-corner {
-      position: absolute;
-      top: 4.5%;
-      z-index: 4;
-      font-family: var(--mono);
-      font-size: clamp(0.68rem, 1.35vw, 1.05rem);
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      line-height: 1.32;
-      text-transform: uppercase;
-      color: #6ce897;
-    }
-    .sb-corner.left { left: 4.2%; }
-    .sb-corner.right { right: 4.2%; text-align: right; }
-
-    /* Clickable SVG Folder Flap (full-bleed color band + curved asymmetrical tab!) */
-    .sb-flap {
-      position: absolute;
-      left: 50%;
-      width: 100vw;
-      transform: translateX(-50%);
-      background: transparent;
-      pointer-events: none;
-    }
-    .sb-flap-svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      filter: drop-shadow(0 -6px 14px rgba(0, 0, 0, 0.12));
-    }
-    .sb-flap-hit {
-      position: absolute;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-      pointer-events: auto;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      padding: 0 1.2rem;
-      font-family: var(--mono);
-      font-size: clamp(0.68rem, 1.65vw, 1.28rem);
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      line-height: 1.15;
-      text-transform: uppercase;
-      text-align: left;
-      color: #141311;
-      transition: transform 0.28s var(--ease-out);
-    }
-    .sb-flap-hit:hover { transform: translateY(-3px); }
-    .sb-flap-hit.is-right { text-align: right; justify-content: flex-end; }
-    .sb-flap-hit.is-white { color: #f7f9ff; }
-    .sb-tab-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.14em 0.52em;
+    .hero-hint button {
+      padding: 0.25rem 0.65rem;
+      border: 1px solid rgba(28, 255, 26, 0.45);
       border-radius: 999px;
-      background: rgba(15, 15, 14, 0.12);
-      font-size: 0.56em;
-      font-weight: 600;
-      letter-spacing: 0.04em;
+      color: var(--neon);
+      font-size: 0.66rem;
     }
-    .sb-flap-hit.is-white .sb-tab-badge { background: rgba(255, 255, 255, 0.22); }
+    .hero-hint button:hover { background: var(--neon); color: #090710; }
 
-    /* Shared crisp paper white edge wrapper behind folders */
-    .sb-flap.white-lip .sb-flap-svg {
-      filter: drop-shadow(0 -5px 10px rgba(0, 0, 0, 0.09));
+    /* ── SECTION 2: STAGGERED MANIFESTO (ABOUT) ─────────────────────────── */
+    .manifesto {
+      position: relative;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: clamp(4.5rem, 8vw, 7.5rem) clamp(1.25rem, 4vw, 3rem) clamp(3.5rem, 6vw, 5.5rem);
+      overflow: hidden;
     }
-
-    /* ── Physical Scrapbook Props (NEVER clipped, crossing folder seams!) ── */
-    .sb-prop {
-      position: absolute;
-      cursor: pointer;
-      border: 0;
-      padding: 0;
-      background: transparent;
-      transition: transform 0.36s var(--ease-out), filter 0.36s var(--ease-out);
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
     }
-    .sb-prop:hover {
-      transform: translate(0, -10px) rotate(0deg) scale(1.045) !important;
-      z-index: 48 !important;
-    }
-
-    /* Cream handwritten index card with silver wire paperclip */
-    .sb-note {
-      position: absolute;
-      left: 48%;
-      top: 15.6%;
-      width: 30%;
-      aspect-ratio: 1.2 / 1;
-      background: #f5f2ea;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.34), inset 0 0 0 1px rgba(0, 0, 0, 0.04);
-      transform: rotate(-1.5deg);
+    .manifesto-lines {
+      position: relative;
       z-index: 3;
-      padding: 4.5% 4% 5%;
-      display: flex;
-      align-items: center;
-      pointer-events: auto;
-      cursor: pointer;
-      transition: transform 0.35s var(--ease-out);
-    }
-    .sb-note:hover { transform: rotate(0deg) translateY(-6px); z-index: 48; }
-    .sb-note p {
-      font-family: var(--script);
-      font-size: clamp(1.1rem, 2.7vw, 2.35rem);
-      font-weight: 600;
-      line-height: 1.04;
-      color: #141311;
-      text-align: left;
-    }
-    .sb-paperclip {
-      position: absolute;
-      top: -15%;
-      left: 11%;
-      width: 12%;
-      height: auto;
-      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.38));
-      pointer-events: none;
-    }
-
-    /* Realistic Polaroid print frame */
-    .sb-polaroid {
-      background: #ffffff;
-      padding: 3.4% 3.4% 12%;
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.14);
-      display: block;
-    }
-    .sb-polaroid img {
-      width: 100%;
-      aspect-ratio: 1 / 1.04;
-      object-fit: cover;
-      display: block;
-      background: #e9e4da;
-    }
-    .sb-polaroid-cap {
-      position: absolute;
-      inset: auto 8% 3% 8%;
-      font-family: var(--script);
-      font-size: clamp(0.66rem, 1.3vw, 1.08rem);
-      color: #201f1c;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-align: center;
-    }
-
-    /* Metallic thumbtack pushpin */
-    .sb-pushpin {
-      position: absolute;
-      top: -4%;
-      left: 51%;
-      width: 11%;
-      aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 30%, #ffffff 0%, #aeb3b8 48%, #54585c 100%);
-      box-shadow: 2px 5px 8px rgba(0, 0, 0, 0.48);
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    /* Semi-transparent amber masking tape strips */
-    .sb-tape {
-      position: absolute;
-      background: rgba(202, 168, 108, 0.68);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-      pointer-events: none;
-      z-index: 4;
-    }
-    .sb-tape.t-right { width: 16%; height: 34%; right: -6%; top: 38%; transform: rotate(8deg); }
-    .sb-tape.t-left { width: 16%; height: 34%; left: -6%; top: 34%; transform: rotate(-9deg); }
-    .sb-tape.t-top { width: 38%; height: 11%; left: 31%; top: -4%; transform: rotate(-5deg); background: rgba(235, 224, 188, 0.78); }
-
-    /* Translucent acrylic cassette contact-sheet prop crossing Yellow→Pink seam */
-    .sb-cassette {
-      background: linear-gradient(145deg, rgba(244, 240, 248, 0.92), rgba(212, 206, 218, 0.88));
-      border: 2px solid rgba(255, 255, 255, 0.75);
-      border-radius: 10px;
-      padding: 3.5% 4% 4.5%;
-      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-    .sb-cassette-label {
-      background: #ffffff;
-      padding: 3% 5%;
-      font-family: var(--script);
-      font-size: clamp(0.75rem, 1.85vw, 1.55rem);
-      font-weight: 600;
-      color: #151416;
-      text-align: center;
-      transform: rotate(-1.6deg);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-      margin-bottom: 5%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .sb-cassette-window {
-      background: #171619;
-      border-radius: 8px;
-      padding: 7% 10%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14%;
-      position: relative;
-    }
-    .sb-spool {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      border: clamp(4px, 0.65vw, 8px) solid #efece8;
-      background: radial-gradient(circle, transparent 28%, #47464b 30%, #1d1c20 100%);
-      position: relative;
-    }
-    .sb-spool::after {
-      content: "";
-      position: absolute;
-      inset: 22%;
-      border-radius: 50%;
-      border: 2px dashed rgba(255, 255, 255, 0.6);
-    }
-    .sb-cassette-screws {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 4%;
-      padding: 0 2%;
-    }
-    .sb-cassette-screws i {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #757279;
-      display: block;
-    }
-
-    /* Realistic black metal binder clip + cascading vertical 4-frame photostrip! */
-    .sb-binder-wrap {
-      position: absolute;
-      right: 3.2%;
-      top: 57.5%;
-      width: 9.2%;
-      z-index: 42;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      pointer-events: none;
-    }
-    .sb-binder-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.44));
-    }
-    .sb-strip {
-      width: 82%;
-      margin-top: -10%;
-      background: #ffffff;
-      padding: 6%;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.36);
-      pointer-events: auto;
-    }
-    .sb-strip button {
-      display: block;
-      width: 100%;
-      padding: 0;
-      border: 0;
-      background: none;
-      cursor: pointer;
-      transition: transform 0.22s var(--ease-out);
-    }
-    .sb-strip button:hover { transform: scale(1.09); z-index: 2; }
-    .sb-strip img {
-      width: 100%;
-      aspect-ratio: 1 / 0.88;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* Curled peeling white SHARVIN barcode sticker on bottom folder */
-    .sb-peel {
-      position: absolute;
-      left: 4.5%;
-      bottom: 11.4%;
-      width: 20%;
-      min-width: 148px;
-      background: linear-gradient(135deg, #f8f6f2 0%, #dedad2 100%);
-      padding: 1.6% 1.8% 1.8%;
-      border-radius: 5px;
-      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.26);
-      z-index: 30;
-    }
-    .sb-peel::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 22%;
-      height: 36%;
-      background: linear-gradient(225deg, #cac5bc 46%, #ffffff 54%);
-      border-radius: 0 5px 0 7px;
-      box-shadow: -3px 3px 6px rgba(0, 0, 0, 0.14);
-    }
-    .sb-peel-name {
-      font-family: var(--mono);
-      font-size: clamp(0.75rem, 1.5vw, 1.25rem);
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      color: #121210;
-      margin-bottom: 5%;
-    }
-    .sb-peel-bars {
-      width: 78%;
-      height: clamp(22px, 3vw, 38px);
-      background: repeating-linear-gradient(
-        90deg,
-        #111 0 3px, transparent 3px 5px,
-        #111 5px 7px, transparent 7px 11px,
-        #111 11px 14px, transparent 14px 16px,
-        #111 16px 18px, transparent 18px 22px
-      );
-    }
-
-    /* Footer copy on bottom cobalt folder */
-    .sb-footer-text {
-      position: absolute;
-      left: 4.5%;
-      right: 17.5%;
-      bottom: 1.8%;
-      z-index: 30;
-      color: #f4f7ff;
-      font-size: clamp(0.68rem, 1.35vw, 1.02rem);
-      line-height: 1.42;
-    }
-    .sb-footer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 1rem;
-      margin-bottom: 0.35rem;
-    }
-    .sb-footer-head strong {
       font-family: var(--display);
-      font-size: clamp(0.86rem, 1.55vw, 1.2rem);
-      letter-spacing: -0.02em;
+      font-size: clamp(1.85rem, 4.4vw, 3.85rem);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      gap: 0.08em;
     }
-    .sb-footer-head a {
+    .manifesto-lines .m-line { display: block; }
+    .manifesto-lines .indent-1 { padding-left: clamp(0rem, 9vw, 8.5rem); }
+    .manifesto-lines .indent-2 { padding-left: clamp(0rem, 24vw, 22rem); }
+    .manifesto-lines .indent-3 { padding-left: clamp(0rem, 15vw, 14rem); }
+    .manifesto-lines .indent-4 { padding-left: clamp(0rem, 28vw, 25rem); }
+    .manifesto-lines .brush-accent {
+      font-family: var(--marker);
+      font-weight: 400;
+      color: var(--neon);
+      letter-spacing: 0.02em;
+      display: inline-block;
+      transform: rotate(-1.5deg);
+      text-shadow: 0 0 26px rgba(28, 255, 26, 0.35);
+    }
+
+    .manifesto-sub {
+      position: relative;
+      z-index: 3;
+      margin-top: clamp(2rem, 4vw, 3rem);
+      display: grid;
+      grid-template-columns: auto minmax(0, 38ch);
+      gap: 1.5rem 2.25rem;
+      align-items: center;
+      justify-content: center;
+    }
+    .manifesto-doodle {
+      width: clamp(92px, 11vw, 134px);
+      height: auto;
+      filter: drop-shadow(0 0 22px rgba(28, 255, 26, 0.35));
+    }
+    .manifesto-sub p {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .manifesto-sub a {
+      display: inline-block;
+      margin-top: 0.8rem;
       font-family: var(--mono);
-      font-size: clamp(0.64rem, 1.1vw, 0.82rem);
+      font-size: 0.78rem;
+      color: var(--cyan);
       text-decoration: underline;
       text-underline-offset: 4px;
     }
-
-    /* Hand-drawn rule highlight bar between Pink & Orange */
-    .sb-divider-rule {
+    .manifesto-x {
       position: absolute;
-      left: 24%;
-      width: 39%;
-      top: 50.5%;
-      height: 3px;
-      background: #141311;
-      z-index: 13;
+      right: clamp(0rem, 4vw, 3rem);
+      bottom: 0;
+      width: clamp(160px, 22vw, 290px);
+      pointer-events: none;
+      opacity: 0.85;
+      z-index: 1;
+    }
+
+    /* ── SECTION 3: INTERACTIVE CATEGORY MATRIX (BASICS / POSTERS STYLE) ── */
+    .cats-section {
+      position: relative;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: clamp(3.5rem, 6vw, 5.5rem) clamp(1.25rem, 4vw, 3rem);
+    }
+    .cats-grid {
+      display: grid;
+      grid-template-columns: minmax(175px, 21%) minmax(250px, 31%) minmax(0, 1fr);
+      gap: clamp(1.5rem, 3vw, 2.75rem);
+      align-items: start;
+    }
+
+    /* Left active category rail with bright neon bar */
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+    }
+    .cat-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.82rem 0.9rem;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--display);
+      font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: left;
+      transition: background 0.22s ease, color 0.22s ease, padding-left 0.25s var(--ease-out);
+    }
+    .cat-btn span.cnt {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.7;
+    }
+    .cat-btn:hover { color: #fff; padding-left: 1.2rem; }
+    .cat-btn.active {
+      background: var(--neon);
+      color: #090710;
+      font-family: var(--marker);
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      padding-left: 1.1rem;
+    }
+    .cat-btn.active span.cnt { color: #090710; opacity: 0.8; }
+
+    /* Center featured vertical poster plate */
+    .cat-stage {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+    .cat-frame {
+      position: relative;
+      border: 2px solid var(--neon);
+      background: var(--surface);
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(28, 255, 26, 0.2);
+      transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+    }
+    .cat-frame:hover {
+      transform: translateY(-6px) rotate(-0.8deg);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7), 0 0 28px rgba(28, 255, 26, 0.3);
+    }
+    .cat-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s var(--ease-out);
+    }
+    .cat-frame:hover img { transform: scale(1.04); }
+    .cat-frame-tag {
+      position: absolute;
+      left: -14px;
+      bottom: -16px;
+      font-family: var(--marker);
+      font-size: clamp(1.7rem, 3vw, 2.5rem);
+      color: var(--neon);
+      text-shadow: 0 4px 0 #090710, 0 0 18px rgba(28, 255, 26, 0.5);
+      transform: rotate(-8deg);
       pointer-events: none;
     }
 
-    /* ── EXPANDED TACTILE FOLDER DRAWER (opens smoothly on click!) ──────── */
-    .sb-drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 72;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: clamp(0.75rem, 3vw, 2rem);
-      background: rgba(16, 16, 14, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-    .sb-drawer-backdrop.open { display: flex; }
-    .sb-drawer-sheet {
-      position: relative;
-      width: min(1160px, 100%);
-      max-height: 90svh;
-      overflow-y: auto;
-      background: var(--dc, #ffd45e);
-      color: var(--di, #141311);
-      border-radius: 20px;
-      border: 4px solid #ffffff;
-      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.52);
-      padding: clamp(1.35rem, 3vw, 2.5rem);
-    }
-    .sb-drawer-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1rem 2rem;
-      padding-bottom: 1.35rem;
-      border-bottom: 1.5px dashed rgba(20, 19, 17, 0.24);
-      margin-bottom: 1.85rem;
-    }
-    .sb-drawer-sheet[data-ink="white"] .sb-drawer-top { border-bottom-color: rgba(255, 255, 255, 0.34); }
-    .sb-drawer-tag {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
+    /* Right detail info + index table matching SCHEDULE layout */
+    .cat-detail h2 {
+      font-family: var(--marker);
+      font-size: clamp(2.1rem, 4vw, 3.2rem);
+      line-height: 1;
+      color: #fff;
       text-transform: uppercase;
-      opacity: 0.78;
+      letter-spacing: 0.02em;
     }
-    .sb-drawer-top h3 {
-      font-family: var(--display);
-      font-size: clamp(1.55rem, 3.2vw, 2.5rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.02;
-      margin-top: 0.25rem;
+    .cat-detail .cd-blurb {
+      margin-top: 0.8rem;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 52ch;
     }
-    .sb-drawer-top p {
-      font-family: var(--hand);
-      font-size: 1.25rem;
-      max-width: 44ch;
-      line-height: 1.25;
-      margin-top: 0.35rem;
-    }
-    .sb-drawer-close {
-      min-height: 40px;
-      padding: 0 1.2rem;
-      border-radius: 999px;
-      background: var(--di, #141311);
-      color: var(--dc, #ffd45e);
+    .cat-bullets {
+      list-style: none;
+      margin-top: 1rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.38rem 1rem;
       font-family: var(--mono);
       font-size: 0.72rem;
-      font-weight: 600;
+      color: rgba(246, 247, 245, 0.86);
+    }
+    .cat-bullets li::before {
+      content: "+ ";
+      color: var(--neon);
+      font-weight: 700;
+    }
+
+    .plate-table-head {
+      margin-top: 1.85rem;
+      font-family: var(--display);
+      font-size: 0.85rem;
+      font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      cursor: pointer;
+      color: var(--neon);
+      margin-bottom: 0.55rem;
     }
-    .sb-drawer-grid {
+    .plate-table {
+      border-top: 1px solid var(--line);
+    }
+    .plate-row {
+      width: 100%;
       display: grid;
-      grid-template-columns: repeat(var(--dcols, 3), minmax(0, 1fr));
-      gap: clamp(1rem, 2.2vw, 1.85rem);
-      align-items: start;
-    }
-    .sb-print {
-      position: relative;
-      background: #ffffff;
-      color: #141311;
-      padding: 8px 8px 28px;
-      box-shadow: 0 12px 26px rgba(15, 15, 14, 0.2);
-      cursor: pointer;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.72rem 0.5rem;
+      border-bottom: 1px solid var(--line);
       text-align: left;
-      width: 100%;
-      transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+      font-size: 0.82rem;
+      transition: background 0.18s ease, padding-left 0.2s ease;
     }
-    .sb-print:nth-child(4n+1) { transform: rotate(-1.8deg); }
-    .sb-print:nth-child(4n+2) { transform: rotate(1.4deg) translateY(8px); }
-    .sb-print:nth-child(4n+3) { transform: rotate(-1.2deg) translateY(3px); }
-    .sb-print:nth-child(4n+4) { transform: rotate(2.1deg) translateY(10px); }
-    .sb-print:hover {
-      transform: rotate(0deg) translateY(-8px) scale(1.03);
-      box-shadow: 0 22px 42px rgba(15, 15, 14, 0.28);
-      z-index: 5;
-    }
-    .sb-print img {
-      width: 100%;
-      aspect-ratio: 4 / 5;
-      object-fit: cover;
-      display: block;
-      background: #e9e4da;
-    }
-    .sb-print-cap {
-      position: absolute;
-      inset: auto 10px 6px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.4rem;
-    }
-    .sb-print-cap strong {
-      font-family: var(--script);
-      font-size: 1.05rem;
-      color: #171614;
-      padding-right: 5px;
+    .plate-row:hover { background: rgba(28, 255, 26, 0.08); padding-left: 0.9rem; }
+    .plate-row.active { background: rgba(28, 255, 26, 0.14); border-bottom-color: rgba(28, 255, 26, 0.55); }
+    .plate-row strong {
+      font-family: var(--display);
+      font-weight: 700;
+      color: #fff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .sb-print-cap span {
+    .plate-row .pr-via {
       font-family: var(--mono);
-      font-size: 0.6rem;
-      color: #6b675f;
+      font-size: 0.68rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .sb-print-tape {
+    .plate-row .pr-dim {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--neon);
+      white-space: nowrap;
+    }
+
+    /* ── SECTION 4: 3D ANGLED NEON CORRIDOR — GALLERY OF WORKS ──────────── */
+    .corridor-section {
+      position: relative;
+      padding: clamp(4.5rem, 8vw, 6.5rem) 0 clamp(4rem, 7vw, 6rem);
+      overflow: hidden;
+    }
+    .corridor-title {
+      text-align: center;
+      margin-bottom: clamp(2rem, 4vw, 3.2rem);
+      padding: 0 1rem;
+    }
+    .corridor-title h2 {
+      font-family: var(--marker);
+      font-size: clamp(2.8rem, 7vw, 5.6rem);
+      line-height: 0.9;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .corridor-title p {
+      margin-top: 0.7rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Signature neon-green angled perspective frame matching reference! */
+    .corridor-frame {
+      position: relative;
+      width: 100%;
+      padding: clamp(1.75rem, 3.4vw, 2.75rem) 0;
+      background: #0b0914;
+      overflow: hidden;
+    }
+    /* Angled neon perspective trapezoid ceiling & floor */
+    .corridor-wall-top, .corridor-wall-bot {
       position: absolute;
-      top: -8px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-4deg);
-      width: 46px;
-      height: 15px;
-      background: rgba(210, 178, 122, 0.68);
+      left: 0;
+      right: 0;
+      height: clamp(32px, 5vw, 64px);
+      background: var(--neon);
+      z-index: 4;
       pointer-events: none;
     }
-    .sb-print:nth-child(even) .sb-print-tape {
-      transform: translateX(-50%) rotate(5deg);
-      background: rgba(242, 236, 224, 0.8);
+    .corridor-wall-top {
+      top: 0;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 72% 48%, 28% 48%, 0 100%);
+    }
+    .corridor-wall-bot {
+      bottom: 0;
+      clip-path: polygon(0 0, 28% 52%, 72% 52%, 100% 0, 100% 100%, 0 100%);
     }
 
-    @media (max-width: 720px) {
-      .sb-stage { aspect-ratio: 1000 / 1600; min-height: 640px; }
-      .sb-corner { top: 8.2%; font-size: 0.62rem; }
-      .sb-note { left: 22%; top: 15.8%; width: 46%; }
-      .sb-drawer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .sb-peel { min-width: 104px; width: 32%; bottom: 13.8%; }
-      .sb-footer-text { right: 19%; bottom: 1.6%; font-size: 0.6rem; line-height: 1.3; }
-      .sb-binder-wrap { right: 1.5%; width: 12.5%; }
-      .sb-flap-hit { font-size: 0.56rem; padding: 0 0.55rem; }
-      .sb-tab-badge { display: none; }
+    .corridor-viewport {
+      position: relative;
+      z-index: 2;
+      perspective: 1100px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      padding: 2rem clamp(1.5rem, 5vw, 4rem);
+      cursor: grab;
+    }
+    .corridor-viewport:active { cursor: grabbing; }
+    .corridor-viewport::-webkit-scrollbar { display: none; }
+
+    .corridor-track {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.75rem, 1.5vw, 1.25rem);
+      width: max-content;
+      transform-style: preserve-3d;
+    }
+    .c-plate {
+      position: relative;
+      width: clamp(185px, 18vw, 260px);
+      aspect-ratio: 3 / 4.15;
+      background: #141021;
+      border: 2px solid var(--neon);
+      overflow: hidden;
+      flex: none;
+      cursor: pointer;
+      transform-origin: center center;
+      transition: transform 0.35s var(--ease-out), border-color 0.2s ease, box-shadow 0.35s ease;
+    }
+    .c-plate:hover {
+      border-color: #fff;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.8), 0 0 28px rgba(28, 255, 26, 0.45);
+      z-index: 10;
+    }
+    .c-plate img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .c-plate-cap {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 1.8rem 0.65rem 0.55rem;
+      background: linear-gradient(to top, rgba(9, 7, 16, 0.92), transparent);
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      color: #fff;
+      text-align: left;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .c-plate:hover .c-plate-cap { opacity: 1; }
+
+    .corridor-controls {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 1.35rem;
+    }
+    .corridor-controls button {
+      min-height: 36px;
+      padding: 0 1.15rem;
+      border-radius: 999px;
+      border: 1px solid rgba(28, 255, 26, 0.5);
+      color: var(--neon);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .corridor-controls button:hover { background: var(--neon); color: #090710; }
+
+    /* ── SECTION 5: ADVANTAGES CARD + LET'S CREATE CTA + NEON FOOTER ────── */
+    .cta-section {
+      position: relative;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 3rem) clamp(4rem, 7vw, 5.5rem);
+      text-align: center;
+    }
+    .adv-card {
+      position: relative;
+      border: 1.5px solid rgba(246, 247, 245, 0.22);
+      border-radius: 18px;
+      padding: clamp(2rem, 4vw, 3.2rem) clamp(1.25rem, 3vw, 2.5rem);
+      background:
+        radial-gradient(circle at 88% 18%, rgba(255, 46, 196, 0.22), transparent 34%),
+        radial-gradient(circle at 12% 82%, rgba(28, 255, 26, 0.16), transparent 36%),
+        #110d1e;
+      margin-bottom: clamp(3rem, 6vw, 4.5rem);
+    }
+    .adv-rows {
+      display: grid;
+      gap: 0.85rem;
+      max-width: 580px;
+      margin: 1.2rem auto 0;
+    }
+    .adv-row {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 0.8rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .adv-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .adv-row span {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .adv-row strong {
+      font-family: var(--display);
+      font-size: clamp(1.5rem, 3.8vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
     }
 
-    /* Fullscreen plate viewer with optional Riso/Halftone/Grid optical toggle */
+    .cta-headline {
+      font-family: var(--marker);
+      font-size: clamp(2.5rem, 6.4vw, 4.8rem);
+      line-height: 0.94;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+    .cta-headline .g { color: var(--neon); text-shadow: 0 0 28px rgba(28, 255, 26, 0.4); }
+
+    .cta-green-box {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: clamp(1.75rem, 3.5vw, 2.5rem);
+      background: var(--neon);
+      color: #090710;
+      border-radius: 14px;
+      box-shadow: 0 22px 54px rgba(28, 255, 26, 0.18);
+    }
+    .cta-green-box p {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 1.25rem;
+    }
+    .cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+    .cta-actions a {
+      min-height: 40px;
+      padding: 0 1.35rem;
+      border-radius: 999px;
+      font-family: var(--display);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .cta-actions .solid { background: #090710; color: var(--neon); }
+    .cta-actions .outline { border: 2px solid #090710; color: #090710; }
+    .cta-actions a:hover { transform: translateY(-2px); }
+
+    .footer-torn {
+      width: 100%;
+      height: 54px;
+      background: var(--neon);
+      clip-path: polygon(0 45%, 6% 18%, 14% 48%, 22% 10%, 31% 42%, 41% 14%, 52% 40%, 62% 8%, 73% 44%, 83% 16%, 92% 46%, 100% 22%, 100% 100%, 0 100%);
+      margin-top: 2rem;
+    }
+
+    /* ── FULLSCREEN PLATE VIEWER ────────────────────────────────────────── */
     .viewer {
       position: fixed;
       inset: 0;
@@ -1293,8 +745,7 @@
       align-items: center;
       justify-content: center;
       padding: clamp(1rem, 3vw, 2.5rem);
-      background: rgba(12, 12, 11, 0.94);
-      color: #f5f3ee;
+      background: rgba(9, 7, 16, 0.94);
       backdrop-filter: blur(12px);
     }
     .viewer.open { display: flex; }
@@ -1302,7 +753,7 @@
       max-width: 1060px;
       width: 100%;
       display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
       gap: clamp(1.25rem, 3vw, 2.75rem);
       align-items: center;
     }
@@ -1313,95 +764,63 @@
       align-items: center;
       max-height: 82vh;
       overflow: hidden;
-      border-radius: 6px;
-      background: #171715;
+      border: 2px solid var(--neon);
+      background: #120e20;
     }
     .viewer-media img {
       max-width: 100%;
-      max-height: 82vh;
+      max-height: 80vh;
       object-fit: contain;
       display: block;
       transition: filter 0.25s ease;
     }
-    .viewer-media[data-fx="mono"] img { filter: grayscale(1) contrast(1.45); }
+    .viewer-media[data-fx="neon"] img { filter: grayscale(1) contrast(1.4) brightness(1.08) sepia(1) hue-rotate(68deg) saturate(3.8); }
     .viewer-media[data-fx="riso"] img { filter: saturate(0.25) contrast(1.35) sepia(1) hue-rotate(-38deg) saturate(4.1); }
+    .viewer-media[data-fx="mono"] img { filter: grayscale(1) contrast(1.5); }
     .viewer-media[data-fx="invert"] img { filter: invert(1) contrast(1.1); }
-    .viewer-media[data-fx="grid"]::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(255, 75, 0, 0.55) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 75, 0, 0.5) 1px, transparent 1px);
-      background-size: 25% 25%;
-      pointer-events: none;
-    }
-    .viewer-side h2 {
-      font-family: var(--display);
-      font-size: clamp(1.6rem, 3vw, 2.4rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-    }
-    .viewer-folder-tag {
+    .viewer-side .v-cat {
       display: inline-block;
-      margin-bottom: 0.7rem;
-      padding: 0.2rem 0.65rem;
-      border-radius: 999px;
+      padding: 0.22rem 0.65rem;
+      background: var(--neon);
+      color: #090710;
       font-family: var(--mono);
       font-size: 0.66rem;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #111;
-      background: var(--folder-yellow);
+      margin-bottom: 0.7rem;
     }
-    .viewer-side p {
-      margin-top: 0.85rem;
-      font-size: 0.94rem;
-      line-height: 1.55;
-      color: rgba(245, 243, 238, 0.76);
+    .viewer-side h2 {
+      font-family: var(--marker);
+      font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+      line-height: 1.05;
+      color: #fff;
     }
-    .viewer-meta {
-      margin-top: 0.9rem;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: rgba(245, 243, 238, 0.52);
-    }
-    .viewer-fx {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      margin-top: 1.25rem;
-    }
+    .viewer-side p { margin-top: 0.8rem; font-size: 0.92rem; line-height: 1.55; color: var(--muted); }
+    .viewer-meta { margin-top: 0.85rem; font-family: var(--mono); font-size: 0.7rem; color: var(--cyan); }
+    .viewer-fx { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1.15rem; }
     .viewer-fx button {
-      min-height: 32px;
-      padding: 0 0.72rem;
+      min-height: 30px;
+      padding: 0 0.7rem;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid var(--line);
       font-family: var(--mono);
-      font-size: 0.66rem;
-      color: rgba(255, 255, 255, 0.75);
+      font-size: 0.64rem;
+      color: var(--muted);
     }
-    .viewer-fx button.active { background: #fff; color: #0f0f0e; border-color: #fff; }
-    .viewer-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 1.35rem;
-    }
+    .viewer-fx button.active { background: var(--neon); color: #090710; border-color: var(--neon); font-weight: 700; }
+    .viewer-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.35rem; }
     .viewer-actions button, .viewer-actions a {
       min-height: 38px;
       padding: 0 1rem;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 0.8rem;
-      font-weight: 600;
+      border: 1px solid var(--line);
+      font-size: 0.78rem;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
-      color: #fff;
     }
-    .viewer-actions .primary { background: #fff; color: #0f0f0e; border-color: #fff; }
+    .viewer-actions .primary { background: #fff; color: #090710; border-color: #fff; }
 
     /* Info Modal */
     .info-modal {
@@ -1412,265 +831,261 @@
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
-      background: rgba(12, 12, 11, 0.72);
+      background: rgba(9, 7, 16, 0.84);
       backdrop-filter: blur(8px);
     }
     .info-modal.open { display: flex; }
     .info-card {
-      max-width: 430px;
+      max-width: 440px;
       width: 100%;
       padding: 2rem;
-      background: var(--paper);
-      color: var(--ink);
-      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      border: 2px solid var(--neon);
       border-radius: 14px;
     }
-    .info-card h2 { font-family: var(--display); font-size: 1.4rem; font-weight: 800; margin-bottom: 0.65rem; }
-    .info-card p { font-size: 0.92rem; line-height: 1.58; color: var(--muted); margin-bottom: 1.35rem; }
+    .info-card h2 { font-family: var(--marker); font-size: 1.65rem; color: var(--neon); margin-bottom: 0.7rem; }
+    .info-card p { font-size: 0.9rem; line-height: 1.6; color: var(--muted); margin-bottom: 1.3rem; }
     .info-card button {
       min-height: 38px;
       padding: 0 1.25rem;
       border-radius: 999px;
-      background: var(--ink);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.84rem;
+      background: var(--neon);
+      color: #090710;
+      font-weight: 800;
+      font-size: 0.82rem;
     }
 
     @media (max-width: 960px) {
-      .hero-canvas {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        min-height: auto;
-        padding-top: 2.5rem;
-      }
-      .design-word-wrap { grid-column: 1 / 7; padding-left: 0; justify-content: center; }
-      .crosshair-stamp { display: none; }
-      .creative-bbox { grid-column: 1 / 4; grid-row: 2; transform: rotate(3deg); }
-      .credits-bbox { grid-column: 4 / 7; grid-row: 2; margin-top: 0; }
-      .cursor-arrow, .mid-note-left, .mid-note-right, .quote-close-bbox, .hero-side-credit { display: none; }
-      .hero-bottom { grid-column: 1 / 7; grid-row: 3; grid-template-columns: 1fr auto; }
-      .hero-summary { grid-column: 1 / 3; }
-
-      .nb-grid { grid-template-columns: 1fr; text-align: center; }
-      .taped-photo { max-width: 240px; margin: 0 auto; }
-      .taped-photo.right { transform: rotate(2deg); }
-
-      .folder-peek-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .folder-tab-btn { margin-left: 0 !important; }
+      .cats-grid { grid-template-columns: 1fr; }
+      .cat-list { flex-direction: row; overflow-x: auto; border-top: 0; border-bottom: 1px solid var(--line); }
+      .cat-btn { border-bottom: 0; white-space: nowrap; gap: 0.45rem; }
+      .cat-frame { max-width: 340px; margin: 0 auto; }
+      .manifesto-lines .indent-1, .manifesto-lines .indent-2, .manifesto-lines .indent-3, .manifesto-lines .indent-4 { padding-left: 0; }
+      .manifesto-sub { grid-template-columns: 1fr; text-align: center; justify-items: center; }
       .viewer-inner { grid-template-columns: 1fr; }
-      .viewer-media img { max-height: 50vh; }
+      .viewer-media img { max-height: 48vh; }
     }
-
     @media (max-width: 560px) {
-      .hero-canvas { row-gap: 1.15rem; padding-top: 3.4rem; }
-      .corner-ring { width: 42px; height: 42px; font-size: 0.95rem; top: 4.3rem; }
-      .hero-kicker-top { top: 4.85rem; font-size: 0.66rem; }
-      .design-word-wrap { grid-column: 1 / 7; grid-row: 1; }
-      .creative-bbox { grid-column: 1 / 7; grid-row: 2; transform: rotate(-1.5deg); text-align: left; }
-      .credits-bbox { grid-column: 1 / 7; grid-row: 3; margin-top: 0; }
-      .hero-bottom { grid-column: 1 / 7; grid-row: 4; grid-template-columns: 1fr; padding-top: 0.75rem; }
-      .creative-pills { justify-content: flex-start; }
-      .barcode-box { align-items: flex-start; }
-      .folder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-      .folder-body { padding-left: 1rem; padding-right: 1rem; }
-      .stamp { padding: 0.56rem 1.05rem; font-size: 0.86rem; }
+      .hero { min-height: auto; padding-bottom: 3rem; }
+      .hero-hint { padding: 0 1rem; flex-wrap: wrap; justify-content: center; text-align: center; }
+      .nav-left { display: none; }
+      .topbar { grid-template-columns: auto 1fr; }
+      .brand-mark { text-align: left; }
+      .spray-can-wrap { width: 120px; top: -46%; }
+      .torn-edge-svg { height: 155px; }
+      .plate-row { grid-template-columns: minmax(0, 1fr) auto; }
+      .plate-row .pr-via { display: none; }
+      .cat-bullets { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand-mark" href="index.html#index">Sharvin</a>
-    <div class="top-actions">
-      <a href="index.html#index">
+    <nav class="nav-left" aria-label="Page sections">
+      <a href="#categories">Categories</a>
+      <a href="#gallery">Gallery</a>
+    </nav>
+    <a class="brand-mark" href="index.html#index">SHARVIN</a>
+    <div class="nav-right">
+      <a class="nav-back" href="index.html#index">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         Back
       </a>
-      <button type="button" id="info-btn">Info</button>
+      <button type="button" class="nav-pill" id="info-btn">Info</button>
     </div>
   </header>
 
-  <!-- SECTION 1: WHITE VECTOR-HANDLED "DESIGN" HERO WITH 3D GLOSSY OBJECTS -->
+  <!-- SECTION 1: HERO — SPRAY TITLE + LIVE CANVAS + TORN NEON-GREEN PAPER STRIP -->
   <section class="hero" id="hero" aria-label="Graphic Design Hero">
-    <div class="corner-ring left" aria-hidden="true">01</div>
-    <div class="hero-kicker-top">Sharvin Tejasvi</div>
-    <div class="corner-ring right" aria-hidden="true">02</div>
-    <div class="hero-side-credit" aria-hidden="true">Graphic Design Archive &middot; Jaipur / Ireland</div>
+    <canvas id="spray-canvas" aria-hidden="true"></canvas>
 
-    <!-- Soft ambient color shadows behind 3D glossy shapes -->
-    <div class="shape-halo halo-yellow-1" aria-hidden="true"></div>
-    <div class="shape-halo halo-yellow-2" aria-hidden="true"></div>
-    <div class="shape-halo halo-blue" aria-hidden="true"></div>
-    <div class="shape-halo halo-orange" aria-hidden="true"></div>
-
-    <!-- Live Three.js 3D glossy acrylic sculptures -->
-    <canvas id="hero-gl" aria-hidden="true"></canvas>
-
-    <div class="hero-canvas">
-      <div class="design-word-wrap">
-        <span class="glyph-open" aria-hidden="true">&ldquo;</span>
-        <div class="bbox design-bbox" id="design-bbox" title="Move cursor or drag to tilt">
-          <span class="hd tl"></span><span class="hd tc"></span><span class="hd tr"></span>
-          <span class="hd ml"></span><span class="hd mr"></span>
-          <span class="hd bl"></span><span class="hd bc"></span><span class="hd br"></span>
-          <h1>DESIGN</h1>
-        </div>
-      </div>
-
-      <!-- Crosshair registration icon (top right) -->
-      <svg class="crosshair-stamp" viewBox="0 0 80 80" fill="none" aria-hidden="true">
-        <rect x="6" y="6" width="68" height="68" stroke="#0f0f0e" stroke-width="9" stroke-dasharray="19 14"/>
-        <path d="M40 26v28M26 40h28" stroke="#0f0f0e" stroke-width="8" stroke-linecap="square"/>
-      </svg>
-
-      <!-- Cursor triangle pointer -->
-      <svg class="cursor-arrow" width="54" height="58" viewBox="0 0 54 58" fill="none" aria-hidden="true">
-        <path d="M8 6L46 28L28 33L21 51L8 6Z" fill="#0f0f0e"/>
-      </svg>
-
-      <!-- Tilted vector caption box -->
-      <div class="bbox creative-bbox">
-        <span class="hd tl"></span><span class="hd tc"></span><span class="hd tr"></span>
-        <span class="hd bl"></span><span class="hd bc"></span><span class="hd br"></span>
-        <p>Creative?<br>Think in bold<br>layers &amp; print.</p>
-        <div class="creative-pills">
-          <span>Posters</span>
-          <span>Creatives</span>
-        </div>
-      </div>
-
-      <span class="mid-note-left">design tools</span>
-      <span class="mid-note-right">poster systems</span>
-
-      <!-- Closing quote box + bezier pen handles -->
-      <div class="bbox quote-close-bbox" aria-hidden="true">
-        <span class="hd tl"></span><span class="hd tr"></span>
-        <span class="hd bl"></span><span class="hd br"></span>
-        <span class="hd ml"></span><span class="hd mr"></span>
-        <span>&rdquo;</span>
-        <i class="bezier-line"></i>
-      </div>
-
-      <!-- Right dashed studio credits card -->
-      <aside class="credits-bbox" aria-label="Archive metadata">
-        <div class="c-title">Sharvin Design</div>
-        <dl>
-          <div><dt>creative direction</dt><dd>sharvin tejasvi</dd></div>
-          <div><dt>visual systems</dt><dd>posters, type &amp; print</dd></div>
-          <div><dt>archive index</dt><dd>24 verified plates</dd></div>
-        </dl>
-        <p class="c-copy">Selected posters, client campaigns, and editorial shoots arranged in tactile color-coded folders below.</p>
-      </aside>
-
-      <!-- Bottom hero strip -->
-      <div class="hero-bottom">
-        <p class="hero-tagline">Built to stop a scroll &amp; hold up on paper.</p>
-        <div class="color-dots" aria-label="Jump to folder">
-          <button type="button" class="cdot y" data-jump-folder="posters" aria-label="Open Posters folder" title="Posters &amp; Print">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/></svg>
-          </button>
-          <button type="button" class="cdot b" data-jump-folder="creatives" aria-label="Open Creatives folder" title="Creatives &amp; Shoots">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-          </button>
-          <button type="button" class="cdot k" data-jump-folder="brands" aria-label="Open Brand folder" title="Brand &amp; Client">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          </button>
-        </div>
-        <div class="hero-summary">
-          Every project inside this archive lives inside its own color-coded folder — posters, editorial creative shoots, client brand work, and visual experiments.
-          <br>
-          <a href="#notebook" class="hero-scroll-btn">Scroll to open notes &amp; folders &darr;</a>
-        </div>
-        <div class="barcode-box" aria-hidden="true">
-          <div class="barcode"></div>
-          <span class="barcode-code">SHRVN &middot; GD &middot; 2026</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 2: RULED NOTEBOOK PAPER + HANDWRITTEN INTRO + TAPED PHOTOS + STAMPS -->
-  <section class="notebook" id="notebook" aria-label="About Graphic Design">
-    <svg class="nb-arc" viewBox="0 0 1440 76" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M-20 68 Q 720 -18 1460 68" fill="none" stroke="rgba(15,15,14,0.18)" stroke-width="1.3"/>
+    <!-- Stylized static spray-splat accents left & right -->
+    <svg class="hero-splat left" viewBox="0 0 260 360" fill="none" aria-hidden="true">
+      <circle cx="52" cy="88" r="28" fill="#1cff1a" opacity="0.65"/>
+      <circle cx="96" cy="140" r="14" fill="#1cff1a" opacity="0.8"/>
+      <circle cx="38" cy="176" r="20" fill="#1cff1a" opacity="0.55"/>
+      <rect x="48" y="96" width="8" height="160" rx="4" fill="#1cff1a" opacity="0.72"/>
+      <rect x="26" y="130" width="5" height="90" rx="2.5" fill="#1cff1a" opacity="0.5"/>
+      <circle cx="72" cy="218" r="9" fill="#1cff1a" opacity="0.85"/>
+      <circle cx="118" cy="82" r="7" fill="#1cff1a" opacity="0.7"/>
+      <circle cx="28" cy="48" r="11" fill="#1cff1a" opacity="0.6"/>
+      <circle cx="144" cy="178" r="6" fill="#1cff1a" opacity="0.65"/>
+    </svg>
+    <svg class="hero-splat right" viewBox="0 0 260 320" fill="none" aria-hidden="true">
+      <circle cx="192" cy="108" r="34" fill="#1cff1a" opacity="0.6"/>
+      <circle cx="136" cy="144" r="16" fill="#1cff1a" opacity="0.78"/>
+      <circle cx="218" cy="172" r="22" fill="#1cff1a" opacity="0.58"/>
+      <circle cx="164" cy="70" r="11" fill="#1cff1a" opacity="0.7"/>
+      <circle cx="104" cy="112" r="7" fill="#1cff1a" opacity="0.65"/>
+      <rect x="188" y="114" width="7" height="110" rx="3.5" fill="#1cff1a" opacity="0.65"/>
+      <circle cx="148" cy="202" r="12" fill="#1cff1a" opacity="0.52"/>
     </svg>
 
-    <div class="nb-inner">
-      <span class="nb-aside-label">about this wall!</span>
+    <div class="hero-title-wrap">
+      <h1 class="hero-title">
+        <span class="drip-word">GRAPHIC</span><br>
+        <span class="drip-word">DES<span class="neon-letter">I<i class="neon-drip"></i></span>GN</span>
+      </h1>
+    </div>
 
-      <div class="nb-grid">
-        <figure class="taped-photo left" id="nb-photo-left">
-          <span class="tape blue"></span>
-          <span class="tape cream"></span>
-          <img src="thumbs/creative-C6RGxBroJ7Q.jpg" alt="Editorial creative shoot frame" loading="lazy">
-          <figcaption>editorial</figcaption>
-        </figure>
+    <div class="torn-band-wrap">
+      <!-- Graphic hand-inked spray can SVG centered over torn strip -->
+      <div class="spray-can-wrap" id="spray-can-btn" role="button" tabindex="0" aria-label="Shake and spray paint burst">
+        <svg viewBox="0 0 200 280" fill="none" aria-hidden="true">
+          <!-- Nozzle -->
+          <rect x="82" y="10" width="36" height="24" rx="5" fill="#f6f7f5" stroke="#090710" stroke-width="5"/>
+          <circle cx="100" cy="22" r="5" fill="#090710"/>
+          <!-- Dome collar -->
+          <path d="M56 76 C56 42, 144 42, 144 76 Z" fill="#f6f7f5" stroke="#090710" stroke-width="6"/>
+          <path d="M68 72 C72 52, 92 48, 108 50" stroke="#090710" stroke-width="4" stroke-linecap="round"/>
+          <!-- Rim ring -->
+          <rect x="46" y="70" width="108" height="16" rx="8" fill="#090710" stroke="#f6f7f5" stroke-width="3.5"/>
+          <!-- Can body -->
+          <rect x="48" y="84" width="104" height="156" rx="10" fill="#0e0b18" stroke="#f6f7f5" stroke-width="6"/>
+          <!-- Neon graffiti texture inside can label -->
+          <rect x="58" y="96" width="84" height="130" rx="4" fill="#171326"/>
+          <path d="M62 128 Q82 104 102 126 T140 120" stroke="#1cff1a" stroke-width="8" stroke-linecap="round"/>
+          <path d="M62 162 Q86 142 104 166 T138 158" stroke="#1cff1a" stroke-width="6" stroke-linecap="round" opacity="0.72"/>
+          <path d="M66 196 Q90 182 114 202 T138 188" stroke="#22d6ff" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+          <!-- White highlight glare -->
+          <line x1="66" y1="98" x2="66" y2="220" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+          <!-- Dripping paint bottom rim -->
+          <path d="M44 238 L156 238 C156 254, 146 258, 134 258 L66 258 C54 258, 44 254, 44 238 Z" fill="#f6f7f5" stroke="#090710" stroke-width="6"/>
+          <path d="M76 238 v18 M112 238 v26 M132 238 v14" stroke="#1cff1a" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      </div>
 
-        <div class="nb-copy">
-          <span class="nb-badge">what's here</span>
-          <p>
-            I'm a designer who gets a little too excited about loud type, sharp grids, and visuals that hit before you even read them.
-            <span class="nb-inline-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" fill="#ffd447" stroke="#b98600" stroke-width="1"/></svg>
-            </span>
-            Every poster, creative shoot, and client graphic below is sorted into folders so you can flip right into the work.
-          </p>
+      <!-- Ragged torn neon-green paper band with white fibrous edges -->
+      <svg class="torn-edge-svg" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="neonBandGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#14d912"/>
+            <stop offset="35%" stop-color="#1cff1a"/>
+            <stop offset="68%" stop-color="#16e014"/>
+            <stop offset="100%" stop-color="#1cff1a"/>
+          </linearGradient>
+        </defs>
+        <!-- Outer white torn paper rim -->
+        <path d="M0,18 L68,28 L128,16 L210,32 L292,20 L380,34 L478,18 L572,30 L674,14 L770,28 L866,16 L964,34 L1068,18 L1172,30 L1274,16 L1362,28 L1440,18 L1440,218 L1368,204 L1270,224 L1176,208 L1064,226 L966,206 L868,224 L774,208 L668,228 L570,206 L468,224 L376,208 L280,224 L196,204 L104,220 L0,206 Z" fill="#f6f7f5"/>
+        <!-- Inner vibrant neon-green spray paper -->
+        <path d="M0,28 L72,38 L132,26 L212,42 L296,30 L384,44 L482,28 L576,40 L678,24 L772,38 L868,26 L966,44 L1070,28 L1174,40 L1276,26 L1364,38 L1440,28 L1440,206 L1364,192 L1268,212 L1172,196 L1060,214 L962,194 L864,212 L770,196 L664,216 L566,194 L464,212 L372,196 L276,212 L192,192 L100,208 L0,194 Z" fill="url(#neonBandGrad)"/>
+        <!-- Subtle wildstyle scratch strokes across the neon paper -->
+        <g opacity="0.22" stroke="#090710" stroke-width="10" stroke-linecap="round" fill="none">
+          <path d="M40,120 Q160,40 280,126 T520,118"/>
+          <path d="M900,112 Q1030,180 1160,96 T1410,122"/>
+          <path d="M120,62 L210,180 M310,60 L260,174 M1180,68 L1240,176"/>
+        </g>
+        <text x="64" y="148" fill="#090710" opacity="0.14" font-family="Permanent Marker, sans-serif" font-size="112" letter-spacing="10">POSTERS</text>
+        <text x="910" y="150" fill="#090710" opacity="0.14" font-family="Permanent Marker, sans-serif" font-size="112" letter-spacing="10">DESIGN</text>
+      </svg>
+    </div>
 
-          <div class="stamps-wrap" aria-label="Open category folders">
-            <div class="stamps-row">
-              <button type="button" class="stamp yellow" data-jump-folder="posters">Posters &amp; Print</button>
-              <button type="button" class="stamp yellow sq" data-jump-folder="posters" aria-label="Jump to Posters">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>
-              </button>
-              <button type="button" class="stamp green" data-jump-folder="creatives">Creative Shoots</button>
-              <button type="button" class="stamp green sq" data-jump-folder="creatives" aria-label="Jump to Creatives">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg>
-              </button>
-            </div>
-            <div class="stamps-row">
-              <button type="button" class="stamp pink" data-jump-folder="brands">Client &amp; Brand Work</button>
-              <button type="button" class="stamp pink sq" data-jump-folder="brands" aria-label="Jump to Brand Work">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2z"/></svg>
-              </button>
-              <button type="button" class="stamp blue" data-jump-folder="experiments">Visual Experiments</button>
-              <button type="button" class="stamp blue sq" data-jump-folder="experiments" aria-label="Jump to Experiments">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="12" r="3"/><circle cx="15" cy="12" r="3"/></svg>
-              </button>
-            </div>
-          </div>
+    <div class="hero-hint">
+      <span>Move or click anywhere to spray &middot; click the can for a burst</span>
+      <button type="button" id="clear-spray">Clear paint</button>
+    </div>
+  </section>
+
+  <!-- SECTION 2: STAGGERED MANIFESTO -->
+  <section class="manifesto" id="about" aria-label="About Graphic Design">
+    <div class="section-tag">[ About ]</div>
+    <h2 class="manifesto-lines">
+      <span class="m-line">DISCOVER THE DESIGN ARCHIVE,</span>
+      <span class="m-line indent-1">WHERE BOLD <span class="brush-accent">POSTERS</span> ARE BORN</span>
+      <span class="m-line">AND EVERY SINGLE VISUAL</span>
+      <span class="m-line indent-2">BECOMES A <span class="brush-accent">STATEMENT</span></span>
+      <span class="m-line indent-3">THAT <span class="brush-accent">SHAKES</span></span>
+      <span class="m-line indent-4">URBAN CULTURE.</span>
+    </h2>
+
+    <div class="manifesto-sub">
+      <svg class="manifesto-doodle" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+        <path d="M26 70c0-26 19-46 44-46 25 0 44 20 44 46 0 28-19 46-44 46-25 0-44-18-44-46Z" stroke="#1cff1a" stroke-width="6"/>
+        <circle cx="54" cy="60" r="6" fill="#1cff1a"/>
+        <circle cx="86" cy="60" r="6" fill="#1cff1a"/>
+        <path d="M48 84c12 16 32 16 44 0" stroke="#1cff1a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M36 28l14 10M104 28L90 38M70 10v14" stroke="#1cff1a" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <p>Sharvin Tejasvi builds posters, identity systems, editorial creative shoots, and client campaign visuals designed to stop a scroll on a phone and still hit hard on printed paper.</p>
+        <a href="#categories">Explore categories &rarr;</a>
+      </div>
+    </div>
+
+    <svg class="manifesto-x" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+      <path d="M26 30 L194 190 M190 26 L30 194" stroke="#1cff1a" stroke-width="24" stroke-linecap="round" opacity="0.86"/>
+      <circle cx="164" cy="184" r="14" fill="#1cff1a" opacity="0.7"/>
+      <circle cx="66" cy="40" r="9" fill="#1cff1a" opacity="0.6"/>
+    </svg>
+  </section>
+
+  <!-- SECTION 3: INTERACTIVE CATEGORY MATRIX -->
+  <section class="cats-section" id="categories" aria-label="Graphic Design Categories">
+    <div class="section-tag">[ Categories ]</div>
+    <div class="cats-grid">
+      <div class="cat-list" id="cat-list" role="tablist" aria-label="Work categories"></div>
+
+      <div class="cat-stage">
+        <div class="cat-frame" id="cat-frame" role="button" tabindex="0" aria-label="Open featured plate in fullscreen viewer">
+          <img id="cat-hero-img" src="" alt="">
         </div>
+        <span class="cat-frame-tag" id="cat-frame-tag">ART</span>
+      </div>
 
-        <figure class="taped-photo right" id="nb-photo-right">
-          <span class="tape blue"></span>
-          <span class="tape pink"></span>
-          <img src="thumbs/yearbook-2025.jpg" alt="Fashion Yearbook 2025 poster" loading="lazy">
-          <figcaption>posters</figcaption>
-        </figure>
+      <div class="cat-detail">
+        <h2 id="cat-title"></h2>
+        <p class="cd-blurb" id="cat-blurb"></p>
+        <ul class="cat-bullets" id="cat-bullets"></ul>
+        <div class="plate-table-head">Plates Index</div>
+        <div class="plate-table" id="plate-table"></div>
       </div>
     </div>
   </section>
 
-  <!-- SECTION 3: CONTINUOUS EDITORIAL SCRAPBOOK ARCHIVE (1-FOR-1 COLLAGE) -->
-  <section class="archive-section" id="folders" aria-label="Graphic Design Scrapbook Archive">
-    <div class="archive-noise" aria-hidden="true"></div>
-    <div class="sb-stage" id="sb-stage">
-      <!-- Populated with layered real HTML/SVG folders, props, Polaroids & clips -->
+  <!-- SECTION 4: 3D ANGLED NEON-GREEN CORRIDOR GALLERY -->
+  <section class="corridor-section" id="gallery" aria-label="Gallery of Works">
+    <div class="corridor-title">
+      <h2>Gallery<br>of Works</h2>
+      <p>Drag or scroll through all 24 verified plates &middot; click any frame to inspect</p>
+    </div>
+
+    <div class="corridor-frame">
+      <div class="corridor-wall-top" aria-hidden="true"></div>
+      <div class="corridor-viewport" id="corridor-viewport">
+        <div class="corridor-track" id="corridor-track"></div>
+      </div>
+      <div class="corridor-wall-bot" aria-hidden="true"></div>
+    </div>
+
+    <div class="corridor-controls">
+      <button type="button" id="corr-prev">&larr; Slide</button>
+      <button type="button" id="corr-next">Slide &rarr;</button>
     </div>
   </section>
 
-  <!-- EXPANDED FOLDER FOLIO DRAWER (opens on clicking any folder tab!) -->
-  <div class="sb-drawer-backdrop" id="sb-drawer" role="dialog" aria-modal="true" aria-labelledby="sbd-title">
-    <div class="sb-drawer-sheet" id="sbd-sheet" data-ink="dark">
-      <div class="sb-drawer-top">
-        <div>
-          <span class="sb-drawer-tag" id="sbd-tag">Folder</span>
-          <h3 id="sbd-title"></h3>
-          <p id="sbd-blurb"></p>
-        </div>
-        <button type="button" class="sb-drawer-close" id="sbd-close">Close folder &times;</button>
+  <!-- SECTION 5: STATEMENT CARD + LET'S CREATE CTA -->
+  <section class="cta-section" aria-label="Contact and Summary">
+    <div class="adv-card">
+      <div class="section-tag">[ Craft ]</div>
+      <div class="adv-rows">
+        <div class="adv-row"><span>Identity</span><strong>Loud Type</strong></div>
+        <div class="adv-row"><span>Format</span><strong>Print &amp; Screen</strong></div>
+        <div class="adv-row"><span>Archive</span><strong>24 Plates</strong></div>
       </div>
-      <div class="sb-drawer-grid" id="sbd-grid"></div>
     </div>
-  </div>
+
+    <h2 class="cta-headline">Let's<br><span class="g">Create</span><br>Something<br>Loud</h2>
+
+    <div class="cta-green-box">
+      <p>Need posters, creative direction, brand visuals, or a visual rollout that doesn't look like everyone else's feed?</p>
+      <div class="cta-actions">
+        <a class="solid" href="mailto:mittalkshitiz13@gmail.com?subject=Graphic%20Design%20Inquiry&body=Hi%20Sharvin%2C">Email Sharvin &rarr;</a>
+        <a class="outline" href="index.html#index">&larr; All Work</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-torn" aria-hidden="true"></div>
 
   <!-- FULLSCREEN PLATE VIEWER -->
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="v-title">
@@ -1679,16 +1094,16 @@
         <img id="v-img" src="" alt="">
       </div>
       <div class="viewer-side">
-        <span class="viewer-folder-tag" id="v-folder">Posters</span>
+        <span class="v-cat" id="v-cat">Posters</span>
         <h2 id="v-title"></h2>
         <p id="v-desc"></p>
         <div class="viewer-meta" id="v-meta"></div>
-        <div class="viewer-fx" role="group" aria-label="Print lens preview">
+        <div class="viewer-fx" role="group" aria-label="Print overlay">
           <button type="button" class="active" data-fx="original">Original</button>
+          <button type="button" data-fx="neon">Neon</button>
           <button type="button" data-fx="riso">Riso</button>
-          <button type="button" data-fx="mono">Halftone</button>
-          <button type="button" data-fx="grid">Grid</button>
-          <button type="button" data-fx="invert">Negative</button>
+          <button type="button" data-fx="mono">Mono</button>
+          <button type="button" data-fx="invert">Invert</button>
         </div>
         <div class="viewer-actions">
           <button type="button" id="v-prev">&larr; Prev</button>
@@ -1703,19 +1118,18 @@
   <!-- INFO MODAL -->
   <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
     <div class="info-card">
-      <h2 id="info-title">Graphic Design Archive</h2>
-      <p>Move your cursor across the hero to tilt the 3D glossy shapes, scroll down into the ruled notebook notes, and click any colored folder tab below to expand real posters, creative shoots, client brand graphics, and visual experiments. Every plate opens full-scale with Riso, Halftone, Grid, and Negative print previews.</p>
+      <h2 id="info-title">Graphic Design</h2>
+      <p>Move or click on the hero wall to spray live neon paint. Pick any category below to inspect real posters, creative shoots, client brand graphics, and experiments, then glide through the perspective corridor gallery or click any plate for fullscreen Riso/Neon/Mono overlays.</p>
       <button type="button" id="info-close">Close</button>
     </div>
   </div>
 
   <script src="data.js"></script>
-  <script src="vendor/three.min.js"></script>
   <script src="vendor/gsap.min.js"></script>
-  <script src="vendor/Flip.min.js"></script>
+  <script src="vendor/Observer.min.js"></script>
   <script>
     (() => {
-      /* ── Build verified asset index from data.js ──────────────────────── */
+      /* ── Verified 24-plate dataset from data.js ───────────────────────── */
       const itemMap = new Map();
       (typeof S !== 'undefined' ? S : []).forEach(([secId, , list]) => {
         (list || []).forEach(row => {
@@ -1735,212 +1149,46 @@
         });
       });
 
-      const FOLDERS = [
+      const CATS = [
         {
           id: 'posters',
-          tab: 'Posters & Print',
-          title: 'Posters, Covers & Print Rollouts',
-          blurb: 'Event posters, yearbook editions, campaign graphics, and bold editorial covers built to read from across the room.',
-          color: '#ffd257',
-          ink: '#121210',
-          tabLeft: '0%',
-          side: 'left',
-          clip: true,
+          name: 'Posters',
+          tag: 'ART',
+          blurb: 'Event posters, yearbook editions, campaign graphics, and editorial covers designed to punch off both feeds and printed walls.',
+          bullets: ['Loud hierarchy', 'Editorial grids', 'Custom lettering', 'Print & social crops'],
           keys: ['yearbook-2025', 'yearbook-2024', 'sharpz-movember', 'creative-C_qlkgEIG26', 'creative-C8E35KgIdot', 'hrzn-popup']
         },
         {
           id: 'creatives',
-          tab: 'Creatives & Shoots',
-          title: 'Personal Creatives & Editorial Frames',
-          blurb: 'Art-directed portraits, collaborations, and visual storytelling frames built with models, stylists, and friends.',
-          color: '#df8bd4',
-          ink: '#141114',
-          tabLeft: '54%',
-          side: 'right',
-          clip: false,
+          name: 'Creatives',
+          tag: 'RAW',
+          blurb: 'Art-directed portraits, fashion collaborations, and storytelling frames built with models, stylists, and friends.',
+          bullets: ['Color direction', 'Portrait framing', 'Mixed typography', 'Series pacing'],
           keys: ['creative-C6RGxBroJ7Q', 'creative-C5gN_f3Ic1X', 'creative-C5TFXY8oQWS', 'creative-C4vhYPzI90R', 'creative-C4lN4PvItCU', 'creative-CteFPLbJkn1', 'creative-C5qoX3ro17z', 'adi-sony-wedding']
         },
         {
-          id: 'brands',
-          tab: 'Brand & Client Work',
-          title: 'Professional Brand & Client Graphics',
-          blurb: 'Visual identity content, launch posters, and campaign assets delivered for Sharpz Studio, Canopy Coffee, Bearmount, and more.',
-          color: '#ff9248',
-          ink: '#14110e',
-          tabLeft: '4%',
-          side: 'left',
-          clip: true,
+          id: 'branding',
+          name: 'Branding',
+          tag: 'ID',
+          blurb: 'Client brand content, shop launches, and visual rollout assets built for Sharpz Studio, Canopy Coffee, Bearmount, and Park Street Bistro.',
+          bullets: ['Launch campaigns', 'Brand consistency', 'Packaging & promos', 'Social rollouts'],
           keys: ['sharpz-prelaunch', 'sharpz-brownbull', 'sharpz-barber-moe', 'canopy', 'bearmount', 'park-street-bistro']
         },
         {
           id: 'experiments',
-          tab: 'Visual Experiments',
-          title: 'Color, Light & Composition Studies',
-          blurb: 'Side explorations testing bold RGB lighting, graphic cropping, and high-contrast visual rhythm.',
-          color: '#3b6dff',
-          ink: '#ffffff',
-          tabLeft: '44%',
-          side: 'center',
-          clip: false,
+          name: 'Experiments',
+          tag: 'LAB',
+          blurb: 'Color, RGB lighting, wild cropping, and visual composition tests pushing past safe templates.',
+          bullets: ['RGB lighting', 'Aggressive crops', 'High contrast', 'Quick studies'],
           keys: ['creative-C8PbwdkIpWc', 'creative-C9YCibco3Xz', 'creative-C9z1b4DoIrj', 'betmaster']
         }
       ];
 
-      FOLDERS.forEach(f => {
-        f.items = f.keys.map(k => itemMap.get(k)).filter(Boolean);
+      CATS.forEach(c => {
+        c.items = c.keys.map(k => itemMap.get(k)).filter(Boolean);
+        c.items.forEach(it => { it.catName = c.name; });
       });
-
-      /* ── Render continuous layered scrapbook archive (EXACT Ref 3!) ──── */
-      const stage = document.getElementById('sb-stage');
-
-      // Organically curved asymmetrical die-cut SVG folder flap silhouettes
-      const FLAP = {
-        yellowBack:  'M0,58 L412,58 Q430,58 437,38 Q444,18 468,18 L1000,18 L1000,180 L0,180 Z',
-        yellowFront: 'M0,26 Q0,8 22,8 L345,8 Q372,8 380,32 Q388,58 416,58 L1000,58 L1000,200 L0,200 Z',
-        pinkBack:    'M0,18 L556,18 Q582,18 590,38 Q598,58 618,58 L1000,58 L1000,190 L0,190 Z',
-        pinkFront:   'M0,58 L545,58 Q570,58 578,34 Q586,8 612,8 L980,8 Q1000,8 1000,26 L1000,200 L0,200 Z',
-        orangeBack:  'M0,58 L420,58 Q438,58 446,38 Q454,18 478,18 L1000,18 L1000,190 L0,190 Z',
-        orangeFront: 'M0,26 Q0,8 22,8 L368,8 Q396,8 405,34 Q414,58 442,58 L1000,58 L1000,210 L0,210 Z',
-        blueFront:   'M0,62 L578,62 Q606,62 614,34 Q622,8 648,8 L980,8 Q1000,8 1000,26 L1000,320 L0,320 Z'
-      };
-
-      const makeFlap = (opts) => `
-        <div class="sb-flap ${opts.white ? 'white-lip' : ''}" style="top:${opts.top};height:${opts.h};z-index:${opts.z};">
-          <svg class="sb-flap-svg" viewBox="0 0 1000 ${opts.vbH}" preserveAspectRatio="none" aria-hidden="true">
-            ${opts.outline ? `<path d="${opts.path}" fill="#ffffff" transform="translate(0,-6)"/>` : ''}
-            <path d="${opts.path}" fill="${opts.fill}"/>
-          </svg>
-          ${opts.label ? `
-            <button type="button" class="sb-flap-hit ${opts.right ? 'is-right' : ''} ${opts.whiteText ? 'is-white' : ''}" data-open-folder="${opts.fid}" style="${opts.hitStyle}" aria-label="Open ${opts.label} folder">
-              <span>${opts.label}</span>
-              <span class="sb-tab-badge">${opts.count}</span>
-            </button>` : ''}
-        </div>`;
-
-      const paperclipSVG = `
-        <svg class="sb-paperclip" viewBox="0 0 28 62" fill="none" aria-hidden="true">
-          <path d="M19 10v36a7 7 0 0 1-14 0V12a4.5 4.5 0 0 1 9 0v30a2 2 0 0 1-4 0V16" stroke="#85898e" stroke-width="2.7" stroke-linecap="round"/>
-          <path d="M19 10v36a7 7 0 0 1-14 0V12a4.5 4.5 0 0 1 9 0v30a2 2 0 0 1-4 0V16" stroke="rgba(255,255,255,0.72)" stroke-width="0.9" stroke-linecap="round"/>
-        </svg>`;
-
-      const binderSVG = `
-        <svg class="sb-binder-svg" viewBox="0 0 88 106" fill="none" aria-hidden="true">
-          <path d="M29 44 C 17 8, 71 8, 59 44" stroke="#c3c8ce" stroke-width="4.8" stroke-linecap="round"/>
-          <path d="M35 46 C 26 20, 62 20, 53 46" stroke="#666b72" stroke-width="2.5" stroke-linecap="round"/>
-          <polygon points="8,50 80,50 73,96 15,96" fill="#171719"/>
-          <rect x="6" y="43" width="76" height="10" rx="3.5" fill="#2e3034"/>
-          <rect x="13" y="90" width="62" height="8" rx="2.5" fill="#0d0d0e"/>
-          <line x1="15" y1="57" x2="73" y2="57" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
-        </svg>`;
-
-      stage.innerHTML = [
-        // Mint top labels on dark charcoal wall
-        `<div class="sb-corner left">FIELD NOTES<br>GRAPHIC ARCHIVE</div>`,
-        `<div class="sb-corner right">SHARVIN<br>TEJASVI</div>`,
-
-        // Top props tucked behind Yellow's pocket lip (z: 3 — NO slicing!)
-        `<button type="button" class="sb-note" data-open-folder="posters" aria-label="Open Posters folder">
-          ${paperclipSVG}
-          <p>&ldquo;good design<br>stops the thumb<br>first.&rdquo;</p>
-        </button>`,
-
-        `<button type="button" class="sb-prop" style="left:75.5%;top:15.2%;width:21.5%;transform:rotate(8.5deg);z-index:3;" data-open="posters" data-thumb="creative-C_qlkgEIG26" aria-label="Open portrait poster">
-          <span class="sb-polaroid">
-            <span class="sb-pushpin" aria-hidden="true"></span>
-            <img src="thumbs/creative-C_qlkgEIG26.jpg" alt="Portrait poster">
-          </span>
-        </button>`,
-
-        // ── FOLDER 1: YELLOW (POSTERS & PRINT) ──
-        makeFlap({ top: '28.5%', h: '14%', vbH: 180, path: FLAP.yellowFront, fill: '#ffd359', outline: true, z: 6, fid: 'posters', label: 'POSTERS &amp; PRINT:', count: 6, hitStyle: 'left:calc(50% - min(49vw, 570px));top:8%;height:34%;' }),
-        // White paper sheet border + Yellow stepped back flap behind it
-        `<div class="sb-flap" style="top:34%;height:14%;z-index:7;"><svg class="sb-flap-svg" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true"><path d="${FLAP.yellowBack}" fill="#ffffff" transform="translate(0,-6)"/></svg></div>`,
-        makeFlap({ top: '34.6%', h: '14%', vbH: 180, path: FLAP.yellowBack, fill: '#ffdc73', z: 9 }),
-
-        // Tilted Yearbook Polaroid tucked BETWEEN Yellow and Pink (clear of tab label!)
-        `<button type="button" class="sb-prop" style="left:26.5%;top:30.8%;width:15.5%;transform:rotate(10.5deg);z-index:8;" data-open="posters" data-thumb="yearbook-2025" aria-label="Open Fashion Yearbook 2025">
-          <span class="sb-polaroid">
-            <span class="sb-tape t-right" aria-hidden="true"></span>
-            <img src="thumbs/yearbook-2025.jpg" alt="Fashion Yearbook 2025">
-            <span class="sb-polaroid-cap">yearbook '25</span>
-          </span>
-        </button>`,
-
-        // ── FOLDER 2: ORCHID PINK (CREATIVES & SHOOTS) ──
-        makeFlap({ top: '44.5%', h: '15%', vbH: 200, path: FLAP.pinkFront, fill: '#dc8cd3', outline: true, z: 12, fid: 'creatives', label: 'CREATIVES &amp; SHOOTS:', count: 8, right: true, hitStyle: 'right:calc(50% - min(49vw, 570px) + 2%);top:7%;height:32%;' }),
-        // Hand-drawn horizontal ink divider rule
-        `<div class="sb-divider-rule" aria-hidden="true"></div>`,
-        // White edge + Pink back flap peeking underneath
-        `<div class="sb-flap" style="top:50.2%;height:15%;z-index:13;"><svg class="sb-flap-svg" viewBox="0 0 1000 190" preserveAspectRatio="none" aria-hidden="true"><path d="${FLAP.pinkBack}" fill="#ffffff" transform="translate(0,-6)"/></svg></div>`,
-        makeFlap({ top: '50.8%', h: '15%', vbH: 190, path: FLAP.pinkBack, fill: '#e8a8e1', z: 15 }),
-
-        // Tilted clear acrylic cassette contact object + taped Polaroid crossing Yellow→Pink→Orange!
-        `<button type="button" class="sb-prop" style="left:6.2%;top:49.6%;width:38%;transform:rotate(5.2deg);z-index:16;" data-open="creatives" data-thumb="creative-C4lN4PvItCU" aria-label="Open editorial reel">
-          <div class="sb-cassette">
-            <div class="sb-cassette-label">editorial studies &middot; shot on location</div>
-            <div class="sb-cassette-window">
-              <div class="sb-spool"></div>
-              <div class="sb-spool"></div>
-            </div>
-            <div class="sb-cassette-screws"><i></i><i></i><i></i></div>
-          </div>
-        </button>`,
-
-        `<button type="button" class="sb-prop" style="left:51%;top:44.4%;width:20%;transform:rotate(-5.5deg);z-index:16;" data-open="creatives" data-thumb="creative-C6RGxBroJ7Q" aria-label="Open editorial shoot frame">
-          <span class="sb-polaroid">
-            <span class="sb-tape t-right" aria-hidden="true"></span>
-            <img src="thumbs/creative-C6RGxBroJ7Q.jpg" alt="Editorial shoot frame">
-            <span class="sb-polaroid-cap">editorial shoot</span>
-          </span>
-        </button>`,
-
-        // ── FOLDER 3: TANGERINE ORANGE (BRAND & CLIENT WORK) ──
-        makeFlap({ top: '62.2%', h: '16%', vbH: 210, path: FLAP.orangeFront, fill: '#ff9248', outline: true, z: 18, fid: 'brands', label: 'BRAND &amp; CLIENT WORK:', count: 6, hitStyle: 'left:calc(50% - min(49vw, 570px));top:6%;height:28%;' }),
-        // White edge + Orange back flap behind Cobalt Blue
-        `<div class="sb-flap" style="top:68.6%;height:16%;z-index:19;"><svg class="sb-flap-svg" viewBox="0 0 1000 190" preserveAspectRatio="none" aria-hidden="true"><path d="${FLAP.orangeBack}" fill="#ffffff" transform="translate(0,-6)"/></svg></div>`,
-        makeFlap({ top: '69.2%', h: '16%', vbH: 190, path: FLAP.orangeBack, fill: '#ffa96f', z: 21 }),
-
-        // Tilted Brand Proof Polaroids crossing Pink→Orange→Blue!
-        `<button type="button" class="sb-prop" style="left:21%;top:66.5%;width:16.5%;transform:rotate(-6deg);z-index:22;" data-open="brands" data-thumb="sharpz-brownbull" aria-label="Open Sharpz x Brown Bull">
-          <span class="sb-polaroid">
-            <span class="sb-tape t-left" aria-hidden="true"></span>
-            <img src="thumbs/sharpz-brownbull.jpg" alt="Sharpz x Brown Bull">
-          </span>
-        </button>`,
-        `<button type="button" class="sb-prop" style="left:41%;top:67.2%;width:15.5%;transform:rotate(5deg);z-index:22;" data-open="brands" data-thumb="canopy" aria-label="Open Canopy Coffee">
-          <span class="sb-polaroid">
-            <span class="sb-tape t-top" aria-hidden="true"></span>
-            <img src="thumbs/canopy.jpg" alt="Canopy Coffee">
-          </span>
-        </button>`,
-
-        // ── FOLDER 4: COBALT BLUE (VISUAL EXPERIMENTS — SOLID BASE POCKET) ──
-        makeFlap({ top: '76.5%', h: '24%', vbH: 320, path: FLAP.blueFront, fill: '#3b6dff', outline: true, z: 26, fid: 'experiments', label: 'VISUAL EXPERIMENTS:', count: 4, right: true, whiteText: true, hitStyle: 'right:calc(50% - min(49vw, 570px) + 12.8%);top:3%;height:20%;' }),
-
-        // Peeling white SHARVIN barcode sticker + bio on bottom folder
-        `<div class="sb-peel" aria-hidden="true">
-          <div class="sb-peel-name">SHARVIN</div>
-          <div class="sb-peel-bars"></div>
-        </div>`,
-        `<div class="sb-footer-text">
-          <div class="sb-footer-head">
-            <strong>sharvin.work</strong>
-            <a href="index.html#index">&larr; Back to all work</a>
-          </div>
-          <p>Posters, editorial shoots, client brand work, and visual experiments — layered inside four physical folders. Click any colored tab to pull its full stack open, or click any photo to inspect full-scale with Riso, Halftone, Grid, and Negative overlays.</p>
-        </div>`,
-
-        // Black metal binder clip + cascading vertical 4-frame photostrip (ABOVE all folders!)
-        `<div class="sb-binder-wrap">
-          ${binderSVG}
-          <div class="sb-strip" aria-label="Quick preview photostrip">
-            <button type="button" data-open="creatives" data-thumb="creative-C5gN_f3Ic1X" aria-label="Open shoot 1"><img src="thumbs/creative-C5gN_f3Ic1X.jpg" alt=""></button>
-            <button type="button" data-open="creatives" data-thumb="creative-C5TFXY8oQWS" aria-label="Open shoot 2"><img src="thumbs/creative-C5TFXY8oQWS.jpg" alt=""></button>
-            <button type="button" data-open="creatives" data-thumb="creative-C4vhYPzI90R" aria-label="Open shoot 3"><img src="thumbs/creative-C4vhYPzI90R.jpg" alt=""></button>
-            <button type="button" data-open="creatives" data-thumb="creative-CteFPLbJkn1" aria-label="Open shoot 4"><img src="thumbs/creative-CteFPLbJkn1.jpg" alt=""></button>
-          </div>
-        </div>`
-      ].join('');
+      const ALL_ITEMS = CATS.flatMap(c => c.items);
 
       let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (window.gsap) {
@@ -1950,129 +1198,263 @@
         });
       }
 
-      /* ── Expanded Folder Folio Drawer (click any tab to pull open!) ──── */
-      const sbDrawer = document.getElementById('sb-drawer');
-      const sbdSheet = document.getElementById('sbd-sheet');
-      const sbdTag = document.getElementById('sbd-tag');
-      const sbdTitle = document.getElementById('sbd-title');
-      const sbdBlurb = document.getElementById('sbd-blurb');
-      const sbdGrid = document.getElementById('sbd-grid');
-      let drawerFocus = null;
+      /* ── Category Matrix Interaction ──────────────────────────────────── */
+      const catList = document.getElementById('cat-list');
+      const catHeroImg = document.getElementById('cat-hero-img');
+      const catFrame = document.getElementById('cat-frame');
+      const catFrameTag = document.getElementById('cat-frame-tag');
+      const catTitle = document.getElementById('cat-title');
+      const catBlurb = document.getElementById('cat-blurb');
+      const catBullets = document.getElementById('cat-bullets');
+      const plateTable = document.getElementById('plate-table');
 
-      const openFolderDrawer = (id, triggerEl) => {
-        const f = FOLDERS.find(x => x.id === id);
-        if (!f) return;
-        drawerFocus = triggerEl || document.activeElement;
-        sbdSheet.style.setProperty('--dc', f.color);
-        sbdSheet.style.setProperty('--di', f.ink);
-        sbdSheet.style.setProperty('--dcols', f.items.length === 6 ? 3 : 4);
-        sbdSheet.dataset.ink = f.ink === '#ffffff' ? 'white' : 'dark';
-        sbdTag.textContent = `${f.tab} · ${f.items.length} verified plates`;
-        sbdTitle.textContent = f.title;
-        sbdBlurb.textContent = f.blurb;
-        sbdGrid.innerHTML = f.items.map(it => `
-          <button type="button" class="sb-print" data-open="${f.id}" data-thumb="${it.thumb}" aria-label="Inspect ${it.title.replace(/"/g, '&quot;')}">
-            <span class="sb-print-tape" aria-hidden="true"></span>
-            <img src="${it.src}" alt="${it.title.replace(/"/g, '&quot;')}" loading="lazy">
-            <span class="sb-print-cap">
-              <strong>${it.title}</strong>
-              <span>${it.dim}</span>
-            </span>
-          </button>`).join('');
-        sbDrawer.classList.add('open');
-        document.getElementById('sbd-close').focus();
+      let activeCatIdx = 0;
+      let activeItemIdx = 0;
+
+      catList.innerHTML = CATS.map((c, i) => `
+        <button type="button" class="cat-btn ${i === 0 ? 'active' : ''}" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-cat-idx="${i}">
+          <span>${c.name}</span>
+          <span class="cnt">${c.items.length}</span>
+        </button>`).join('');
+
+      const updatePreviewFrame = (item) => {
+        if (!item) return;
+        catHeroImg.src = item.src;
+        catHeroImg.alt = item.title;
         if (window.gsap && !reduced) {
-          gsap.fromTo(sbdSheet, { y: 40, scale: 0.96, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.48, ease: 'back.out(1.3)' });
-          gsap.fromTo(sbdGrid.querySelectorAll('.sb-print'), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.045, delay: 0.08, ease: 'power3.out', clearProps: 'transform' });
+          gsap.fromTo(catHeroImg, { scale: 1.07, opacity: 0.55 }, { scale: 1, opacity: 1, duration: 0.42, ease: 'power3.out' });
         }
       };
 
-      const closeFolderDrawer = () => {
-        sbDrawer.classList.remove('open');
-        if (drawerFocus && drawerFocus.focus) drawerFocus.focus();
+      const renderCat = (idx) => {
+        activeCatIdx = idx;
+        activeItemIdx = 0;
+        const c = CATS[idx];
+        catList.querySelectorAll('.cat-btn').forEach((b, i) => {
+          b.classList.toggle('active', i === idx);
+          b.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+        });
+        catTitle.textContent = c.name;
+        catFrameTag.textContent = c.tag;
+        catBlurb.textContent = c.blurb;
+        catBullets.innerHTML = c.bullets.map(b => `<li>${b}</li>`).join('');
+        plateTable.innerHTML = c.items.map((it, i) => `
+          <button type="button" class="plate-row ${i === 0 ? 'active' : ''}" data-item-idx="${i}">
+            <strong>${it.title}</strong>
+            <span class="pr-via">${it.via}</span>
+            <span class="pr-dim">${it.dim}</span>
+          </button>`).join('');
+        updatePreviewFrame(c.items[0]);
       };
 
-      document.getElementById('sbd-close').addEventListener('click', closeFolderDrawer);
-      sbDrawer.addEventListener('click', e => {
-        if (e.target === sbDrawer) { closeFolderDrawer(); return; }
-        const openCard = e.target.closest('[data-open]');
-        if (openCard) openViewer(openCard.dataset.open, openCard.dataset.thumb, openCard);
+      catList.addEventListener('click', e => {
+        const btn = e.target.closest('[data-cat-idx]');
+        if (btn) renderCat(Number(btn.dataset.catIdx));
       });
 
-      stage.addEventListener('click', e => {
-        const openCard = e.target.closest('[data-open]');
-        if (openCard) {
-          e.stopPropagation();
-          openViewer(openCard.dataset.open, openCard.dataset.thumb, openCard);
+      plateTable.addEventListener('click', e => {
+        const row = e.target.closest('[data-item-idx]');
+        if (!row) return;
+        const i = Number(row.dataset.itemIdx);
+        if (i === activeItemIdx) {
+          openViewer(CATS[activeCatIdx].items, i, row);
           return;
         }
-        const openF = e.target.closest('[data-open-folder]');
-        if (openF) openFolderDrawer(openF.dataset.openFolder, openF);
+        activeItemIdx = i;
+        plateTable.querySelectorAll('.plate-row').forEach((r, ri) => r.classList.toggle('active', ri === i));
+        updatePreviewFrame(CATS[activeCatIdx].items[i]);
       });
 
-      document.querySelectorAll('[data-jump-folder]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('folders').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-          setTimeout(() => openFolderDrawer(btn.dataset.jumpFolder, btn), reduced ? 0 : 480);
+      catFrame.addEventListener('click', () => openViewer(CATS[activeCatIdx].items, activeItemIdx, catFrame));
+      catFrame.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViewer(CATS[activeCatIdx].items, activeItemIdx, catFrame); }
+      });
+
+      renderCat(0);
+
+      /* ── 3D Angled Neon Corridor Gallery (ALL 24 Plates!) ─────────────── */
+      const cViewport = document.getElementById('corridor-viewport');
+      const cTrack = document.getElementById('corridor-track');
+
+      cTrack.innerHTML = ALL_ITEMS.map((it, i) => `
+        <button type="button" class="c-plate" data-all-idx="${i}" aria-label="Open ${it.title.replace(/"/g, '&quot;')}">
+          <img src="${it.src}" alt="${it.title.replace(/"/g, '&quot;')}" loading="lazy">
+          <div class="c-plate-cap">${it.title}</div>
+        </button>`).join('');
+
+      const cPlates = Array.from(cTrack.querySelectorAll('.c-plate'));
+
+      // Apply authentic concave 3D corridor perspective angles based on viewport center!
+      const updateCorridorTilt = () => {
+        const vRect = cViewport.getBoundingClientRect();
+        const center = vRect.left + vRect.width / 2;
+        const half = Math.max(vRect.width / 2, 1);
+        cPlates.forEach(p => {
+          const r = p.getBoundingClientRect();
+          const pCenter = r.left + r.width / 2;
+          const norm = Math.max(-1.25, Math.min(1.25, (pCenter - center) / half));
+          const rotY = -norm * 24;
+          const scale = 0.88 + Math.abs(norm) * 0.22;
+          const tz = Math.abs(norm) * 90 - 40;
+          p.style.transform = `translateZ(${tz.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         });
+      };
+
+      cViewport.addEventListener('scroll', updateCorridorTilt, { passive: true });
+      window.addEventListener('resize', updateCorridorTilt, { passive: true });
+      // Center initial corridor nicely on desktop
+      requestAnimationFrame(() => {
+        cViewport.scrollLeft = Math.max(0, (cTrack.scrollWidth - cViewport.clientWidth) * 0.16);
+        updateCorridorTilt();
       });
 
-      // Subtle scroll-in entrance for the scrapbook props
+      // Drag-to-scroll on corridor
+      let dragState = null;
+      cViewport.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse') return;
+        dragState = { x: e.clientX, left: cViewport.scrollLeft, moved: false };
+      });
+      window.addEventListener('pointermove', e => {
+        if (!dragState) return;
+        const dx = e.clientX - dragState.x;
+        if (Math.abs(dx) > 6) dragState.moved = true;
+        cViewport.scrollLeft = dragState.left - dx * 1.15;
+      });
+      window.addEventListener('pointerup', () => { dragState = null; });
+
+      cTrack.addEventListener('click', e => {
+        if (dragState && dragState.moved) return;
+        const btn = e.target.closest('[data-all-idx]');
+        if (btn) openViewer(ALL_ITEMS, Number(btn.dataset.allIdx), btn);
+      });
+
+      document.getElementById('corr-prev').addEventListener('click', () => cViewport.scrollBy({ left: -460, behavior: reduced ? 'auto' : 'smooth' }));
+      document.getElementById('corr-next').addEventListener('click', () => cViewport.scrollBy({ left: 460, behavior: reduced ? 'auto' : 'smooth' }));
+
+      /* ── Live Interactive Spray-Paint Hero Canvas ─────────────────────── */
+      const sprayCanvas = document.getElementById('spray-canvas');
+      const heroEl = document.getElementById('hero');
+      const ctx = sprayCanvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const resizeSpray = () => {
+        const rect = heroEl.getBoundingClientRect();
+        sprayCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        sprayCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resizeSpray();
+      window.addEventListener('resize', resizeSpray, { passive: true });
+
+      const sprayAt = (x, y, intensity = 1, color = '#1cff1a') => {
+        const count = Math.floor(26 * intensity);
+        ctx.fillStyle = color;
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = Math.pow(Math.random(), 1.65) * 44 * intensity;
+          const r = 0.7 + Math.random() * 2.5 * intensity;
+          ctx.globalAlpha = (0.14 + Math.random() * 0.42) * Math.min(1, 1.15 - dist / (52 * intensity));
+          ctx.beginPath();
+          ctx.arc(x + Math.cos(ang) * dist, y + Math.sin(ang) * dist, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (Math.random() < 0.25 * intensity) {
+          ctx.globalAlpha = 0.45;
+          const dx = x + (Math.random() - 0.5) * 16;
+          const len = 14 + Math.random() * 44 * intensity;
+          ctx.fillRect(dx, y, 2 + Math.random() * 2, len);
+        }
+        ctx.globalAlpha = 1;
+      };
+
+      // Initial subtle art-directed corner spray bursts
+      const seedBurst = () => {
+        const w = heroEl.clientWidth, h = heroEl.clientHeight;
+        sprayAt(w * 0.16, h * 0.22, 1.7, '#1cff1a');
+        sprayAt(w * 0.84, h * 0.34, 1.6, '#1cff1a');
+        sprayAt(w * 0.5, h * 0.42, 0.9, '#22d6ff');
+      };
+      if (!reduced) seedBurst();
+
+      let spraying = false;
+      heroEl.addEventListener('pointerdown', e => {
+        if (e.target.closest('button, a')) return;
+        spraying = true;
+        const r = heroEl.getBoundingClientRect();
+        sprayAt(e.clientX - r.left, e.clientY - r.top, 1.5, Math.random() < 0.15 ? '#22d6ff' : '#1cff1a');
+      });
+      window.addEventListener('pointerup', () => { spraying = false; });
+      heroEl.addEventListener('pointermove', e => {
+        if (reduced) return;
+        const r = heroEl.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        if (spraying) sprayAt(x, y, 1.15, '#1cff1a');
+        else if (Math.random() < 0.32) sprayAt(x, y, 0.42, '#1cff1a');
+      }, { passive: true });
+
+      document.getElementById('clear-spray').addEventListener('click', () => {
+        ctx.clearRect(0, 0, sprayCanvas.width, sprayCanvas.height);
+      });
+
+      const canBtn = document.getElementById('spray-can-btn');
+      const fireCanBurst = () => {
+        const r = heroEl.getBoundingClientRect();
+        sprayAt(r.width * 0.5, r.height * 0.38, 2.2, '#1cff1a');
+        sprayAt(r.width * 0.5 + 32, r.height * 0.34, 1.3, '#22d6ff');
+        if (window.gsap && !reduced) {
+          gsap.fromTo(canBtn, { rotation: -12, scale: 1.08 }, { rotation: 0, scale: 1, duration: 0.6, ease: 'elastic.out(1.2, 0.35)' });
+        }
+      };
+      canBtn.addEventListener('click', fireCanBurst);
+      canBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fireCanBurst(); } });
+
+      /* ── GSAP Entrance & Scroll Choreography ──────────────────────────── */
       if (window.gsap && !reduced) {
-        const sbObs = new IntersectionObserver((entries, obs) => {
+        gsap.timeline({ defaults: { ease: 'expo.out' } })
+          .from('.hero-title .drip-word', { y: 42, scale: 0.9, autoAlpha: 0, duration: 0.72, stagger: 0.1, ease: 'back.out(1.5)' })
+          .from('.spray-can-wrap', { y: 80, rotation: -18, autoAlpha: 0, duration: 0.8, ease: 'back.out(1.6)' }, '-=0.45')
+          .from('.torn-edge-svg', { scaleX: 1.08, y: 24, autoAlpha: 0, duration: 0.65 }, '-=0.65');
+
+        const revealObs = new IntersectionObserver((entries, obs) => {
           entries.forEach(entry => {
             if (!entry.isIntersecting) return;
             obs.unobserve(entry.target);
-            gsap.from('.sb-note, .sb-prop, .sb-binder-wrap', {
-              y: 28, autoAlpha: 0, duration: 0.72, stagger: 0.06, ease: 'back.out(1.25)', clearProps: 'opacity,visibility'
+            gsap.from(entry.target.querySelectorAll('.m-line, .adv-row, .cta-headline, .cta-green-box'), {
+              y: 28, autoAlpha: 0, duration: 0.62, stagger: 0.07, ease: 'power3.out'
             });
           });
-        }, { threshold: 0.14 });
-        sbObs.observe(stage);
+        }, { threshold: 0.18 });
+        document.querySelectorAll('.manifesto, .cta-section').forEach(s => revealObs.observe(s));
       }
-
-      // Close drawer on Escape
-      window.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && !viewer.classList.contains('open') && sbDrawer.classList.contains('open')) {
-          closeFolderDrawer();
-        }
-      });
-
-      // Notebook taped photos open directly in viewer
-      document.getElementById('nb-photo-left').addEventListener('click', e => openViewer('creatives', 'creative-C6RGxBroJ7Q', e.currentTarget));
-      document.getElementById('nb-photo-right').addEventListener('click', e => openViewer('posters', 'yearbook-2025', e.currentTarget));
 
       /* ── Fullscreen Plate Viewer ──────────────────────────────────────── */
       const viewer = document.getElementById('viewer');
       const vMedia = document.getElementById('v-media');
       const vImg = document.getElementById('v-img');
+      const vCat = document.getElementById('v-cat');
       const vTitle = document.getElementById('v-title');
       const vDesc = document.getElementById('v-desc');
       const vMeta = document.getElementById('v-meta');
-      const vFolder = document.getElementById('v-folder');
       const vLink = document.getElementById('v-link');
-      let currentList = [];
-      let currentIdx = 0;
+      let vList = [];
+      let vIdx = 0;
       let lastFocus = null;
 
       const renderViewer = () => {
-        const item = currentList[currentIdx];
-        if (!item) return;
-        vImg.src = item.src;
-        vImg.alt = item.title;
-        vTitle.textContent = item.title;
-        vDesc.textContent = item.desc;
-        vMeta.textContent = `${item.via}${item.dim ? ' · ' + item.dim : ''} · ${currentIdx + 1} / ${currentList.length}`;
-        vLink.href = item.url;
+        const it = vList[vIdx];
+        if (!it) return;
+        vImg.src = it.src;
+        vImg.alt = it.title;
+        vCat.textContent = it.catName || 'Graphic Design';
+        vTitle.textContent = it.title;
+        vDesc.textContent = it.desc;
+        vMeta.textContent = `${it.via}${it.dim ? ' · ' + it.dim : ''} · ${vIdx + 1} / ${vList.length}`;
+        vLink.href = it.url;
       };
 
-      const openViewer = (folderId, thumbKey, trigger) => {
-        const f = FOLDERS.find(x => x.id === folderId) || FOLDERS[0];
-        currentList = f.items;
-        currentIdx = Math.max(0, currentList.findIndex(it => it.thumb === thumbKey));
-        vFolder.textContent = f.tab;
-        vFolder.style.background = f.color;
-        vFolder.style.color = f.ink;
+      const openViewer = (list, idx, trigger) => {
+        vList = list;
+        vIdx = idx;
         lastFocus = trigger || document.activeElement;
         renderViewer();
         viewer.classList.add('open');
@@ -2085,10 +1467,9 @@
       };
 
       document.getElementById('v-close').addEventListener('click', closeViewer);
-      document.getElementById('v-prev').addEventListener('click', () => { currentIdx = (currentIdx - 1 + currentList.length) % currentList.length; renderViewer(); });
-      document.getElementById('v-next').addEventListener('click', () => { currentIdx = (currentIdx + 1) % currentList.length; renderViewer(); });
+      document.getElementById('v-prev').addEventListener('click', () => { vIdx = (vIdx - 1 + vList.length) % vList.length; renderViewer(); });
+      document.getElementById('v-next').addEventListener('click', () => { vIdx = (vIdx + 1) % vList.length; renderViewer(); });
       viewer.addEventListener('click', e => { if (e.target === viewer) closeViewer(); });
-
       viewer.querySelectorAll('[data-fx]').forEach(btn => {
         btn.addEventListener('click', () => {
           viewer.querySelectorAll('[data-fx]').forEach(b => b.classList.toggle('active', b === btn));
@@ -2096,17 +1477,11 @@
         });
       });
 
-      /* ── Info modal ───────────────────────────────────────────────────── */
+      /* ── Info Modal ───────────────────────────────────────────────────── */
       const infoModal = document.getElementById('info-modal');
       const infoBtn = document.getElementById('info-btn');
-      infoBtn.addEventListener('click', () => {
-        infoModal.classList.add('open');
-        document.getElementById('info-close').focus();
-      });
-      const closeInfo = () => {
-        infoModal.classList.remove('open');
-        infoBtn.focus();
-      };
+      infoBtn.addEventListener('click', () => { infoModal.classList.add('open'); document.getElementById('info-close').focus(); });
+      const closeInfo = () => { infoModal.classList.remove('open'); infoBtn.focus(); };
       document.getElementById('info-close').addEventListener('click', closeInfo);
       infoModal.addEventListener('click', e => { if (e.target === infoModal) closeInfo(); });
 
@@ -2115,315 +1490,10 @@
           if (viewer.classList.contains('open')) closeViewer();
           else if (infoModal.classList.contains('open')) closeInfo();
         } else if (viewer.classList.contains('open')) {
-          if (e.key === 'ArrowRight') { currentIdx = (currentIdx + 1) % currentList.length; renderViewer(); }
-          if (e.key === 'ArrowLeft') { currentIdx = (currentIdx - 1 + currentList.length) % currentList.length; renderViewer(); }
+          if (e.key === 'ArrowRight') { vIdx = (vIdx + 1) % vList.length; renderViewer(); }
+          if (e.key === 'ArrowLeft') { vIdx = (vIdx - 1 + vList.length) % vList.length; renderViewer(); }
         }
       });
-
-      /* ── Subtle tilt & full GSAP entrance choreography ─────────────────── */
-      const designBox = document.getElementById('design-bbox');
-      const heroEl = document.getElementById('hero');
-      const spinTriggers = { yellow: 0, blue: 0, orange: 0 };
-
-      if (window.gsap && !reduced) {
-        const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-        heroTl
-          .from('.corner-ring', { scale: 0.4, rotation: -45, autoAlpha: 0, duration: 0.6, stagger: 0.08, ease: 'back.out(1.9)' })
-          .from('.design-bbox', { y: 38, rotation: -16, scale: 0.92, autoAlpha: 0, duration: 0.85, ease: 'back.out(1.45)' }, '-=0.45')
-          .from('.design-bbox .hd', { scale: 0, duration: 0.35, stagger: 0.035, ease: 'back.out(2.2)' }, '-=0.45')
-          .from('.glyph-open', { x: -30, autoAlpha: 0, duration: 0.55 }, '-=0.55')
-          .from('.creative-bbox', { x: -28, y: 24, rotation: 14, autoAlpha: 0, duration: 0.72, ease: 'back.out(1.4)' }, '-=0.5')
-          .from('.credits-bbox', { x: 28, y: 18, autoAlpha: 0, duration: 0.68 }, '-=0.6')
-          .from('.quote-close-bbox, .crosshair-stamp, .cursor-arrow', { scale: 0.7, autoAlpha: 0, duration: 0.55, stagger: 0.07, ease: 'back.out(1.6)' }, '-=0.55')
-          .from('.hero-bottom > *', { y: 18, autoAlpha: 0, duration: 0.5, stagger: 0.06 }, '-=0.4');
-
-        // Notebook scroll-in reveal (IntersectionObserver — no ScrollTrigger needed!)
-        const nbSection = document.getElementById('notebook');
-        const arcPath = document.querySelector('.nb-arc path');
-        if (arcPath && arcPath.getTotalLength) {
-          const len = arcPath.getTotalLength();
-          arcPath.style.strokeDasharray = `${len}`;
-          arcPath.style.strokeDashoffset = `${len}`;
-        }
-        const nbObs = new IntersectionObserver((entries, obs) => {
-          entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            obs.unobserve(entry.target);
-            const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-            if (arcPath) tl.to(arcPath, { strokeDashoffset: 0, duration: 1.0, ease: 'power2.inOut' }, 0);
-            tl.from('.nb-aside-label', { x: -16, autoAlpha: 0, duration: 0.5 }, 0.08)
-              .from('.nb-badge', { scale: 0.7, rotation: -6, autoAlpha: 0, duration: 0.45, ease: 'back.out(2)' }, 0.14)
-              .from('.taped-photo.left', { y: -36, rotation: -12, autoAlpha: 0, duration: 0.8, ease: 'back.out(1.5)' }, 0.15)
-              .from('.taped-photo.right', { y: -42, rotation: 11, autoAlpha: 0, duration: 0.8, ease: 'back.out(1.5)' }, 0.24)
-              .from('.nb-copy p', { y: 20, autoAlpha: 0, duration: 0.65 }, 0.22)
-              .from('.stamp', { y: 24, scale: 0.72, rotation: (i) => (i % 2 ? 7 : -7), autoAlpha: 0, duration: 0.55, stagger: 0.05, ease: 'back.out(1.9)' }, 0.34);
-          });
-        }, { threshold: 0.2 });
-        if (nbSection) nbObs.observe(nbSection);
-
-        // Staggered peek-card entrance when folders scroll into view
-        const folderObs = new IntersectionObserver((entries, obs) => {
-          entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            obs.unobserve(entry.target);
-            gsap.from(entry.target.querySelectorAll('.peek-card, .folder-tab-btn'), {
-              y: 28, autoAlpha: 0, duration: 0.65, stagger: 0.055, ease: 'back.out(1.35)', clearProps: 'transform'
-            });
-          });
-        }, { threshold: 0.16 });
-        document.querySelectorAll('.folder').forEach(f => folderObs.observe(f));
-
-        // Magnetic micro-tilt on cards inside folders + taped photos
-        document.querySelectorAll('.taped-photo, .peek-card, .asset-card').forEach(card => {
-          card.addEventListener('pointermove', e => {
-            const r = card.getBoundingClientRect();
-            const nx = (e.clientX - r.left) / r.width - 0.5;
-            const ny = (e.clientY - r.top) / r.height - 0.5;
-            gsap.to(card, { rotationY: nx * 10, rotationX: -ny * 10, transformPerspective: 650, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
-          });
-          card.addEventListener('pointerleave', () => {
-            gsap.to(card, { rotationY: 0, rotationX: 0, duration: 0.55, ease: 'elastic.out(1, 0.5)', overwrite: 'auto' });
-          });
-        });
-
-        // Clicking hero color dots triggers a joyful spin burst on matching 3D sculpture
-        document.querySelectorAll('.cdot').forEach(dot => {
-          dot.addEventListener('pointerenter', () => {
-            if (dot.classList.contains('y')) spinTriggers.yellow = 1.0;
-            else if (dot.classList.contains('b')) spinTriggers.blue = 1.0;
-            else spinTriggers.orange = 1.0;
-          });
-        });
-
-        // Tactile click-wobble on DESIGN bounding box
-        if (designBox) {
-          designBox.addEventListener('click', () => {
-            gsap.fromTo(designBox, { scale: 0.94 }, { scale: 1, duration: 0.55, ease: 'elastic.out(1.2, 0.35)' });
-            spinTriggers.blue = 1.0;
-            spinTriggers.yellow = 0.8;
-            spinTriggers.orange = 0.9;
-          });
-        }
-      }
-
-      /* ── Three.js r160 glossy translucent 3D hero sculptures ──────────── */
-      const canvas = document.getElementById('hero-gl');
-      if (window.THREE && canvas) {
-        try {
-          const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-          renderer.toneMapping = THREE.ACESFilmicToneMapping;
-          renderer.toneMappingExposure = 1.15;
-
-          const scene = new THREE.Scene();
-          const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-          camera.position.set(0, 0, 12.5);
-
-          // Procedural studio softbox lighting for gleaming acrylic reflections
-          scene.add(new THREE.AmbientLight(0xffffff, 1.05));
-          const key = new THREE.DirectionalLight(0xffffff, 2.8);
-          key.position.set(-4.5, 6.5, 8);
-          scene.add(key);
-
-          const rim = new THREE.DirectionalLight(0xdbe8ff, 1.9);
-          rim.position.set(6, -3, 5);
-          scene.add(rim);
-
-          const fill = new THREE.PointLight(0xfff4c2, 2.2, 24);
-          fill.position.set(-5, 1.2, 5.5);
-          scene.add(fill);
-
-          const topSpot = new THREE.PointLight(0xffffff, 2.6, 28);
-          topSpot.position.set(1.5, 6.5, 6.5);
-          scene.add(topSpot);
-
-          // Glossy solid-feeling acrylic / resin PBR materials (razor crisp studio gleam!)
-          const matYellow = new THREE.MeshPhysicalMaterial({
-            color: 0xffd200,
-            emissive: 0x6e4a00,
-            emissiveIntensity: 0.25,
-            roughness: 0.07,
-            metalness: 0.08,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.03,
-            transparent: true,
-            opacity: 0.93
-          });
-          const matBlue = new THREE.MeshPhysicalMaterial({
-            color: 0x165dff,
-            emissive: 0x0a2578,
-            emissiveIntensity: 0.32,
-            roughness: 0.06,
-            metalness: 0.12,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.02,
-            transparent: false
-          });
-          const matOrange = new THREE.MeshPhysicalMaterial({
-            color: 0xff4500,
-            emissive: 0x7a1700,
-            emissiveIntensity: 0.32,
-            roughness: 0.09,
-            metalness: 0.12,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.04,
-            transparent: false
-          });
-          const matSpecDot = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72 });
-
-          const sculptures = [];
-
-          // 1. Large glossy yellow sphere (overlapping left side of DESIGN)
-          const bigYellow = new THREE.Group();
-          const bigYMesh = new THREE.Mesh(new THREE.SphereGeometry(0.95, 48, 48), matYellow);
-          bigYellow.add(bigYMesh);
-          const coreY = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfff375, transparent: true, opacity: 0.55 }));
-          bigYellow.add(coreY);
-          const specY = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), matSpecDot);
-          specY.position.set(-0.34, 0.42, 0.78);
-          bigYellow.add(specY);
-          bigYellow.userData = { base: [-3.45, 1.48, 1.0], speed: 0.7, amp: 0.14 };
-          scene.add(bigYellow);
-          sculptures.push(bigYellow);
-
-          // 2. Tiny glossy yellow sphere (floating inside DESIGN right of E)
-          const tinyYellow = new THREE.Group();
-          tinyYellow.add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 32, 32), matYellow));
-          tinyYellow.userData = { base: [-2.25, 1.42, 0.45], speed: 1.1, amp: 0.11 };
-          scene.add(tinyYellow);
-          sculptures.push(tinyYellow);
-
-          // 3. Medium yellow marble (bottom left)
-          const lowYellow = new THREE.Group();
-          lowYellow.add(new THREE.Mesh(new THREE.SphereGeometry(0.48, 36, 36), matYellow));
-          lowYellow.userData = { base: [-4.95, -0.45, 0.7], speed: 0.85, amp: 0.16 };
-          scene.add(lowYellow);
-          sculptures.push(lowYellow);
-
-          // 4. Hero Cobalt Blue 3D glossy capsule-cross (+) — sleek tighter proportion over G/N
-          const blueCross = new THREE.Group();
-          const capGeo = new THREE.CapsuleGeometry(0.46, 1.58, 22, 40);
-          const capA = new THREE.Mesh(capGeo, matBlue);
-          capA.rotation.z = Math.PI / 2;
-          const capB = new THREE.Mesh(capGeo, matBlue);
-          const capC = new THREE.Mesh(capGeo, matBlue);
-          capC.rotation.x = Math.PI / 2;
-          const gleamB = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.09, 0.05), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78 }));
-          gleamB.position.set(0.35, 0.12, 0.56);
-          gleamB.rotation.z = -0.35;
-          blueCross.add(capA, capB, capC, gleamB);
-          blueCross.rotation.set(0.55, -0.42, 0.62);
-          blueCross.userData = { base: [1.05, 0.18, 1.2], speed: 0.52, amp: 0.14, spin: true };
-          scene.add(blueCross);
-          sculptures.push(blueCross);
-
-          // 5. Glossy vermillion-orange 3D 4-point star / faceted crystal (upper right)
-          const starShape = new THREE.Shape();
-          const pts = 4, outerR = 1.05, innerR = 0.34;
-          for (let i = 0; i < pts * 2; i++) {
-            const ang = (i * Math.PI) / pts - Math.PI / 2;
-            const r = i % 2 === 0 ? outerR : innerR;
-            const x = Math.cos(ang) * r;
-            const y = Math.sin(ang) * r;
-            if (i === 0) starShape.moveTo(x, y);
-            else starShape.lineTo(x, y);
-          }
-          starShape.closePath();
-          const starGeo = new THREE.ExtrudeGeometry(starShape, {
-            depth: 0.38,
-            bevelEnabled: true,
-            bevelThickness: 0.22,
-            bevelSize: 0.14,
-            bevelSegments: 8
-          });
-          starGeo.center();
-          const orangeStar = new THREE.Mesh(starGeo, matOrange);
-          orangeStar.rotation.set(0.35, -0.35, -0.22);
-          orangeStar.userData = { base: [3.45, 1.85, 0.7], speed: 0.62, amp: 0.15, star: true };
-          scene.add(orangeStar);
-          sculptures.push(orangeStar);
-
-          const resizeGL = () => {
-            const rect = heroEl.getBoundingClientRect();
-            const w = Math.max(1, rect.width);
-            const h = Math.max(1, rect.height);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-            renderer.setSize(w, h, false);
-            camera.aspect = w / h;
-            // Scale cleanly on mobile portrait
-            const mobScale = w < 640 ? 0.56 : w < 960 ? 0.78 : 1.0;
-            sculptures.forEach(s => { s.scale.setScalar(mobScale); });
-            camera.position.z = w < 640 ? 15.5 : 12.2;
-            camera.updateProjectionMatrix();
-          };
-          resizeGL();
-          window.addEventListener('resize', resizeGL, { passive: true });
-
-          let px = 0, py = 0, tx = 0, ty = 0;
-          heroEl.addEventListener('pointermove', e => {
-            const rect = heroEl.getBoundingClientRect();
-            tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-            ty = -((e.clientY - rect.top) / rect.height - 0.5) * 2;
-          }, { passive: true });
-          heroEl.addEventListener('pointerleave', () => { tx = 0; ty = 0; }, { passive: true });
-
-          const clock = new THREE.Clock();
-          let scrollFrac = 0;
-          let extraBlue = 0, extraOrange = 0;
-          window.addEventListener('scroll', () => {
-            scrollFrac = Math.min(1.5, window.scrollY / Math.max(window.innerHeight, 1));
-          }, { passive: true });
-
-          // Elastic drop-in entrance for all 3D glossy sculptures
-          if (!reduced && window.gsap) {
-            sculptures.forEach((s, idx) => {
-              s.userData.drop = 1;
-              gsap.to(s.userData, { drop: 0, duration: 1.05, delay: 0.08 + idx * 0.09, ease: 'elastic.out(1.05, 0.45)' });
-            });
-          }
-
-          const animate = () => {
-            requestAnimationFrame(animate);
-            const t = reduced ? 0 : clock.getElapsedTime();
-            px += (tx - px) * 0.065;
-            py += (ty - py) * 0.065;
-
-            if (spinTriggers.blue > 0.01) { extraBlue += spinTriggers.blue * 0.14; spinTriggers.blue *= 0.94; }
-            if (spinTriggers.orange > 0.01) { extraOrange += spinTriggers.orange * 0.16; spinTriggers.orange *= 0.94; }
-            if (spinTriggers.yellow > 0.01) { spinTriggers.yellow *= 0.93; }
-
-            const isMob = window.innerWidth < 640;
-            const spread = isMob ? 0.56 : 1.0;
-
-            sculptures.forEach((s, idx) => {
-              const { base, speed, amp, spin, star, drop = 0 } = s.userData;
-              const par = 0.28 + idx * 0.09;
-              const scrollShift = reduced ? 0 : scrollFrac * (idx % 2 ? -1.4 : 1.15);
-              const bounce = idx < 3 ? spinTriggers.yellow * 0.45 : 0;
-              s.position.x = base[0] * spread + px * par * 0.92 + (reduced ? 0 : scrollFrac * (idx === 4 ? 0.9 : idx === 0 ? -0.8 : 0));
-              s.position.y = base[1] * spread + (isMob ? 0.95 : 0) + Math.sin(t * speed + idx * 1.4) * amp + py * par * 0.72 + drop * 4.5 + scrollShift + bounce;
-              s.position.z = base[2];
-              if (spin) {
-                s.rotation.x = 0.55 + py * 0.42 + t * 0.25 + extraBlue * 0.6;
-                s.rotation.y = -0.42 + px * 0.52 + t * 0.34 + extraBlue;
-              } else if (star) {
-                s.rotation.x = 0.32 + py * 0.48 + Math.sin(t * 0.72) * 0.14;
-                s.rotation.y = -0.3 + px * 0.54 + t * 0.36 + extraOrange;
-                s.rotation.z = -0.22 + Math.cos(t * 0.58) * 0.12;
-              }
-            });
-
-            if (designBox && !reduced) {
-              designBox.style.transform = `rotate(${(-10.5 + px * 1.3).toFixed(2)}deg) translate(${(px * -7).toFixed(1)}px, ${(py * 4.5).toFixed(1)}px)`;
-            }
-
-            renderer.render(scene, camera);
-          };
-          animate();
-        } catch (err) {
-          canvas.style.display = 'none';
-        }
-      }
     })();
   </script>
 </body>
