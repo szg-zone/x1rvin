@@ -109,139 +109,135 @@
       font-size: 0.78rem;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      clip-path: polygon(4% 12%, 19% 2%, 38% 10%, 62% 0%, 84% 11%, 97% 4%, 99% 46%, 94% 88%, 74% 98%, 48% 90%, 24% 100%, 3% 84%, 1% 45%);
+      border-radius: 999px; background: #26e0ff; box-shadow: 0 0 0 2px rgba(38,224,255,0.4), 0 0 18px rgba(38,224,255,0.42), 0 4px 0 rgba(0,0,0,0.45);
       transition: transform 0.22s var(--ease-out), filter 0.2s ease;
     }
     .nav-pill:hover { transform: scale(1.07) rotate(-2deg); filter: brightness(1.08); }
 
-    /* ── SECTION 1: HERO — SPRAY TITLE + LIVE CANVAS + TORN NEON BANNER ── */
+    /* ── SECTION 1: HERO — REAL GEMINI SPRAY-ART LAYERS + LIVE SPRAY WALL ── */
     .hero {
       position: relative;
       width: 100%;
-      min-height: 100svh;
-      background:
-        radial-gradient(circle at 12% 24%, rgba(28, 255, 26, 0.22) 0%, transparent 30%),
-        radial-gradient(circle at 88% 36%, rgba(28, 255, 26, 0.18) 0%, transparent 28%),
-        radial-gradient(circle at 50% 62%, rgba(255, 46, 196, 0.08) 0%, transparent 45%),
-        var(--bg);
+      min-height: min(100svh, 900px);
+      background: #0d0a1a;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: clamp(5.2rem, 9vw, 7.2rem);
-      padding-bottom: 0;
+      padding-top: clamp(3.35rem, 4.6vw, 4.25rem);
+      padding-bottom: 1.15rem;
       overflow: hidden;
     }
 
-    /* Interactive live spray-paint splatter canvas */
-    #spray-canvas {
+    #spray-bg, #spray-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 2;
-      cursor: crosshair;
-      touch-action: pan-y;
+      display: block;
     }
+    #spray-bg { z-index: 1; pointer-events: none; }
+    #spray-canvas { z-index: 2; cursor: crosshair; touch-action: pan-y; }
 
-    .hero-splat {
-      position: absolute;
+    /* Master art-directed composition matching reference silhouettes */
+    .hero-artboard {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
       pointer-events: none;
-      z-index: 1;
-      opacity: 0.85;
+      z-index: 4;
+      padding-bottom: 0;
     }
-    .hero-splat.left { left: -2%; top: 10%; width: clamp(180px, 24vw, 340px); }
-    .hero-splat.right { right: -3%; top: 26%; width: clamp(160px, 22vw, 320px); }
 
     .hero-title-wrap {
       position: relative;
-      z-index: 4;
-      text-align: center;
+      width: min(540px, 84vw);
+      z-index: 6;
+      margin-top: 0;
       pointer-events: none;
-      padding: 0 1rem;
-      margin-bottom: clamp(-1.8rem, -2.5vw, -0.8rem);
+      will-change: transform;
     }
-    .hero-title {
-      font-family: var(--marker);
-      font-size: clamp(4.2rem, 13.8vw, 11.4rem);
-      line-height: 0.86;
-      letter-spacing: 0.015em;
-      text-transform: uppercase;
-      color: #ffffff;
-      text-shadow:
-        0 6px 0 rgba(0, 0, 0, 0.55),
-        0 0 38px rgba(28, 255, 26, 0.22);
-      position: relative;
+    .hero-title-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.55));
     }
-    .hero-title .drip-word { display: inline-block; position: relative; }
-    .hero-title .neon-letter {
-      color: var(--neon);
-      text-shadow: 0 0 28px rgba(28, 255, 26, 0.65), 0 6px 0 rgba(0, 0, 0, 0.45);
-      display: inline-block;
-      position: relative;
-    }
-    .hero-title .neon-drip {
+    .sr-only {
       position: absolute;
-      left: 50%;
-      top: 72%;
-      width: 14%;
-      height: 55%;
-      background: var(--neon);
-      border-radius: 0 0 999px 999px;
-      transform: translateX(-50%);
-      box-shadow: 0 0 18px rgba(28, 255, 26, 0.7);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
 
-    /* Full-bleed torn neon-green paper band with rising graphic spray can */
-    .torn-band-wrap {
+    /* Full-bleed tapering torn-paper neon-green rip — zero top cropping! */
+    .torn-rip-wrap {
       position: relative;
-      width: 100%;
-      margin-top: clamp(2.8rem, 4.5vw, 4rem);
+      width: 100vw;
+      margin-top: clamp(-36px, -2.8vw, -10px);
       z-index: 5;
       pointer-events: none;
+      will-change: transform;
     }
-    .torn-edge-svg {
-      display: block;
+    .torn-rip-img {
       width: 100%;
-      height: clamp(190px, 23vw, 295px);
-      overflow: visible;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 20px 38px rgba(0, 0, 0, 0.72));
     }
 
-    /* Hero centered spray can SVG overlapping the torn neon band */
+    /* Real Gemini woodcut spray can anchored DEAD-CENTER inside the torn rip */
     .spray-can-wrap {
       position: absolute;
       left: 50%;
-      top: -54%;
-      transform: translateX(-50%);
-      width: clamp(150px, 19vw, 240px);
+      top: 50%;
+      width: clamp(86px, 14vw, 198px);
+      aspect-ratio: 535 / 950;
+      margin: 0;
+      margin-left: calc(clamp(86px, 14vw, 198px) * -0.5);
+      margin-top: calc(clamp(86px, 14vw, 198px) * -0.92);
       z-index: 8;
-      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.72));
       pointer-events: auto;
       cursor: pointer;
-      transition: transform 0.3s var(--ease-out);
+      filter: drop-shadow(0 26px 42px rgba(0, 0, 0, 0.84));
+      will-change: transform;
     }
-    .spray-can-wrap:hover { transform: translateX(-50%) rotate(-5deg) scale(1.04); }
+    .spray-can-img {
+      height: 100%;
+      width: 100%;
+      object-fit: contain;
+      display: block;
+      transition: filter 0.25s ease;
+    }
+    .spray-can-wrap:hover .spray-can-img {
+      filter: brightness(1.06) drop-shadow(0 0 22px rgba(28, 255, 26, 0.26));
+    }
 
     .hero-hint {
       position: relative;
-      z-index: 7;
-      margin-top: 1.25rem;
-      margin-bottom: 1rem;
+      z-index: 10;
+      margin-top: auto;
+      padding-top: 1.15rem;
       display: inline-flex;
       align-items: center;
       gap: 0.75rem;
       font-family: var(--mono);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
     }
     .hero-hint button {
-      padding: 0.25rem 0.65rem;
+      padding: 0.26rem 0.72rem;
       border: 1px solid rgba(28, 255, 26, 0.45);
       border-radius: 999px;
       color: var(--neon);
-      font-size: 0.66rem;
+      font-size: 0.64rem;
     }
     .hero-hint button:hover { background: var(--neon); color: #090710; }
 
@@ -866,13 +862,14 @@
       .viewer-media img { max-height: 48vh; }
     }
     @media (max-width: 560px) {
-      .hero { min-height: auto; padding-bottom: 3rem; }
-      .hero-hint { padding: 0 1rem; flex-wrap: wrap; justify-content: center; text-align: center; }
+      .hero { min-height: auto; padding-top: 4.5rem; padding-bottom: 2.25rem; }
+      .hero-title-wrap { width: 88vw; }
+      .torn-rip-wrap { margin-top: 14px; }
+      .spray-can-wrap { width: 78px; top: 50%; margin-left: -39px; margin-top: -69px; }
+      .hero-hint { margin-top: 1.5rem; padding: 0 1rem; flex-wrap: wrap; justify-content: center; text-align: center; }
       .nav-left { display: none; }
       .topbar { grid-template-columns: auto 1fr; }
       .brand-mark { text-align: left; }
-      .spray-can-wrap { width: 120px; top: -46%; }
-      .torn-edge-svg { height: 155px; }
       .plate-row { grid-template-columns: minmax(0, 1fr) auto; }
       .plate-row .pr-via { display: none; }
       .cat-bullets { grid-template-columns: 1fr; }
@@ -895,93 +892,27 @@
     </div>
   </header>
 
-  <!-- SECTION 1: HERO — SPRAY TITLE + LIVE CANVAS + TORN NEON-GREEN PAPER STRIP -->
+  <!-- SECTION 1: HERO — REAL GEMINI SPRAY-ART LAYERS + LIVE SPRAY WALL -->
   <section class="hero" id="hero" aria-label="Graphic Design Hero">
+    <canvas id="spray-bg" aria-hidden="true"></canvas>
     <canvas id="spray-canvas" aria-hidden="true"></canvas>
 
-    <!-- Stylized static spray-splat accents left & right -->
-    <svg class="hero-splat left" viewBox="0 0 260 360" fill="none" aria-hidden="true">
-      <circle cx="52" cy="88" r="28" fill="#1cff1a" opacity="0.65"/>
-      <circle cx="96" cy="140" r="14" fill="#1cff1a" opacity="0.8"/>
-      <circle cx="38" cy="176" r="20" fill="#1cff1a" opacity="0.55"/>
-      <rect x="48" y="96" width="8" height="160" rx="4" fill="#1cff1a" opacity="0.72"/>
-      <rect x="26" y="130" width="5" height="90" rx="2.5" fill="#1cff1a" opacity="0.5"/>
-      <circle cx="72" cy="218" r="9" fill="#1cff1a" opacity="0.85"/>
-      <circle cx="118" cy="82" r="7" fill="#1cff1a" opacity="0.7"/>
-      <circle cx="28" cy="48" r="11" fill="#1cff1a" opacity="0.6"/>
-      <circle cx="144" cy="178" r="6" fill="#1cff1a" opacity="0.65"/>
-    </svg>
-    <svg class="hero-splat right" viewBox="0 0 260 320" fill="none" aria-hidden="true">
-      <circle cx="192" cy="108" r="34" fill="#1cff1a" opacity="0.6"/>
-      <circle cx="136" cy="144" r="16" fill="#1cff1a" opacity="0.78"/>
-      <circle cx="218" cy="172" r="22" fill="#1cff1a" opacity="0.58"/>
-      <circle cx="164" cy="70" r="11" fill="#1cff1a" opacity="0.7"/>
-      <circle cx="104" cy="112" r="7" fill="#1cff1a" opacity="0.65"/>
-      <rect x="188" y="114" width="7" height="110" rx="3.5" fill="#1cff1a" opacity="0.65"/>
-      <circle cx="148" cy="202" r="12" fill="#1cff1a" opacity="0.52"/>
-    </svg>
-
-    <div class="hero-title-wrap">
-      <h1 class="hero-title">
-        <span class="drip-word">GRAPHIC</span><br>
-        <span class="drip-word">DES<span class="neon-letter">I<i class="neon-drip"></i></span>GN</span>
-      </h1>
-    </div>
-
-    <div class="torn-band-wrap">
-      <!-- Graphic hand-inked spray can SVG centered over torn strip -->
-      <div class="spray-can-wrap" id="spray-can-btn" role="button" tabindex="0" aria-label="Shake and spray paint burst">
-        <svg viewBox="0 0 200 280" fill="none" aria-hidden="true">
-          <!-- Nozzle -->
-          <rect x="82" y="10" width="36" height="24" rx="5" fill="#f6f7f5" stroke="#090710" stroke-width="5"/>
-          <circle cx="100" cy="22" r="5" fill="#090710"/>
-          <!-- Dome collar -->
-          <path d="M56 76 C56 42, 144 42, 144 76 Z" fill="#f6f7f5" stroke="#090710" stroke-width="6"/>
-          <path d="M68 72 C72 52, 92 48, 108 50" stroke="#090710" stroke-width="4" stroke-linecap="round"/>
-          <!-- Rim ring -->
-          <rect x="46" y="70" width="108" height="16" rx="8" fill="#090710" stroke="#f6f7f5" stroke-width="3.5"/>
-          <!-- Can body -->
-          <rect x="48" y="84" width="104" height="156" rx="10" fill="#0e0b18" stroke="#f6f7f5" stroke-width="6"/>
-          <!-- Neon graffiti texture inside can label -->
-          <rect x="58" y="96" width="84" height="130" rx="4" fill="#171326"/>
-          <path d="M62 128 Q82 104 102 126 T140 120" stroke="#1cff1a" stroke-width="8" stroke-linecap="round"/>
-          <path d="M62 162 Q86 142 104 166 T138 158" stroke="#1cff1a" stroke-width="6" stroke-linecap="round" opacity="0.72"/>
-          <path d="M66 196 Q90 182 114 202 T138 188" stroke="#22d6ff" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
-          <!-- White highlight glare -->
-          <line x1="66" y1="98" x2="66" y2="220" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
-          <!-- Dripping paint bottom rim -->
-          <path d="M44 238 L156 238 C156 254, 146 258, 134 258 L66 258 C54 258, 44 254, 44 238 Z" fill="#f6f7f5" stroke="#090710" stroke-width="6"/>
-          <path d="M76 238 v18 M112 238 v26 M132 238 v14" stroke="#1cff1a" stroke-width="6" stroke-linecap="round"/>
-        </svg>
+    <div class="hero-artboard">
+      <div class="hero-title-wrap" id="hero-title-wrap">
+        <h1 class="sr-only">Graphic Design</h1>
+        <img class="hero-title-img" src="assets/gd/hero-title-cut.png" alt="Graphic Design in white spray-paint stencil lettering with dripping neon green paint" draggable="false">
       </div>
 
-      <!-- Ragged torn neon-green paper band with white fibrous edges -->
-      <svg class="torn-edge-svg" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="neonBandGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#14d912"/>
-            <stop offset="35%" stop-color="#1cff1a"/>
-            <stop offset="68%" stop-color="#16e014"/>
-            <stop offset="100%" stop-color="#1cff1a"/>
-          </linearGradient>
-        </defs>
-        <!-- Outer white torn paper rim -->
-        <path d="M0,18 L68,28 L128,16 L210,32 L292,20 L380,34 L478,18 L572,30 L674,14 L770,28 L866,16 L964,34 L1068,18 L1172,30 L1274,16 L1362,28 L1440,18 L1440,218 L1368,204 L1270,224 L1176,208 L1064,226 L966,206 L868,224 L774,208 L668,228 L570,206 L468,224 L376,208 L280,224 L196,204 L104,220 L0,206 Z" fill="#f6f7f5"/>
-        <!-- Inner vibrant neon-green spray paper -->
-        <path d="M0,28 L72,38 L132,26 L212,42 L296,30 L384,44 L482,28 L576,40 L678,24 L772,38 L868,26 L966,44 L1070,28 L1174,40 L1276,26 L1364,38 L1440,28 L1440,206 L1364,192 L1268,212 L1172,196 L1060,214 L962,194 L864,212 L770,196 L664,216 L566,194 L464,212 L372,196 L276,212 L192,192 L100,208 L0,194 Z" fill="url(#neonBandGrad)"/>
-        <!-- Subtle wildstyle scratch strokes across the neon paper -->
-        <g opacity="0.22" stroke="#090710" stroke-width="10" stroke-linecap="round" fill="none">
-          <path d="M40,120 Q160,40 280,126 T520,118"/>
-          <path d="M900,112 Q1030,180 1160,96 T1410,122"/>
-          <path d="M120,62 L210,180 M310,60 L260,174 M1180,68 L1240,176"/>
-        </g>
-        <text x="64" y="148" fill="#090710" opacity="0.14" font-family="Permanent Marker, sans-serif" font-size="112" letter-spacing="10">POSTERS</text>
-        <text x="910" y="150" fill="#090710" opacity="0.14" font-family="Permanent Marker, sans-serif" font-size="112" letter-spacing="10">DESIGN</text>
-      </svg>
+      <div class="torn-rip-wrap" id="torn-rip-wrap">
+        <img class="torn-rip-img" src="assets/gd/hero-torn-rip-cut.png" alt="" draggable="false">
+        <div class="spray-can-wrap" id="spray-can-btn" role="button" tabindex="0" aria-label="Shake and spray paint burst">
+          <img class="spray-can-img" src="assets/gd/hero-spray-can-cut.png" alt="Hand-inked street-art aerosol spray paint can" draggable="false">
+        </div>
+      </div>
     </div>
 
     <div class="hero-hint">
-      <span>Move or click anywhere to spray &middot; click the can for a burst</span>
+      <span>Move or click to spray paint &middot; click the can for a burst</span>
       <button type="button" id="clear-spray">Clear paint</button>
     </div>
   </section>
@@ -1331,7 +1262,80 @@
       document.getElementById('corr-prev').addEventListener('click', () => cViewport.scrollBy({ left: -460, behavior: reduced ? 'auto' : 'smooth' }));
       document.getElementById('corr-next').addEventListener('click', () => cViewport.scrollBy({ left: 460, behavior: reduced ? 'auto' : 'smooth' }));
 
-      /* ── Live Interactive Spray-Paint Hero Canvas ─────────────────────── */
+      /* ── Deterministic PRNG for atmospheric neon side splatters ───────── */
+      const mulberry32 = (a) => () => {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+
+      const renderBgSplats = () => {
+        const bgC = document.getElementById('spray-bg');
+        const heroEl = document.getElementById('hero');
+        const w = Math.max(1, heroEl.clientWidth);
+        const h = Math.max(1, heroEl.clientHeight);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgC.width = Math.floor(w * dpr);
+        bgC.height = Math.floor(h * dpr);
+        const b = bgC.getContext('2d');
+        b.setTransform(dpr, 0, 0, dpr, 0, 0);
+        b.clearRect(0, 0, w, h);
+        const rand = mulberry32(4207);
+
+        const paintMistCluster = (cx, cy, radius, count, dripCount) => {
+          const grad = b.createRadialGradient(cx, cy, 4, cx, cy, radius * 1.6);
+          grad.addColorStop(0, 'rgba(26,255,20,0.38)');
+          grad.addColorStop(0.45, 'rgba(26,255,20,0.14)');
+          grad.addColorStop(1, 'rgba(26,255,20,0)');
+          b.fillStyle = grad;
+          b.beginPath();
+          b.arc(cx, cy, radius * 1.6, 0, Math.PI * 2);
+          b.fill();
+
+          b.fillStyle = '#1aff14';
+          for (let i = 0; i < count; i++) {
+            const ang = rand() * Math.PI * 2;
+            const d = Math.pow(rand(), 1.35) * radius;
+            const r = (1.5 + Math.pow(rand(), 2.2) * 22) * (1 - d / (radius * 1.35));
+            b.globalAlpha = 0.22 + rand() * 0.65;
+            b.save();
+            b.filter = rand() < 0.6 ? `blur(${(1.5 + rand() * 5).toFixed(1)}px)` : 'none';
+            b.beginPath();
+            b.ellipse(cx + Math.cos(ang) * d, cy + Math.sin(ang) * d, Math.max(0.8, r), Math.max(0.8, r * (0.7 + rand() * 0.6)), rand() * Math.PI, 0, Math.PI * 2);
+            b.fill();
+            b.restore();
+          }
+          for (let i = 0; i < dripCount; i++) {
+            const dx = cx + (rand() - 0.5) * radius * 0.9;
+            const dy = cy + (rand() - 0.2) * radius * 0.4;
+            const dw = 2.5 + rand() * 5;
+            const dh = 42 + rand() * 135;
+            b.globalAlpha = 0.38 + rand() * 0.48;
+            b.save();
+            b.filter = 'blur(1.4px)';
+            b.beginPath();
+            b.moveTo(dx - dw / 2, dy);
+            b.lineTo(dx + dw / 2, dy);
+            b.lineTo(dx + dw * 0.3, dy + dh);
+            b.arc(dx, dy + dh, dw * 0.48, 0, Math.PI);
+            b.closePath();
+            b.fill();
+            b.restore();
+          }
+          b.globalAlpha = 1;
+        };
+
+        paintMistCluster(w * 0.02, h * 0.24, Math.min(180, w * 0.14), 68, 7);
+        paintMistCluster(w * 0.08, h * 0.35, Math.min(100, w * 0.09), 34, 4);
+        paintMistCluster(w * 0.96, h * 0.46, Math.min(200, w * 0.15), 76, 8);
+        paintMistCluster(w * 0.89, h * 0.56, Math.min(110, w * 0.09), 38, 4);
+      };
+
+      renderBgSplats();
+      window.addEventListener('resize', renderBgSplats, { passive: true });
+
+      /* ── Live Interactive Spray-Paint User Layer (#spray-canvas) ────────── */
       const sprayCanvas = document.getElementById('spray-canvas');
       const heroEl = document.getElementById('hero');
       const ctx = sprayCanvas.getContext('2d');
@@ -1346,50 +1350,41 @@
       resizeSpray();
       window.addEventListener('resize', resizeSpray, { passive: true });
 
-      const sprayAt = (x, y, intensity = 1, color = '#1cff1a') => {
-        const count = Math.floor(26 * intensity);
+      const sprayAt = (x, y, intensity = 1, color = '#1aff14') => {
+        const count = Math.floor(28 * intensity);
         ctx.fillStyle = color;
         for (let i = 0; i < count; i++) {
           const ang = Math.random() * Math.PI * 2;
-          const dist = Math.pow(Math.random(), 1.65) * 44 * intensity;
-          const r = 0.7 + Math.random() * 2.5 * intensity;
-          ctx.globalAlpha = (0.14 + Math.random() * 0.42) * Math.min(1, 1.15 - dist / (52 * intensity));
+          const dist = Math.pow(Math.random(), 1.65) * 46 * intensity;
+          const r = 0.7 + Math.random() * 2.6 * intensity;
+          ctx.globalAlpha = (0.14 + Math.random() * 0.44) * Math.min(1, 1.15 - dist / (54 * intensity));
           ctx.beginPath();
           ctx.arc(x + Math.cos(ang) * dist, y + Math.sin(ang) * dist, r, 0, Math.PI * 2);
           ctx.fill();
         }
         if (Math.random() < 0.25 * intensity) {
-          ctx.globalAlpha = 0.45;
-          const dx = x + (Math.random() - 0.5) * 16;
-          const len = 14 + Math.random() * 44 * intensity;
-          ctx.fillRect(dx, y, 2 + Math.random() * 2, len);
+          ctx.globalAlpha = 0.48;
+          const dx = x + (Math.random() - 0.5) * 14;
+          const len = 16 + Math.random() * 52 * intensity;
+          ctx.fillRect(dx, y, 2 + Math.random() * 2.5, len);
         }
         ctx.globalAlpha = 1;
       };
-
-      // Initial subtle art-directed corner spray bursts
-      const seedBurst = () => {
-        const w = heroEl.clientWidth, h = heroEl.clientHeight;
-        sprayAt(w * 0.16, h * 0.22, 1.7, '#1cff1a');
-        sprayAt(w * 0.84, h * 0.34, 1.6, '#1cff1a');
-        sprayAt(w * 0.5, h * 0.42, 0.9, '#22d6ff');
-      };
-      if (!reduced) seedBurst();
 
       let spraying = false;
       heroEl.addEventListener('pointerdown', e => {
         if (e.target.closest('button, a')) return;
         spraying = true;
         const r = heroEl.getBoundingClientRect();
-        sprayAt(e.clientX - r.left, e.clientY - r.top, 1.5, Math.random() < 0.15 ? '#22d6ff' : '#1cff1a');
+        sprayAt(e.clientX - r.left, e.clientY - r.top, 1.5, Math.random() < 0.16 ? '#26e0ff' : '#1aff14');
       });
       window.addEventListener('pointerup', () => { spraying = false; });
       heroEl.addEventListener('pointermove', e => {
         if (reduced) return;
         const r = heroEl.getBoundingClientRect();
         const x = e.clientX - r.left, y = e.clientY - r.top;
-        if (spraying) sprayAt(x, y, 1.15, '#1cff1a');
-        else if (Math.random() < 0.32) sprayAt(x, y, 0.42, '#1cff1a');
+        if (spraying) sprayAt(x, y, 1.15, '#1aff14');
+        else if (Math.random() < 0.24) sprayAt(x, y, 0.36, '#1aff14');
       }, { passive: true });
 
       document.getElementById('clear-spray').addEventListener('click', () => {
@@ -1397,23 +1392,45 @@
       });
 
       const canBtn = document.getElementById('spray-can-btn');
+      const titleWrap = document.getElementById('hero-title-wrap');
+      const ripWrap = document.getElementById('torn-rip-wrap');
+
       const fireCanBurst = () => {
         const r = heroEl.getBoundingClientRect();
-        sprayAt(r.width * 0.5, r.height * 0.38, 2.2, '#1cff1a');
-        sprayAt(r.width * 0.5 + 32, r.height * 0.34, 1.3, '#22d6ff');
+        sprayAt(r.width * 0.5, r.height * 0.46, 2.5, '#1aff14');
+        sprayAt(r.width * 0.5 + 42, r.height * 0.40, 1.4, '#26e0ff');
         if (window.gsap && !reduced) {
-          gsap.fromTo(canBtn, { rotation: -12, scale: 1.08 }, { rotation: 0, scale: 1, duration: 0.6, ease: 'elastic.out(1.2, 0.35)' });
+          gsap.fromTo(canBtn, { rotation: -11, scale: 1.08 }, { rotation: 0, scale: 1, duration: 0.65, ease: 'elastic.out(1.2, 0.34)' });
         }
       };
       canBtn.addEventListener('click', fireCanBurst);
       canBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fireCanBurst(); } });
 
-      /* ── GSAP Entrance & Scroll Choreography ──────────────────────────── */
+      /* ── GSAP Entrance, Subtle Parallax & Scroll Choreography ──────────── */
       if (window.gsap && !reduced) {
         gsap.timeline({ defaults: { ease: 'expo.out' } })
-          .from('.hero-title .drip-word', { y: 42, scale: 0.9, autoAlpha: 0, duration: 0.72, stagger: 0.1, ease: 'back.out(1.5)' })
-          .from('.spray-can-wrap', { y: 80, rotation: -18, autoAlpha: 0, duration: 0.8, ease: 'back.out(1.6)' }, '-=0.45')
-          .from('.torn-edge-svg', { scaleX: 1.08, y: 24, autoAlpha: 0, duration: 0.65 }, '-=0.65');
+          .from(titleWrap, { y: 34, scale: 0.94, autoAlpha: 0, duration: 0.75, ease: 'back.out(1.4)' })
+          .from(ripWrap, { y: 20, autoAlpha: 0, duration: 0.68, ease: 'power3.out' }, '-=0.42')
+          .from(canBtn, { y: 52, rotation: -10, autoAlpha: 0, duration: 0.8, ease: 'back.out(1.45)' }, '-=0.44');
+
+        const canX = gsap.quickTo(canBtn, 'x', { duration: 0.55, ease: 'power3.out' });
+        const canY = gsap.quickTo(canBtn, 'y', { duration: 0.55, ease: 'power3.out' });
+        const canR = gsap.quickTo(canBtn, 'rotation', { duration: 0.6, ease: 'power3.out' });
+        const titleX = gsap.quickTo(titleWrap, 'x', { duration: 0.65, ease: 'power3.out' });
+        const titleY = gsap.quickTo(titleWrap, 'y', { duration: 0.65, ease: 'power3.out' });
+        const ripX = gsap.quickTo(ripWrap, 'x', { duration: 0.75, ease: 'power3.out' });
+
+        heroEl.addEventListener('pointermove', e => {
+          const r = heroEl.getBoundingClientRect();
+          const nx = (e.clientX - r.left) / r.width - 0.5;
+          const ny = (e.clientY - r.top) / r.height - 0.5;
+          canX(nx * 26); canY(ny * 18); canR(nx * 7.5);
+          titleX(nx * -12); titleY(ny * -8);
+          ripX(nx * 10);
+        }, { passive: true });
+        heroEl.addEventListener('pointerleave', () => {
+          canX(0); canY(0); canR(0); titleX(0); titleY(0); ripX(0);
+        }, { passive: true });
 
         const revealObs = new IntersectionObserver((entries, obs) => {
           entries.forEach(entry => {
