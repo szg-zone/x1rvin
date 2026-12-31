@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page Not Found · Sharvin</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: #07050c;
+      color: #f5f4ef;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      text-align: center;
+    }
+    main { max-width: 34rem; }
+    .code {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #07050c;
+      background: #d8ff00;
+      padding: 0.3rem 0.65rem;
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 7vw, 4rem);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      margin-bottom: 1rem;
+    }
+    p {
+      color: rgba(245, 244, 239, 0.7);
+      font-size: 1rem;
+      line-height: 1.55;
+      margin-bottom: 2rem;
+    }
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    a {
+      display: inline-block;
+      padding: 0.7rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(245, 244, 239, 0.28);
+      color: #f5f4ef;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    a.primary {
+      background: #f5f4ef;
+      color: #07050c;
+      border-color: #f5f4ef;
+    }
+    a:hover { background: #d8ff00; color: #07050c; border-color: #d8ff00; }
+    a:focus-visible { outline: 2px solid #d8ff00; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="code">Error 404</span>
+    <h1>Wrong corridor.</h1>
+    <p>That route does not exist in Sharvin's portfolio archive. Head back to the main index or open Selected Work.</p>
+    <div class="actions">
+      <a class="primary" href="./">Back to home</a>
+      <a href="selected-work.html">Selected work</a>
+      <a href="work.html">All sections</a>
+    </div>
+  </main>
+</body>
+</html>

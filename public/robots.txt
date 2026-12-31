@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://szg-zone.github.io/x1rvin/sitemap.xml
