@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Media &amp; Photography &middot; Sharvin</title>
+  <meta name="description" content="Color-grading vectorscope archive featuring original photography from @sharvin.clicks alongside video and creative edits by Sharvin Tejasvi.">
+  <meta property="og:title" content="Media &amp; Photography · Sharvin Tejasvi">
+  <meta property="og:description" content="Explore photography from @sharvin.clicks ranked interactively by hue and saturation.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1052,7 +1056,7 @@
   <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
     <div class="info-card">
       <h2 id="info-title">Media &amp; Photography</h2>
-      <p>Frames, clips, and edits shot by Sharvin Tejasvi. Every image is sampled onto the colour wheel on the left so you can explore the archive by hue and saturation.</p>
+      <p>Frames, clips, and edits shot by Sharvin Tejasvi, featuring original photography from <a href="https://www.instagram.com/sharvin.clicks/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">@sharvin.clicks</a>. Every image is sampled onto the colour wheel on the left so you can explore the archive by hue and saturation.</p>
       <button type="button" id="info-close">Close</button>
     </div>
   </div>
@@ -2089,7 +2093,7 @@
         setCommittedFrame(null);
       };
 
-      // Build all 34 keyed DOM nodes once (zero innerHTML wiping during drag!)
+      // Build all keyed DOM nodes once (zero innerHTML wiping during drag!)
       frames.forEach(f => {
         const li = document.createElement('li');
         li.className = 'frame' + (f.isWide ? ' is-wide' : '');
@@ -2098,13 +2102,13 @@
 
         const ratioLabel = f.w && f.h ? `${(f.w / f.h).toFixed(2)}:1` : '';
         const bgMarkup = f.isWide
-          ? `<img class="frame-bg" src="${esc(f.thumb)}" alt="" aria-hidden="true" loading="lazy">`
+          ? `<img class="frame-bg" src="${esc(f.thumb)}" alt="" aria-hidden="true" decoding="async">`
           : '';
 
         li.innerHTML = `
           <button type="button" class="frame-trigger" aria-label="Open ${esc(f.title)} in grading lightbox">
             ${bgMarkup}
-            <img class="frame-img" src="${esc(f.thumb)}" alt="${esc(f.title)}" loading="lazy">
+            <img class="frame-img" src="${esc(f.thumb)}" alt="${esc(f.title)}" decoding="async">
             <div class="frame-badges">
               <span class="badge">${esc(CAT_SHORT[f.cat])}</span>
               <span class="badge"><i class="badge-dot"></i><span class="match-pct">--%</span></span>
@@ -2458,7 +2462,7 @@
         }
       });
 
-      // Background-sample all 34 images cleanly
+      // Background-sample all archive images cleanly
       let pendingRedraw = false;
       let sampleSortTimer = 0;
       frames.forEach(f => {
