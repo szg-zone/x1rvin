@@ -362,3 +362,158 @@ body::before {
   color: var(--muted);
   letter-spacing: 0.04em;
 }
+
+.dw-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(6, 0, 16, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+.dw-modal.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.dw-modal-shell {
+  width: min(940px, 100%);
+  max-height: min(86vh, 720px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.dw-modal-media {
+  background: #04000b;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  min-height: 260px;
+}
+
+.dw-modal-media img {
+  max-width: 100%;
+  max-height: min(74vh, 640px);
+  object-fit: contain;
+  display: block;
+}
+
+.dw-modal-side {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-left: 1px solid var(--line);
+}
+
+.dw-kicker {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.dw-modal-side h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.dw-modal-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.dw-modal-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dw-modal-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dw-modal-actions a,
+.dw-modal-actions button {
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  text-decoration: none;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.dw-modal-actions button.primary {
+  background: var(--ink);
+  color: #060010;
+  border-color: var(--ink);
+}
+
+.dw-modal-actions a:hover,
+.dw-modal-actions button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dw-modal-actions button.primary:hover {
+  background: var(--accent);
+  color: #060010;
+}
+
+.dw-info-card {
+  width: min(440px, 100%);
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dw-info-card p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.dw-info-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.dw-info-list dt {
+  color: var(--accent);
+}
+
+.dw-info-list dd {
+  color: var(--muted);
+}
