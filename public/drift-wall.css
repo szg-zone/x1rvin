@@ -206,3 +206,159 @@ body::before {
   opacity: 1;
   transform: translateY(0);
 }
+
+.dw-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  pointer-events: none;
+}
+
+.dw-topbar > * {
+  pointer-events: auto;
+}
+
+.dw-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dw-brand-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: #060010;
+  background: var(--accent);
+  padding: 2px 6px;
+}
+
+.dw-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dw-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(6, 0, 16, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.dw-pill:hover,
+.dw-pill[aria-pressed="true"] {
+  border-color: rgba(216, 255, 0, 0.65);
+  color: var(--accent);
+}
+
+.dw-hud-corner {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dw-hud-corner strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.dw-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(6, 0, 16, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dw-dock button {
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.dw-dock button:hover {
+  color: var(--ink);
+}
+
+.dw-dock button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #060010;
+}
+
+.dw-dock-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+  margin: 0 2px;
+}
+
+.dw-title-float {
+  position: fixed;
+  left: 24px;
+  top: 74px;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.dw-title-float h1 {
+  font-size: clamp(24px, 3.2vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  text-transform: uppercase;
+  mix-blend-mode: difference;
+}
+
+.dw-title-float p {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
