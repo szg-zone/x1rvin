@@ -517,3 +517,64 @@ body::before {
 .dw-info-list dd {
   color: var(--muted);
 }
+
+@media (max-width: 960px) {
+  :root {
+    --dw-tile-w: 186px;
+    --dw-tile-h: 132px;
+    --dw-gap: 14px;
+  }
+  .dw-col:nth-child(n + 4) {
+    display: none;
+  }
+  .dw-hud-corner {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --dw-tile-w: 158px;
+    --dw-tile-h: 118px;
+    --dw-gap: 12px;
+    --dw-lift: 28px;
+  }
+  .dw-col:nth-child(n + 3) {
+    display: none;
+  }
+  .dw-topbar {
+    padding: 14px 16px;
+  }
+  .dw-title-float {
+    left: 16px;
+    top: 60px;
+  }
+  .dw-dock {
+    bottom: 14px;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+  }
+  .dw-dock button {
+    padding: 7px 10px;
+    white-space: nowrap;
+  }
+  .dw-modal-shell {
+    grid-template-columns: 1fr;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .dw-modal-side {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-tile,
+  .dw-tile img,
+  .dw-tile-cap,
+  .dw-modal,
+  .dw-pill {
+    transition: none !important;
+  }
+}
