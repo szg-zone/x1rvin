@@ -89,7 +89,8 @@ body::before {
 
 .dw-col {
   width: var(--dw-tile-w);
-  height: 150vh;
+  height: 180vh;
+  margin-top: -32vh;
   transform-style: preserve-3d;
   position: relative;
 }
