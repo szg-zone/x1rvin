@@ -577,6 +577,10 @@ body::before {
   .dw-col:nth-child(n + 3) {
     display: none;
   }
+  .dw-stage {
+    -webkit-mask-image: radial-gradient(ellipse 96% 84% at 50% 52%, #000 50%, transparent 100%);
+    mask-image: radial-gradient(ellipse 96% 84% at 50% 52%, #000 50%, transparent 100%);
+  }
   .dw-topbar {
     padding: 14px 16px;
   }
