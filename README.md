@@ -23,7 +23,8 @@ Multidisciplinary portfolio by **Sharvin Tejasvi** (Jaipur, India) across graphi
   - `graphic-design.html` — Interactive `<model-viewer>` hero (`Testingit.glb`), mixed pixel/3D scenes, and WebGL2 liquid-glass `FlexCarousel`
   - `illustration-sketchbook.html` — 4-act theatre stage featuring Sharvin's hand-drawn curtains and original drawings from `@sharvin.tejasvi`
   - `media-photography.html` — Color-grading vectorscope archive and lightbox histogram featuring photography from `@sharvin.clicks`
-  - `branding.html`, `campaigns.html`, `coding-work.html`, `creative-experiments.html`, `motion-3d.html` — Dedicated discipline showcases
+  - `branding.html`, `campaigns.html`, `coding-work.html`, `motion-3d.html` — Dedicated discipline showcases
+  - `creative-experiments.html` — Endless 3D perspective Drift Wall (`drift-wall.css` + `drift-wall.js`) with hover Z-lift, pointer parallax, and keyboard shortcuts
 - `assets-src/` — Source Blender scenes and build scripts
 - `server.cjs` — Lightweight local Node.js static server for previewing GLB/WebP/HTML locally
 
