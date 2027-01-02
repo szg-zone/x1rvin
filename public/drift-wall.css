@@ -63,3 +63,41 @@ body::before {
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: 100% 100%, 48px 48px, 48px 48px;
 }
+
+.dw-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  perspective: var(--dw-persp);
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 44%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 44%, transparent 100%);
+}
+
+.dw-wall {
+  display: flex;
+  gap: var(--dw-gap);
+  transform-style: preserve-3d;
+  transform:
+    rotateX(calc(var(--dw-tilt) + var(--px-y, 0deg)))
+    rotateY(calc(var(--dw-turn) + var(--px-x, 0deg)))
+    rotateZ(var(--dw-roll));
+  will-change: transform;
+}
+
+.dw-col {
+  width: var(--dw-tile-w);
+  height: 150vh;
+  transform-style: preserve-3d;
+  position: relative;
+}
+
+.dw-track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dw-gap);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
