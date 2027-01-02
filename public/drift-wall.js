@@ -119,9 +119,9 @@
       const track = document.createElement("div");
       track.className = "dw-track";
 
-      // Stagger items per column and duplicate once for seamless vertical loop
+      // Stagger items per column and duplicate once for seamless vertical loop across tall viewports
       const seq = [];
-      const count = 6;
+      const count = 8;
       for (let i = 0; i < count; i++) {
         seq.push((c * 3 + i * 2) % items.length);
       }
