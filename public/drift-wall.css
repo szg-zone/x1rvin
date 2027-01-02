@@ -101,3 +101,108 @@ body::before {
   transform-style: preserve-3d;
   will-change: transform;
 }
+
+.dw-tile {
+  position: relative;
+  width: var(--dw-tile-w);
+  height: var(--dw-tile-h);
+  flex: none;
+  border-radius: var(--dw-radius);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transform: translate3d(0, 0, 0);
+  transform-style: preserve-3d;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 320ms ease;
+  cursor: pointer;
+  display: block;
+  text-align: left;
+}
+
+.dw-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(0.86) brightness(0.76) contrast(1.06);
+  transition: filter 360ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.dw-wall.is-mono .dw-tile img {
+  filter: grayscale(1) brightness(0.68) contrast(1.12);
+}
+
+.dw-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 42%, rgba(6, 0, 16, 0.72) 100%);
+  opacity: 0.75;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+}
+
+.dw-tile-cap {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 9px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: rgba(243, 241, 247, 0.92);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 260ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.dw-tile-cap span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dw-tile-cap span:last-child {
+  color: var(--accent);
+  flex: none;
+}
+
+.dw-tile:hover,
+.dw-tile:focus-visible {
+  z-index: 20;
+  transform: translate3d(0, 0, var(--dw-lift)) scale(1.045);
+  border-color: rgba(216, 255, 0, 0.72);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(216, 255, 0, 0.25);
+}
+
+.dw-tile:hover img,
+.dw-tile:focus-visible img,
+.dw-wall.is-mono .dw-tile:hover img,
+.dw-wall.is-mono .dw-tile:focus-visible img {
+  filter: grayscale(0) saturate(1.08) brightness(1.04) contrast(1.02);
+  transform: scale(1.03);
+}
+
+.dw-tile:hover::after,
+.dw-tile:focus-visible::after {
+  opacity: 0.92;
+}
+
+.dw-tile:hover .dw-tile-cap,
+.dw-tile:focus-visible .dw-tile-cap {
+  opacity: 1;
+  transform: translateY(0);
+}
