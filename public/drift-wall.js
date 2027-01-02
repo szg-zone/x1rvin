@@ -203,6 +203,18 @@
       state.boost = Math.max(-280, Math.min(280, state.boost + e.deltaY * 0.45));
     }, { passive: true });
 
+    let lastTouchY = null;
+    stage.addEventListener("touchstart", e => {
+      lastTouchY = e.touches[0]?.clientY ?? null;
+    }, { passive: true });
+    stage.addEventListener("touchmove", e => {
+      if (lastTouchY === null || document.querySelector(".dw-modal.open")) return;
+      const y = e.touches[0]?.clientY ?? lastTouchY;
+      state.boost = Math.max(-240, Math.min(240, state.boost + (lastTouchY - y) * 1.4));
+      lastTouchY = y;
+    }, { passive: true });
+    stage.addEventListener("touchend", () => { lastTouchY = null; }, { passive: true });
+
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         cancelAnimationFrame(state.raf);
