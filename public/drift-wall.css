@@ -208,6 +208,18 @@ body::before {
   transform: translateY(0);
 }
 
+.dw-topbar::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 150px;
+  background: linear-gradient(180deg, rgba(6, 0, 16, 0.86) 0%, rgba(6, 0, 16, 0.42) 55%, transparent 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+
 .dw-topbar {
   position: fixed;
   top: 0;
