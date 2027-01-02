@@ -375,10 +375,21 @@
         renderInspector((api.state.modalIdx + 1) % items.length);
       } else if (inspOpen && e.key === "ArrowLeft") {
         renderInspector((api.state.modalIdx - 1 + items.length) % items.length);
-      } else if (!inspOpen && !infoOpen && e.code === "Space" && e.target.tagName !== "BUTTON" && e.target.tagName !== "A") {
-        e.preventDefault();
-        api.togglePause();
-        syncUI();
+      } else if (!inspOpen && !infoOpen && e.target.tagName !== "BUTTON" && e.target.tagName !== "A") {
+        if (e.code === "Space") {
+          e.preventDefault();
+          api.togglePause();
+          syncUI();
+        } else if (e.key === "r" || e.key === "R") {
+          api.reverse();
+          syncUI();
+        } else if (e.key === "m" || e.key === "M") {
+          api.toggleMono();
+          syncUI();
+        } else if (e.key === "a" || e.key === "A") {
+          api.cycleAngle();
+          syncUI();
+        }
       }
     });
   });
