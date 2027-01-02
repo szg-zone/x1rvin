@@ -365,15 +365,37 @@ body::before {
   letter-spacing: -0.04em;
   line-height: 0.96;
   text-transform: uppercase;
-  mix-blend-mode: difference;
+  text-shadow: 0 2px 24px rgba(6, 0, 16, 0.85);
 }
 
 .dw-title-float p {
   margin-top: 8px;
   font-family: var(--mono);
   font-size: 11px;
-  color: var(--muted);
+  color: rgba(243, 241, 247, 0.74);
   letter-spacing: 0.04em;
+  text-shadow: 0 1px 14px rgba(6, 0, 16, 0.9);
+}
+
+.dw-hint-mobile {
+  display: none;
+}
+
+.dw-noscript {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.dw-noscript a {
+  color: var(--accent);
 }
 
 .dw-modal {
@@ -560,7 +582,14 @@ body::before {
   }
   .dw-title-float {
     left: 16px;
+    right: 16px;
     top: 60px;
+  }
+  .dw-hint-desktop {
+    display: none;
+  }
+  .dw-hint-mobile {
+    display: inline;
   }
   .dw-dock {
     bottom: 14px;
